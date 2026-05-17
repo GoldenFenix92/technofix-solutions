@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+@layer base {
+  :root {
+    --bg-primary: #F8FAFC;
+    --bg-secondary: #E2E8F0;
+    --bg-elevated: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --accent-mint: #0F766E;
+    --accent-mint-glow: #14B8A6;
+    --accent-cyan: #0E7490;
+    --accent-magenta: #A21CAF;
+    --border-subtle: #CBD5E1;
+    --border-neon: #0F766E;
+    --success: #10B981;
+    --error: #EF4444;
+  }
+
+  .dark {
+    --bg-primary: #0B0E14;
+    --bg-secondary: #131820;
+    --bg-elevated: #1A2332;
+    --text-primary: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --accent-mint: #2DD4BF;
+    --accent-mint-glow: #5EEAD4;
+    --accent-cyan: #06B6D4;
+    --accent-magenta: #D946EF;
+    --border-subtle: #1E293B;
+    --border-neon: #2DD4BF;
+    --success: #10B981;
+    --error: #EF4444;
+  }
+
+  body {
+    @apply bg-bg-primary text-text-primary font-sans transition-colors duration-300;
+  }
+
+  a {
+    @apply text-accent-mint hover:text-accent-mint-glow transition-colors;
+  }
+}
