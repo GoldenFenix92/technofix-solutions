@@ -1,9 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
-@config "../../tailwind.config.ts";
-@custom-variant dark (&:where(.dark, .dark *));
-
 
 @layer base {
   :root {
@@ -38,11 +35,52 @@
     --error: #EF4444;
   }
 
+  html, body {
+    height: 100%;
+  }
+
   body {
-    @apply bg-bg-primary text-text-primary font-sans transition-colors duration-300;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Montserrat', sans-serif;
+    transition: background-color 0.3s, color 0.3s;
   }
 
   a {
-    @apply text-accent-mint hover:text-accent-mint-glow transition-colors;
+    color: var(--accent-mint);
+    &:hover {
+      color: var(--accent-mint-glow);
+    }
   }
+}
+
+@theme {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-accent-mint: var(--accent-mint);
+  --color-accent-mint-glow: var(--accent-mint-glow);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-magenta: var(--accent-magenta);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-neon: var(--border-neon);
+  --color-success: var(--success);
+  --color-error: var(--error);
+
+  --font-sans: 'Montserrat', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --shadow-neon-mint: 0 0 10px var(--accent-mint-glow), 0 0 30px var(--accent-mint-glow);
+  --shadow-neon-magenta: 0 0 10px #d946ef, 0 0 30px #d946ef;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 5px var(--accent-mint-glow); }
+  50% { box-shadow: 0 0 20px var(--accent-mint-glow), 0 0 40px var(--accent-mint-glow); }
+}
+
+@utility animate-pulse-glow {
+  animation: pulseGlow 2s infinite;
 }

@@ -32,15 +32,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
-      {/* Fondo oscurecido con blur */}
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Ventana flotante */}
-      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-bg-elevated/90 backdrop-blur-xl border border-border-neon rounded-2xl p-8 shadow-neon-mint">
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-bg-elevated/90 backdrop-blur-xl border border-border-neon rounded-2xl p-8 shadow-neon-mint"
+      >
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1 rounded-full hover:bg-bg-secondary transition-colors"
