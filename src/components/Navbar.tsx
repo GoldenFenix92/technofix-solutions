@@ -9,7 +9,7 @@ import AuthModal from "./AuthModal";
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   return (
@@ -80,6 +80,14 @@ export default function Navbar() {
                     >
                       Mi perfil
                     </Link>
+                    {role === "admin" && (
+                      <Link
+                        href="/admin"
+                        className="block px-3 py-2 text-sm text-accent-mint hover:bg-bg-secondary rounded-lg transition-colors font-medium"
+                      >
+                        Panel Admin
+                      </Link>
+                    )}
                     <button
                       onClick={() => signOut()}
                       className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors"

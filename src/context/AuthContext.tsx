@@ -4,9 +4,12 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 
+type UserRole = "customer" | "admin";
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
+  role: UserRole | null;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
   signUpWithEmail: (email: string, password: string) => Promise<{ error: any }>;
   signInWithGoogle: () => Promise<void>;
@@ -19,22 +22,46 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
+
+  // Obtener el rol desde la tabla profiles
+  const fetchRole = async (userId: string) => {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .single();
+
+    if (!error && data) {
+      setRole(data.role as UserRole);
+    } else {
+      setRole("customer"); // por defecto si falla
+    }
+  };
 
   useEffect(() => {
     const getSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setSession(session);
       setUser(session?.user ?? null);
+      if (session?.user) {
+        await fetchRole(session.user.id);
+      }
       setLoading(false);
     };
     getSession();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      async (_event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
+        if (session?.user) {
+          await fetchRole(session.user.id);
+        } else {
+          setRole(null);
+        }
         setLoading(false);
       }
     );
@@ -63,11 +90,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    setRole(null);
   };
 
   return (
     <AuthContext.Provider
-      value={{ session, user, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut, loading }}
+      value={{ session, user, role, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut, loading }}
     >
       {children}
     </AuthContext.Provider>
