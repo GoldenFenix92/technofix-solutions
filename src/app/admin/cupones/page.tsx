@@ -53,6 +53,11 @@ export default function AdminCupones() {
   }, [fetchCoupons]);
 
   const handleSave = async () => {
+    if (!form.discount_type || !["percentage", "fixed"].includes(form.discount_type)) {
+      addToast("El tipo de descuento debe ser 'Porcentaje' o 'Fijo'", "warning");
+      return;
+    }
+
     setLoading(true);
     const url = "/api/admin/coupons";
     const method = editingCoupon ? "PUT" : "POST";
@@ -205,6 +210,7 @@ export default function AdminCupones() {
             <FormField
               label="Tipo"
               name="discount_type"
+              type="select"
               value={form.discount_type}
               onChange={handleChange}
               options={[
