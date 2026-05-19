@@ -19,7 +19,7 @@ export default function Navbar() {
           {/* Logo TechnoFix */}
           <Link
             href="/"
-            className="text-2xl font-bold font-mono text-accent-mint drop-shadow-[0_0_10px_var(--accent-mint-glow)]"
+            className="text-2xl font-bold font-mono text-accent-mint filter-glow-mint"
           >
             TECHNOFIX
           </Link>

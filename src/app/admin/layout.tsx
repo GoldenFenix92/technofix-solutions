@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Package, Ticket, ShoppingBag, Users, BarChart3 } from "lucide-react";
+import { useState } from "react";
+import { Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const menuItems = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
@@ -14,6 +17,9 @@ const menuItems = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [showUserMenu, setShowUserMenu] = useState(false);
 
   return (
     <div className="flex min-h-screen">
@@ -21,7 +27,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="w-64 bg-bg-secondary border-r border-border-subtle p-6 flex flex-col gap-2">
         <Link
           href="/admin"
-          className="text-xl font-bold font-mono text-accent-mint drop-shadow-[0_0_5px_var(--accent-mint-glow)] mb-6"
+          className="text-xl font-bold font-mono text-accent-mint drop-shadow-[0_0_5px_var(--accent-mint-glow)] mb-6 text-center"
         >
           TECHNOFIX ADMIN
         </Link>
@@ -44,12 +50,58 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             );
           })}
         </nav>
-        <div className="mt-auto pt-6 border-t border-border-subtle">
+        
+        <div className="mt-auto pt-6 border-t border-border-subtle space-y-4">
+          <div className="flex justify-between items-center px-1 relative">
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              title="Cambiar tema"
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button
+              className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              title="Cambiar idioma"
+            >
+              <Globe size={18} />
+            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowUserMenu(!showUserMenu)}
+                className="p-2 rounded-lg hover:bg-bg-elevated flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                title="Menú de usuario"
+              >
+                <User size={18} />
+                <span className="text-xs font-semibold max-w-[80px] truncate">
+                  {user?.email?.split("@")[0] ?? "Admin"}
+                </span>
+              </button>
+              {showUserMenu && (
+                <div className="absolute bottom-full right-0 mb-2 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-lg p-2 z-50 animate-slide-in">
+                  <div className="px-3 py-2 border-b border-border-subtle/50 text-[10px] text-text-secondary font-bold uppercase tracking-widest">
+                    Administrador
+                  </div>
+                  <button
+                    onClick={async () => {
+                      await signOut();
+                      window.location.href = "/";
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-error hover:bg-error/10 transition-colors cursor-pointer text-left mt-1"
+                  >
+                    <LogOut size={14} />
+                    Cerrar Sesión
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
           <Link
             href="/"
-            className="flex items-center gap-2 text-sm text-text-secondary hover:text-accent-mint transition-colors"
+            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-accent-mint/10 text-accent-mint border border-accent-mint/20 hover:border-accent-mint hover:bg-accent-mint hover:text-bg-primary hover:shadow-neon-mint transition-all rounded-xl font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
           >
-            ← Volver a la tienda
+            <Store size={14} />
+            Volver a la tienda
           </Link>
         </div>
       </aside>

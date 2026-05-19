@@ -45,7 +45,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </button>
 
         {/* Logo y título */}
-        <h2 className="text-2xl font-bold font-mono text-accent-mint drop-shadow-[0_0_5px_var(--accent-mint-glow)] text-center">
+        <h2 className="text-2xl font-bold font-mono text-accent-mint filter-glow-mint text-center">
           TECHNOFIX
         </h2>
         <p className="text-text-secondary text-sm text-center mt-1">
