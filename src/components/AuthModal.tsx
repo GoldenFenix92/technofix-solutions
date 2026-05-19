@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Mail, Lock, X } from "lucide-react";
+import Image from "next/image";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -45,9 +46,15 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </button>
 
         {/* Logo y título */}
-        <h2 className="text-2xl font-bold font-mono text-accent-mint filter-glow-mint text-center">
-          TECHNOFIX
-        </h2>
+        <div className="flex justify-center mb-2">
+          <Image
+            src="/images/logo.svg"
+            alt="TechnoFix"
+            width={120}
+            height={36}
+            className="mx-auto h-9 w-auto"
+          />
+        </div>
         <p className="text-text-secondary text-sm text-center mt-1">
           {isLogin ? "Inicia sesión en tu cuenta" : "Crea una nueva cuenta"}
         </p>

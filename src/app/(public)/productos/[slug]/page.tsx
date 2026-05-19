@@ -83,21 +83,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
           {/* Product Image Container */}
           <div className="flex flex-col gap-4">
             <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
-              {product.image_url ? (
-                <Image
-                  src={product.image_url}
-                  alt={product.name_es}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                  priority
-                />
-              ) : (
-                <div className="text-text-secondary flex flex-col items-center justify-center gap-2">
-                  <ShoppingCart size={64} className="stroke-[1.2]" />
-                  <span className="text-sm font-semibold uppercase tracking-widest">Sin Imagen</span>
-                </div>
-              )}
+              <Image
+                src={product.image_url || "/images/placeholder-product.svg"}
+                alt={product.name_es}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+                priority
+              />
               {hasDiscount && (
                 <span className="absolute top-4 left-4 z-10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
                   -{discountPercent}% DESCUENTO

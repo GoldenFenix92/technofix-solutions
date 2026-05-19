@@ -36,20 +36,13 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Image container */}
       <div className="relative aspect-square overflow-hidden bg-bg-primary">
-        {product.image_url ? (
-          <Image
-            src={product.image_url}
-            alt={product.name_es}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-text-secondary gap-2">
-            <ShoppingBag size={40} className="stroke-[1.5]" />
-            <span className="text-xs font-semibold uppercase tracking-wider">Sin Imagen</span>
-          </div>
-        )}
+        <Image
+          src={product.image_url || "/images/placeholder-product.svg"}
+          alt={product.name_es}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
+        />
         <div className="absolute inset-0 bg-linear-to-t from-bg-secondary/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
           <Link
             href={`/productos/${product.slug}`}

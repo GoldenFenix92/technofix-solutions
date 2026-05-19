@@ -294,11 +294,11 @@ export default function AdminProductos() {
                 filteredProducts.map((product) => (
                   <tr key={product.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
                     <td className="p-3">
-                      {product.image_url ? (
-                        <img src={product.image_url} alt={product.name_es} className="w-10 h-10 object-cover rounded-lg border border-border-subtle bg-bg-primary" />
-                      ) : (
-                        <div className="w-10 h-10 bg-bg-elevated rounded-lg border border-border-subtle flex items-center justify-center text-text-secondary font-semibold text-xs">Sin img</div>
-                      )}
+                      <img
+                        src={product.image_url || "/images/placeholder-product.svg"}
+                        alt={product.name_es}
+                        className="w-10 h-10 object-cover rounded-lg border border-border-subtle bg-bg-primary"
+                      />
                     </td>
                     <td className="p-3">
                       <div className="font-semibold text-text-primary">{product.name_es}</div>

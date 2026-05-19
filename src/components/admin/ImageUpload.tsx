@@ -43,7 +43,18 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) handleUpload(file);
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Solo se permiten archivos de imagen");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("La imagen debe pesar menos de 2 MB");
+      return;
+    }
+
+    handleUpload(file);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -53,11 +64,23 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
-    if (file) handleUpload(file);
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Solo se permiten archivos de imagen");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("La imagen debe pesar menos de 2 MB");
+      return;
+    }
+
+    handleUpload(file);
   };
 
   const removeImage = () => {
     onChange("");
+    setError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -103,7 +126,7 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
             <p className="text-sm font-semibold text-text-primary">
               {uploading ? "Subiendo archivo..." : "Haz clic para subir o arrastra la imagen"}
             </p>
-            <p className="text-xs text-text-secondary mt-1">PNG, JPG, WEBP hasta 5MB</p>
+            <p className="text-xs text-text-secondary mt-1">PNG, JPG, WEBP hasta 2MB</p>
           </div>
         </div>
       )}

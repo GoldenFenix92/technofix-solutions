@@ -5,6 +5,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import { Sun, Moon, Globe, ShoppingCart, User } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import AuthModal from "./AuthModal";
 
 export default function Navbar() {
@@ -17,11 +18,15 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-bg-secondary/80 border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Logo TechnoFix */}
-          <Link
-            href="/"
-            className="text-2xl font-bold font-mono text-accent-mint filter-glow-mint"
-          >
-            TECHNOFIX
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/images/logo.svg"
+              alt="TechnoFix"
+              width={140}
+              height={40}
+              className="h-10 w-auto"
+              priority
+            />
           </Link>
 
           {/* Navegación central */}
