@@ -5,6 +5,7 @@ import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import { Edit, Search, Shield, User } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 
 interface Profile {
   id: string;
@@ -14,6 +15,7 @@ interface Profile {
 }
 
 export default function AdminUsuarios() {
+  const { addToast } = useToast();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [showEditForm, setShowEditForm] = useState(false);
@@ -67,8 +69,9 @@ export default function AdminUsuarios() {
     if (!error) {
       await fetchProfiles();
       handleCloseEdit();
+      addToast("Perfil de usuario actualizado con éxito", "success");
     } else {
-      alert(`Error al guardar: ${error.message}`);
+      addToast(`Error al guardar usuario: ${error.message}`, "error");
     }
     setLoading(false);
   };

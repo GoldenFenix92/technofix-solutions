@@ -7,6 +7,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import { Plus, Edit, Trash2, Tag, Search } from "lucide-react";
+import { useToast } from "@/context/ToastContext";
 
 interface Product {
   id: number;
@@ -45,6 +46,7 @@ const emptyProduct = {
 };
 
 export default function AdminProductos() {
+  const { addToast } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -115,22 +117,29 @@ export default function AdminProductos() {
     if (res.ok) {
       await fetchProducts();
       closeForm();
+      addToast(editingProduct ? "Producto actualizado con éxito" : "Producto creado con éxito", "success");
     } else {
       const err = await res.json();
-      alert(`Error al guardar producto: ${err.error || "Desconocido"}`);
+      addToast(`Error al guardar producto: ${err.error || "Desconocido"}`, "error");
     }
     setLoading(false);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    await fetch("/api/admin/products", {
+    const res = await fetch("/api/admin/products", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: deleteTarget.id }),
     });
-    await fetchProducts();
-    setDeleteTarget(null);
+    if (res.ok) {
+      await fetchProducts();
+      setDeleteTarget(null);
+      addToast("Producto desactivado con éxito", "info");
+    } else {
+      const err = await res.json();
+      addToast(`Error al desactivar producto: ${err.error || "Desconocido"}`, "error");
+    }
   };
 
   const openForm = (product?: Product) => {
@@ -192,9 +201,10 @@ export default function AdminProductos() {
       await fetchCategories();
       setShowCategoryModal(false);
       setNewCategory({ name_es: "", name_en: "", slug: "" });
+      addToast("Categoría creada con éxito", "success");
     } else {
       const err = await res.json();
-      alert(`Error al crear categoría: ${err.error || "Desconocido"}`);
+      addToast(`Error al crear categoría: ${err.error || "Desconocido"}`, "error");
     }
     setCategoryLoading(false);
   };

@@ -6,6 +6,7 @@ import FormField from "@/components/admin/FormField";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import { Plus, Edit, Trash2 } from "lucide-react";
+import { useToast } from "@/context/ToastContext";
 
 interface Coupon {
   id: number;
@@ -31,6 +32,7 @@ const emptyCoupon = {
 };
 
 export default function AdminCupones() {
+  const { addToast } = useToast();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
@@ -67,19 +69,29 @@ export default function AdminCupones() {
     if (res.ok) {
       await fetchCoupons();
       closeForm();
+      addToast(editingCoupon ? "Cupón actualizado con éxito" : "Cupón creado con éxito", "success");
+    } else {
+      const err = await res.json().catch(() => ({ error: "Error desconocido" }));
+      addToast(`Error al guardar cupón: ${err.error || "Desconocido"}`, "error");
     }
     setLoading(false);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    await fetch("/api/admin/coupons", {
+    const res = await fetch("/api/admin/coupons", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: deleteTarget.id }),
     });
-    await fetchCoupons();
-    setDeleteTarget(null);
+    if (res.ok) {
+      await fetchCoupons();
+      setDeleteTarget(null);
+      addToast("Cupón desactivado con éxito", "info");
+    } else {
+      const err = await res.json().catch(() => ({ error: "Error desconocido" }));
+      addToast(`Error al desactivar cupón: ${err.error || "Desconocido"}`, "error");
+    }
   };
 
   const openForm = (coupon?: Coupon) => {

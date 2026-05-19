@@ -5,6 +5,7 @@ import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import { Eye, Search, Edit3, ShoppingBag, MapPin, Tag, Calendar, DollarSign } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 
 interface Order {
   id: number;
@@ -31,6 +32,7 @@ interface OrderItem {
 }
 
 export default function AdminOrdenes() {
+  const { addToast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -105,8 +107,9 @@ export default function AdminOrdenes() {
       await fetchOrders();
       setShowStatusModal(false);
       setEditingStatus(null);
+      addToast(`Estado del Pedido #${editingStatus.id} actualizado con éxito a "${translateStatus(newStatus)}"`, "success");
     } else {
-      alert(`Error al guardar estado: ${error.message}`);
+      addToast(`Error al guardar estado: ${error.message}`, "error");
     }
     setLoading(false);
   };
