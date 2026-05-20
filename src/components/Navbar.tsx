@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import { Sun, Moon, Globe, ShoppingCart, User } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import AuthModal from "./AuthModal";
+import { useCartStore } from "@/store/cartStore";
+import CartOffcanvas from "./CartOffcanvas";
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { user, role, signOut } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showCart, setShowCart] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  const { getTotalItems } = useCartStore();
+  const totalItems = mounted ? getTotalItems() : 0;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <>
@@ -60,11 +71,16 @@ export default function Navbar() {
                 <Moon size={20} className="text-text-secondary" />
               )}
             </button>
-            <button className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
-              <ShoppingCart size={20} className="text-text-secondary" />
-              <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                0
-              </span>
+            <button
+              onClick={() => setShowCart(true)}
+              className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative cursor-pointer"
+            >
+              <ShoppingCart size={20} className="text-text-secondary animate-pulse-slow" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono shadow-neon-magenta animate-bounce-subtle">
+                  {totalItems}
+                </span>
+              )}
             </button>
 
             {/* Usuario / Autenticación */}
@@ -116,6 +132,9 @@ export default function Navbar() {
 
       {/* Modal de autenticación */}
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+
+      {/* Carrito Offcanvas */}
+      <CartOffcanvas isOpen={showCart} onClose={() => setShowCart(false)} />
     </>
   );
 }

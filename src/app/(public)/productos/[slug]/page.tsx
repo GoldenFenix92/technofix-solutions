@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ShoppingCart, ShieldCheck, Truck, RefreshCw, Star, Tag } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag } from "lucide-react";
 import { createServiceClient } from "@/lib/supabase/service";
+import AddToCartSection from "@/components/AddToCartSection";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -165,31 +166,24 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </p>
               </div>
             </div>
+            {/* Shopping Action Section */}
+            <div className="pt-6 border-t border-border-subtle/50">
+              <AddToCartSection product={product} />
+            </div>
 
-            {/* Shopping Action button */}
-            <div className="pt-6 border-t border-border-subtle/50 space-y-4">
-              <button
-                disabled={product.stock <= 0}
-                className="w-full flex items-center justify-center gap-3 px-6 py-3.5 bg-accent-mint disabled:bg-bg-primary disabled:text-text-secondary disabled:border-border-subtle disabled:shadow-none text-bg-primary font-extrabold uppercase tracking-wider rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer text-sm"
-              >
-                <ShoppingCart size={18} />
-                Agregar al Carrito
-              </button>
-
-              {/* Premium Value Props */}
-              <div className="grid grid-cols-3 gap-2 text-center pt-2">
-                <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
-                  <Truck size={16} className="text-accent-cyan mb-1" />
-                  <span>Envío Gratis</span>
-                </div>
-                <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
-                  <ShieldCheck size={16} className="text-accent-cyan mb-1" />
-                  <span>Garantía de 1 Año</span>
-                </div>
-                <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
-                  <RefreshCw size={16} className="text-accent-cyan mb-1" />
-                  <span>Devolución Gratis</span>
-                </div>
+            {/* Premium Value Props */}
+            <div className="grid grid-cols-3 gap-2 text-center pt-6">
+              <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
+                <Truck size={16} className="text-accent-cyan mb-1" />
+                <span>Envío Gratis</span>
+              </div>
+              <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
+                <ShieldCheck size={16} className="text-accent-cyan mb-1" />
+                <span>Garantía de 1 Año</span>
+              </div>
+              <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
+                <RefreshCw size={16} className="text-accent-cyan mb-1" />
+                <span>Devolución Gratis</span>
               </div>
             </div>
 
