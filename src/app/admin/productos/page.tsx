@@ -6,7 +6,8 @@ import FormField from "@/components/admin/FormField";
 import ImageUpload from "@/components/admin/ImageUpload";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
-import { Plus, Edit, Trash2, Tag, Search } from "lucide-react";
+import SlugField from "@/components/admin/SlugField";
+import { Plus, Edit, Trash2, Tag, Search, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface Product {
@@ -172,16 +173,6 @@ export default function AdminProductos() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    
-    // Auto-generate product slug as name_es changes (only when creating)
-    if (name === "name_es" && !editingProduct) {
-      const slug = value
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-");
-      setForm((prev) => ({ ...prev, slug }));
-    }
   };
 
   const handleImageUploaded = (url: string) => {
@@ -212,14 +203,6 @@ export default function AdminProductos() {
   const handleCategoryChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setNewCategory((prev) => ({ ...prev, [name]: value }));
-    if (name === "name_es") {
-      const slug = value
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "")
-        .replace(/-+/g, "-");
-      setNewCategory((prev) => ({ ...prev, slug }));
-    }
   };
 
   const filteredProducts = products.filter(
@@ -232,9 +215,18 @@ export default function AdminProductos() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold font-mono text-text-primary">Productos</h1>
-          <p className="text-text-secondary text-sm">Gestiona el catálogo de productos y sus categorías.</p>
+        <div className="flex items-start md:items-center gap-3">
+          <div>
+            <h1 className="text-2xl font-bold font-mono text-text-primary">Productos</h1>
+            <p className="text-text-secondary text-sm">Gestiona el catálogo de productos y sus categorías.</p>
+          </div>
+          <button
+            onClick={fetchProducts}
+            className="p-2 mt-1 md:mt-0 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer"
+            title="Actualizar"
+          >
+            <RefreshCw size={18} className="text-text-secondary" />
+          </button>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -333,7 +325,12 @@ export default function AdminProductos() {
             <FormField label="Nombre (ES)" name="name_es" value={form.name_es} onChange={handleChange} required placeholder="Nombre en español" />
             <FormField label="Nombre (EN)" name="name_en" value={form.name_en} onChange={handleChange} required placeholder="Nombre en inglés" />
           </div>
-          <FormField label="Slug" name="slug" value={form.slug} onChange={handleChange} required placeholder="url-del-producto" />
+          <SlugField
+            value={form.slug}
+            onChange={(newSlug) => setForm((prev) => ({ ...prev, slug: newSlug }))}
+            sourceName={form.name_es}
+            required
+          />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <FormField label="Precio" name="price" type="number" value={form.price} onChange={handleChange} required />
             <FormField label="Precio original" name="original_price" type="number" value={form.original_price || ""} onChange={handleChange} placeholder="Opcional" />
@@ -389,7 +386,12 @@ export default function AdminProductos() {
         <div className="space-y-4">
           <FormField label="Nombre (ES)" name="name_es" value={newCategory.name_es} onChange={handleCategoryChange} required placeholder="Ej: Componentes" />
           <FormField label="Nombre (EN)" name="name_en" value={newCategory.name_en} onChange={handleCategoryChange} required placeholder="Ej: Components" />
-          <FormField label="Slug" name="slug" value={newCategory.slug} onChange={handleCategoryChange} required placeholder="componentes" />
+          <SlugField
+            value={newCategory.slug}
+            onChange={(newSlug) => setNewCategory((prev) => ({ ...prev, slug: newSlug }))}
+            sourceName={newCategory.name_es}
+            required
+          />
           <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border-subtle">
             <button onClick={() => setShowCategoryModal(false)} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">Cancelar</button>
             <button onClick={handleCreateCategory} disabled={categoryLoading} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">

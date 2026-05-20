@@ -6,7 +6,8 @@ import FormField from "@/components/admin/FormField";
 import ImageUpload from "@/components/admin/ImageUpload";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
-import { Plus, Edit, Trash2, Package, Search } from "lucide-react";
+import SlugField from "@/components/admin/SlugField";
+import { Plus, Edit, Trash2, Package, Search, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface BundleItem {
@@ -172,16 +173,6 @@ export default function AdminPaquetes() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-
-    // Auto-generate product slug as name_es changes (only when creating)
-    if (name === "name_es" && !editingBundle) {
-      const slug = value
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-");
-      setForm((prev) => ({ ...prev, slug }));
-    }
   };
 
   const handleImageUploaded = (url: string) => {
@@ -225,9 +216,18 @@ export default function AdminPaquetes() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold font-mono text-text-primary">Paquetes</h1>
-          <p className="text-text-secondary text-sm">Gestiona ofertas combinadas de productos.</p>
+        <div className="flex items-start md:items-center gap-3">
+          <div>
+            <h1 className="text-2xl font-bold font-mono text-text-primary">Paquetes</h1>
+            <p className="text-text-secondary text-sm">Gestiona ofertas combinadas de productos.</p>
+          </div>
+          <button
+            onClick={() => { fetchBundles(); fetchProducts(); }}
+            className="p-2 mt-1 md:mt-0 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer"
+            title="Actualizar"
+          >
+            <RefreshCw size={18} className="text-text-secondary" />
+          </button>
         </div>
         <div>
           <button
@@ -327,7 +327,12 @@ export default function AdminPaquetes() {
             <FormField label="Nombre (ES)" name="name_es" value={form.name_es} onChange={handleChange} required placeholder="Nombre en español" />
             <FormField label="Nombre (EN)" name="name_en" value={form.name_en} onChange={handleChange} required placeholder="Nombre en inglés" />
           </div>
-          <FormField label="Slug" name="slug" value={form.slug} onChange={handleChange} required placeholder="url-del-paquete" />
+          <SlugField
+            value={form.slug}
+            onChange={(newSlug) => setForm((prev) => ({ ...prev, slug: newSlug }))}
+            sourceName={form.name_es}
+            required
+          />
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField label="Precio del paquete" name="price" type="number" value={form.price} onChange={handleChange} required />

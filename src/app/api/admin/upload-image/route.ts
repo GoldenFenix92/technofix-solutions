@@ -15,11 +15,19 @@ export async function POST(request: NextRequest) {
     const fileExt = file.name.split(".").pop();
     const fileName = `${uuidv4()}.${fileExt}`;
 
+    // Asegurarse de que el bucket exista y sea público
+    await supabase.storage.createBucket("product-images", { public: true }).catch(() => {});
+
+    // Convertir el File de Next.js a Buffer para Supabase Node
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
     const { data, error } = await supabase.storage
       .from("product-images")
-      .upload(fileName, file, {
+      .upload(fileName, buffer, {
         cacheControl: "3600",
         upsert: false,
+        contentType: file.type,
       });
 
     if (error) {

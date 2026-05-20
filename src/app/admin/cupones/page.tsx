@@ -5,7 +5,7 @@ import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Plus, Edit, Trash2, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface Coupon {
@@ -136,7 +136,12 @@ export default function AdminCupones() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold font-mono text-text-primary">Cupones</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold font-mono text-text-primary">Cupones</h1>
+          <button onClick={fetchCoupons} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title="Actualizar">
+            <RefreshCw size={18} className="text-text-secondary" />
+          </button>
+        </div>
         <button
           onClick={() => openForm()}
           className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer"

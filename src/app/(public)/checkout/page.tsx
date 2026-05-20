@@ -1,266 +1,371 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useCartStore } from "@/store/cartStore";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { ShieldCheck, Truck, ShoppingCart, ArrowLeft, CreditCard, Tag } from "lucide-react";
-import Link from "next/link";
+import { useCartStore } from "@/store/cartStore";
+import { useToast } from "@/context/ToastContext";
+import { Trash2, Shield, Globe, Home } from "lucide-react";
+
+const countryCodes = [
+  { code: "+52", country: "México", maxDigits: 10 },
+  { code: "+1", country: "Estados Unidos", maxDigits: 10 },
+  { code: "+34", country: "España", maxDigits: 9 },
+  { code: "+54", country: "Argentina", maxDigits: 10 },
+  { code: "+57", country: "Colombia", maxDigits: 10 },
+  { code: "+56", country: "Chile", maxDigits: 9 },
+  { code: "+51", country: "Perú", maxDigits: 9 },
+  { code: "+58", country: "Venezuela", maxDigits: 10 },
+  { code: "+593", country: "Ecuador", maxDigits: 9 },
+  { code: "+506", country: "Costa Rica", maxDigits: 8 },
+  { code: "+507", country: "Panamá", maxDigits: 8 },
+  { code: "+503", country: "El Salvador", maxDigits: 8 },
+  { code: "+502", country: "Guatemala", maxDigits: 8 },
+  { code: "+504", country: "Honduras", maxDigits: 8 },
+  { code: "+505", country: "Nicaragua", maxDigits: 8 },
+  { code: "+591", country: "Bolivia", maxDigits: 8 },
+  { code: "+595", country: "Paraguay", maxDigits: 9 },
+  { code: "+598", country: "Uruguay", maxDigits: 8 },
+  { code: "+55", country: "Brasil", maxDigits: 11 },
+  { code: "+49", country: "Alemania", maxDigits: 11 },
+  { code: "+33", country: "Francia", maxDigits: 9 },
+  { code: "+39", country: "Italia", maxDigits: 10 },
+  { code: "+44", country: "Reino Unido", maxDigits: 10 },
+  { code: "+81", country: "Japón", maxDigits: 10 },
+  { code: "+86", country: "China", maxDigits: 11 },
+  { code: "+91", country: "India", maxDigits: 10 },
+  { code: "+61", country: "Australia", maxDigits: 9 },
+  { code: "+7", country: "Rusia", maxDigits: 10 },
+  { code: "+82", country: "Corea del Sur", maxDigits: 10 },
+];
+
+const mexicanStates = [
+  "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas",
+  "Chihuahua", "Ciudad de México", "Coahuila", "Colima", "Durango", "Estado de México",
+  "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Michoacán", "Morelos", "Nayarit",
+  "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí",
+  "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"
+];
 
 export default function CheckoutPage() {
-  const { items, couponCode, couponId, discount, getTotal, clearCart } = useCartStore();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { items, getTotal, discount, couponCode, couponId, clearCart } = useCartStore();
+  const { addToast } = useToast();
   const router = useRouter();
-  
-  const [form, setForm] = useState({
-    fullName: "",
-    address: "",
-    city: "",
-    zip: "",
-    phone: "",
-  });
-  
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const total = getTotal();
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) {
-      setError("Debes iniciar sesión");
-      return;
+  const [serviceType, setServiceType] = useState<"remote" | "local">("remote");
+  const [countryCode, setCountryCode] = useState("+52");
+  const [phone, setPhone] = useState("");
+  const [calle, setCalle] = useState("");
+  const [numExt, setNumExt] = useState("");
+  const [numInt, setNumInt] = useState("");
+  const [colonia, setColonia] = useState("");
+  const [zip, setZip] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const selectedCountry = countryCodes.find(c => c.code === countryCode);
+  const maxDigits = selectedCountry?.maxDigits || 10;
+  const isMexico = countryCode === "+52";
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login?redirect=/checkout");
     }
-    setLoading(true);
-    setError("");
+  }, [user, authLoading, router]);
 
-    try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map((i) => ({
-            product_id: i.product_id,
-            quantity: i.quantity,
-            price: i.price,
-          })),
-          total,
-          shipping_address: form,
-          coupon_id: couponCode ? couponId : null,
-        }),
-      });
 
-      if (res.ok) {
-        clearCart();
-        router.push("/perfil?success=1");
-      } else {
-        const data = await res.json();
-        setError(data.error || "Error al crear la orden");
-      }
-    } catch (err) {
-      setError("Error de red al procesar tu solicitud.");
-    } finally {
-      setLoading(false);
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, "");
+    if (value.length <= maxDigits) {
+      setPhone(value);
     }
   };
 
-  if (!mounted) {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (items.length === 0) {
+      addToast("El carrito está vacío", "error");
+      return;
+    }
+
+    if (phone.length < maxDigits) {
+      addToast(`El teléfono debe tener ${maxDigits} dígitos`, "warning");
+      return;
+    }
+
+
+
+    setSubmitting(true);
+
+    const orderData = {
+      items: items.map(item => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        price: item.price,
+      })),
+      shipping_address: {
+        address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
+        city: "Villahermosa",
+        state: "Tabasco",
+        zip,
+        country: selectedCountry?.country || "",
+        phone: `${countryCode}${phone}`,
+        service_type: serviceType,
+      },
+      coupon_id: couponId || null,
+      total: total,
+    };
+
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(orderData),
+    });
+
+    if (res.ok) {
+      clearCart();
+      addToast("¡Pedido realizado con éxito!", "success");
+      router.push("/perfil?success=1");
+    } else {
+      const data = await res.json();
+      addToast(data.error || "Error al procesar el pedido", "error");
+    }
+    setSubmitting(false);
+  };
+
+  if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg-primary font-mono text-accent-mint">
-        Cargando Checkout...
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+        <p className="text-text-secondary">Cargando...</p>
       </div>
     );
   }
 
-  if (items.length === 0 && !loading) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-4">
-        <div className="max-w-md bg-bg-secondary/40 backdrop-blur-md border border-border-subtle p-8 rounded-3xl shadow-lg">
-          <ShoppingCart size={48} className="text-text-secondary/40 mx-auto mb-4 stroke-[1.5]" />
-          <h1 className="text-2xl font-bold font-mono text-accent-mint mb-2">Tu Carrito está vacío</h1>
-          <p className="text-text-secondary text-sm mb-6">
-            Agrega productos a tu carrito antes de proceder al checkout.
-          </p>
-          <Link
-            href="/productos"
-            className="inline-flex items-center justify-center px-6 py-3 bg-accent-mint text-bg-primary font-extrabold uppercase tracking-wider rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-105 active:scale-95 transition-all text-sm cursor-pointer"
-          >
-            Ver Productos
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto space-y-8">
-        
-        {/* Back link */}
-        <div>
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-text-secondary hover:text-accent-mint transition-colors text-sm font-semibold uppercase tracking-wider group cursor-pointer"
-          >
-            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-            Volver
-          </button>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 py-12">
+      <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint mb-8">
+        Checkout
+      </h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Checkout Form */}
-          <div className="lg:col-span-7 bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 shadow-xl space-y-6">
-            <div>
-              <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Datos de Envío</h1>
-              <p className="text-xs text-text-secondary uppercase tracking-wider font-semibold mt-1">Completa la información para tu pedido</p>
+      <form onSubmit={handleSubmit}>
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Columna de datos de envío */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Tipo de servicio */}
+            <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
+              <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
+                <Shield size={20} className="text-accent-mint" />
+                Tipo de servicio
+              </h2>
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  onClick={() => setServiceType("remote")}
+                  className={`flex-1 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                    serviceType === "remote"
+                      ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_15px_var(--accent-mint-glow)]"
+                      : "border-border-subtle hover:border-accent-cyan"
+                  }`}
+                >
+                  <Globe size={24} className="mx-auto mb-2 text-accent-cyan" />
+                  <p className="font-medium text-text-primary text-sm">Servicio Remoto</p>
+                  <p className="text-text-secondary text-xs mt-1">Disponible en todo el mundo</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setServiceType("local")}
+                  className={`flex-1 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                    serviceType === "local"
+                      ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_15px_var(--accent-mint-glow)]"
+                      : "border-border-subtle hover:border-accent-cyan"
+                  }`}
+                >
+                  <Home size={24} className="mx-auto mb-2 text-accent-magenta" />
+                  <p className="font-medium text-text-primary text-sm">A Domicilio</p>
+                  <p className="text-text-secondary text-xs mt-1">Solo Villahermosa, Tabasco</p>
+                </button>
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">Nombre Completo</label>
-                <input
-                  type="text"
-                  placeholder="John Doe"
-                  required
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 px-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">Dirección de Entrega</label>
-                <input
-                  type="text"
-                  placeholder="Av. Siempreviva 742"
-                  required
-                  value={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 px-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">Ciudad</label>
+            {/* Teléfono */}
+            <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
+              <h2 className="text-lg font-semibold text-text-primary mb-4">
+                Teléfono de contacto
+              </h2>
+              <div className="flex gap-3">
+                <select
+                  value={countryCode}
+                  onChange={(e) => {
+                    setCountryCode(e.target.value);
+                    setPhone("");
+                  }}
+                  className="bg-bg-primary border border-border-subtle rounded-xl px-3 py-3 text-text-primary outline-none focus:border-accent-mint cursor-pointer"
+                >
+                  {countryCodes.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.country} ({c.code})
+                    </option>
+                  ))}
+                </select>
+                <div className="flex-1 relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary text-sm">
+                    {countryCode}
+                  </span>
                   <input
-                    type="text"
-                    placeholder="Springfield"
+                    type="tel"
+                    value={phone}
+                    onChange={handlePhoneChange}
+                    placeholder={`${maxDigits} dígitos`}
+                    className="w-full bg-bg-primary border border-border-subtle rounded-xl pl-16 pr-4 py-3 text-text-primary outline-none focus:border-accent-mint"
                     required
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 px-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">Código Postal</label>
-                  <input
-                    type="text"
-                    placeholder="12345"
-                    required
-                    value={form.zip}
-                    onChange={(e) => setForm({ ...form, zip: e.target.value })}
-                    className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 px-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
                   />
                 </div>
               </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">Teléfono de Contacto</label>
-                <input
-                  type="tel"
-                  placeholder="+56 9 1234 5678"
-                  required
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 px-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
-                />
-              </div>
-
-              {error && (
-                <div className="text-sm text-error bg-error/10 px-4 py-2.5 rounded-xl font-semibold">
-                  {error}
-                </div>
+              {serviceType === "local" && (
+                <p className="text-xs text-accent-magenta mt-2 font-semibold">
+                  * Servicio a domicilio solo disponible en Villahermosa, Tabasco.
+                </p>
               )}
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full mt-4 flex items-center justify-center gap-2 py-4 bg-accent-mint text-bg-primary font-bold uppercase tracking-wider rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <CreditCard size={18} />
-                {loading ? "Procesando..." : "Confirmar Pedido"}
-              </button>
-            </form>
+            {/* Dirección de envío (solo para domicilio) */}
+            {serviceType === "local" && (
+              <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle animate-in fade-in zoom-in duration-300">
+                <h2 className="text-lg font-semibold text-text-primary mb-4">
+                  Dirección de envío
+                </h2>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-2">
+                      <label className="block text-sm text-text-secondary mb-1">Calle</label>
+                      <input
+                        type="text"
+                        value={calle}
+                        onChange={(e) => setCalle(e.target.value)}
+                        className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-text-secondary mb-1">Nº Exterior</label>
+                      <input
+                        type="text"
+                        value={numExt}
+                        onChange={(e) => setNumExt(e.target.value)}
+                        className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-text-secondary mb-1">Nº Interior (Opcional)</label>
+                      <input
+                        type="text"
+                        value={numInt}
+                        onChange={(e) => setNumInt(e.target.value)}
+                        className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-text-secondary mb-1">Colonia</label>
+                      <input
+                        type="text"
+                        value={colonia}
+                        onChange={(e) => setColonia(e.target.value)}
+                        className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-text-secondary mb-1">Código Postal</label>
+                      <input
+                        type="text"
+                        value={zip}
+                        onChange={(e) => setZip(e.target.value)}
+                        className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Cart Summary */}
-          <div className="lg:col-span-5 bg-bg-secondary/40 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 shadow-xl space-y-6">
-            <div>
-              <h2 className="text-xl font-bold text-text-primary tracking-tight">Resumen de Compra</h2>
-              <p className="text-xs text-text-secondary uppercase tracking-wider font-semibold mt-1">Detalle de los productos</p>
-            </div>
+          {/* Resumen del carrito */}
+          <div className="lg:col-span-1">
+            <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle sticky top-24">
+              <h2 className="text-lg font-semibold text-text-primary mb-4">
+                Resumen del pedido
+              </h2>
 
-            <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
-              {items.map((item) => (
-                <div key={item.product_id} className="flex items-center gap-3 bg-bg-secondary/30 p-2.5 rounded-xl border border-border-subtle/50">
-                  <div className="relative w-12 h-12 shrink-0 bg-bg-primary rounded-lg overflow-hidden border border-border-subtle">
-                    <img src={item.image_url || "/images/placeholder-product.svg"} alt={item.name} className="w-full h-full object-cover" />
+              <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2 scrollbar-thin">
+                {items.map((item) => (
+                  <div key={item.product_id} className="flex items-center gap-3">
+                    <img
+                      src={item.image_url || "/images/placeholder-product.svg"}
+                      alt={item.name}
+                      className="w-12 h-12 object-cover rounded-lg border border-border-subtle"
+                    />
+                    <div className="flex-1">
+                      <p className="text-sm text-text-primary line-clamp-1 font-semibold">{item.name}</p>
+                      <p className="text-xs text-text-secondary">
+                        {item.quantity} × ${item.price.toFixed(2)}
+                      </p>
+                    </div>
+                    <p className="text-sm font-bold text-text-primary font-mono text-accent-mint">
+                      ${(item.quantity * item.price).toFixed(2)}
+                    </p>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-text-primary text-xs line-clamp-1">{item.name}</p>
-                    <p className="text-[10px] text-text-secondary font-mono mt-0.5">Cant: {item.quantity}</p>
-                  </div>
-                  <span className="text-sm font-semibold font-mono text-accent-mint shrink-0">
-                    ${(item.price * item.quantity).toFixed(2)}
+                ))}
+              </div>
+
+              <div className="border-t border-border-subtle pt-4 space-y-2">
+                <div className="flex justify-between text-sm text-text-secondary font-mono">
+                  <span>Subtotal</span>
+                  <span>
+                    ${items.reduce((sum, i) => sum + i.quantity * i.price, 0).toFixed(2)}
                   </span>
                 </div>
-              ))}
-            </div>
-
-            <div className="border-t border-border-subtle/50 pt-4 space-y-2 font-mono text-xs">
-              <div className="flex justify-between text-text-secondary">
-                <span>Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
-              </div>
-              
-              {couponCode && (
-                <div className="flex justify-between text-accent-cyan items-center">
-                  <div className="flex items-center gap-1.5">
-                    <Tag size={12} />
-                    <span>Cupón:</span>
-                    <span className="bg-accent-cyan/10 px-1 py-0.5 rounded font-bold uppercase">{couponCode}</span>
+                {discount > 0 && (
+                  <div className="flex justify-between text-sm text-accent-cyan font-mono font-bold">
+                    <span>Descuento {couponCode && `(${couponCode})`}</span>
+                    <span>-${discount.toFixed(2)}</span>
                   </div>
-                  <span>-${discount.toFixed(2)}</span>
+                )}
+                <div className="flex justify-between font-bold text-lg text-text-primary pt-3 mt-3 border-t border-border-subtle/50 font-mono">
+                  <span>Total</span>
+                  <span className="text-accent-mint text-xl drop-shadow-[0_0_5px_var(--accent-mint-glow)]">${total.toFixed(2)}</span>
                 </div>
-              )}
+              </div>
 
-              <div className="flex justify-between text-base font-bold text-text-primary border-t border-border-subtle/30 pt-2 mt-2">
-                <span>Total</span>
-                <span className="text-accent-mint text-lg">${total.toFixed(2)}</span>
-              </div>
-            </div>
-
-            <div className="bg-bg-primary/40 border border-border-subtle/30 rounded-2xl p-4 space-y-3.5 text-xs text-text-secondary">
-              <div className="flex gap-2.5">
-                <Truck size={16} className="text-accent-cyan shrink-0" />
-                <p>Despacho a todo el país. La entrega se realiza de 3 a 5 días hábiles.</p>
-              </div>
-              <div className="flex gap-2.5">
-                <ShieldCheck size={16} className="text-accent-cyan shrink-0" />
-                <p>Tu compra está protegida con seguridad SSL cifrada de extremo a extremo.</p>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  clearCart();
+                  addToast("Pedido cancelado", "info");
+                  router.push("/productos");
+                }}
+                className="w-full mt-6 py-3 border border-error text-error font-medium rounded-xl hover:bg-error/10 transition-all cursor-pointer"
+              >
+                Cancelar pedido
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || items.length === 0}
+                className="w-full mt-3 py-4 bg-accent-mint text-bg-primary font-extrabold uppercase tracking-widest rounded-xl hover:shadow-[0_0_20px_var(--accent-mint-glow)] transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              >
+                {submitting ? "Procesando..." : "Confirmar pedido"}
+              </button>
             </div>
           </div>
         </div>
-        
-      </div>
+      </form>
     </div>
   );
 }
