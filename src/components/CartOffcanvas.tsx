@@ -91,8 +91,8 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
     addToast("Cupón eliminado del carrito", "info");
   };
 
-  const handleRemoveItem = (productId: number, productName: string) => {
-    removeItem(productId);
+  const handleRemoveItem = (productId: number, productName: string, isBundle?: boolean) => {
+    removeItem(productId, isBundle);
     addToast(`"${productName}" eliminado del carrito`, "info");
   };
 
@@ -164,7 +164,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
           <div className="flex-1 space-y-4 overflow-y-auto pr-1">
             {items.map((item) => (
               <div
-                key={item.product_id}
+                key={`${item.product_id}-${item.isBundle ? "bundle" : "product"}`}
                 className="flex gap-3 bg-bg-secondary/40 backdrop-blur-md p-3 rounded-xl border border-border-subtle hover:border-border-neon/20 transition-all duration-300"
               >
                 <div className="relative w-16 h-16 shrink-0 bg-bg-primary rounded-lg overflow-hidden border border-border-subtle">
@@ -176,7 +176,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <Link
-                    href={`/productos/${item.slug}`}
+                    href={item.isBundle ? "/paquetes" : `/productos/${item.slug}`}
                     onClick={onClose}
                     className="font-semibold text-text-primary hover:text-accent-mint text-sm line-clamp-1 transition-colors"
                   >
@@ -188,7 +188,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                   <div className="flex items-center gap-2 mt-2">
                     <div className="flex items-center border border-border-subtle rounded bg-bg-primary/50">
                       <button
-                        onClick={() => updateQuantity(item.product_id, item.quantity - 1)}
+                        onClick={() => updateQuantity(item.product_id, item.quantity - 1, item.isBundle)}
                         className="p-1 text-text-secondary hover:text-text-primary hover:bg-bg-secondary rounded-l transition-colors cursor-pointer"
                       >
                         <Minus size={12} />
@@ -197,14 +197,14 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.product_id, item.quantity + 1)}
+                        onClick={() => updateQuantity(item.product_id, item.quantity + 1, item.isBundle)}
                         className="p-1 text-text-secondary hover:text-text-primary hover:bg-bg-secondary rounded-r transition-colors cursor-pointer"
                       >
                         <Plus size={12} />
                       </button>
                     </div>
                     <button
-                      onClick={() => handleRemoveItem(item.product_id, item.name)}
+                      onClick={() => handleRemoveItem(item.product_id, item.name, item.isBundle)}
                       className="ml-auto p-1.5 text-error hover:bg-error/10 rounded-lg transition-colors cursor-pointer"
                       title="Eliminar producto"
                     >

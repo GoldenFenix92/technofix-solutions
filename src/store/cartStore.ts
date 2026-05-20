@@ -8,6 +8,7 @@ export interface CartItem {
   price: number;
   quantity: number;
   image_url?: string;
+  isBundle?: boolean; // Añadir esto
 }
 
 interface CartState {
@@ -18,8 +19,8 @@ interface CartState {
   discountType: 'percentage' | 'fixed' | null;
   // Acciones
   addItem: (product: CartItem) => void;
-  removeItem: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
+  removeItem: (productId: number, isBundle?: boolean) => void;
+  updateQuantity: (productId: number, quantity: number, isBundle?: boolean) => void;
   clearCart: () => void;
   applyCoupon: (code: string, discount: number, type: 'percentage' | 'fixed', couponId: number) => void;
   removeCoupon: () => void;
@@ -38,11 +39,13 @@ export const useCartStore = create<CartState>()(
 
       addItem: (product) => {
         const items = get().items;
-        const existing = items.find((i) => i.product_id === product.product_id);
+        const existing = items.find(
+          (i) => i.product_id === product.product_id && !!i.isBundle === !!product.isBundle
+        );
         if (existing) {
           set({
             items: items.map((i) =>
-              i.product_id === product.product_id
+              i.product_id === product.product_id && !!i.isBundle === !!product.isBundle
                 ? { ...i, quantity: i.quantity + product.quantity }
                 : i
             ),
@@ -52,18 +55,24 @@ export const useCartStore = create<CartState>()(
         }
       },
 
-      removeItem: (productId) => {
-        set({ items: get().items.filter((i) => i.product_id !== productId) });
+      removeItem: (productId, isBundle = false) => {
+        set({
+          items: get().items.filter(
+            (i) => !(i.product_id === productId && !!i.isBundle === !!isBundle)
+          ),
+        });
       },
 
-      updateQuantity: (productId, quantity) => {
+      updateQuantity: (productId, quantity, isBundle = false) => {
         if (quantity <= 0) {
-          get().removeItem(productId);
+          get().removeItem(productId, isBundle);
           return;
         }
         set({
           items: get().items.map((i) =>
-            i.product_id === productId ? { ...i, quantity } : i
+            i.product_id === productId && !!i.isBundle === !!isBundle
+              ? { ...i, quantity }
+              : i
           ),
         });
       },

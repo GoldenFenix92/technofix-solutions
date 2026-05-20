@@ -10,6 +10,7 @@ import { useTheme } from "@/context/ThemeContext";
 const menuItems = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
   { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/paquetes", label: "Paquetes", icon: Package },
   { href: "/admin/cupones", label: "Cupones", icon: Ticket },
   { href: "/admin/ordenes", label: "Órdenes", icon: ShoppingBag },
   { href: "/admin/usuarios", label: "Usuarios", icon: Users },

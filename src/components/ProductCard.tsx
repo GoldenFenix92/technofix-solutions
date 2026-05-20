@@ -110,9 +110,9 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="flex gap-2 mt-4">
           <Link
             href={`/productos/${product.slug}`}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint hover:text-bg-primary rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer"
           >
-            <Eye size={14} /> Ver
+            <Eye size={14} /> Ver detalles
           </Link>
           <button
             onClick={handleAddToCart}
