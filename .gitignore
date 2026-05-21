@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editor & IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# archivos de diagnóstico temporales (scratch scripts)
+scratch-*.js
+scratch-*.ts
+
+# antigravity agent runtime (no necesario en repo)
+.agents/
+skills-lock.json

@@ -78,7 +78,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
         setCouponInput("");
         addToast(`Cupón "${couponInput.trim().toUpperCase()}" aplicado correctamente!`, "success");
       }
-    } catch (err) {
+    } catch {
       setCouponError("Error al validar el cupón");
       addToast("Error de conexión al validar el cupón", "error");
     }

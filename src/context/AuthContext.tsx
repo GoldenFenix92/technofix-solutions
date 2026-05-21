@@ -11,7 +11,7 @@ interface AuthContextValue {
   user: User | null;
   role: UserRole | null;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
-  signUpWithEmail: (email: string, password: string) => Promise<{ error: any }>;
+  signUpWithEmail: (email: string, password: string, metadata?: { full_name: string; phone: string }) => Promise<{ error: any }>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   loading: boolean;
@@ -20,28 +20,28 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [supabase] = useState(() => createClient());
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
-
-  // Obtener el rol desde la tabla profiles
-  const fetchRole = async (userId: string) => {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", userId)
-      .single();
-
-    if (!error && data) {
-      setRole(data.role as UserRole);
-    } else {
-      setRole("customer"); // por defecto si falla
-    }
-  };
 
   useEffect(() => {
+    // Obtener el rol desde la tabla profiles
+    const fetchRole = async (userId: string) => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .single();
+
+      if (!error && data) {
+        setRole(data.role as UserRole);
+      } else {
+        setRole("customer"); // por defecto si falla
+      }
+    };
+
     const getSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setSession(session);
@@ -69,15 +69,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase]);
 
   const signInWithEmail = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error };
   };
 
-  const signUpWithEmail = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({ email, password });
+  const signUpWithEmail = async (email: string, password: string, metadata?: { full_name: string; phone: string }) => {
+    const { data, error } = await supabase.auth.signUp({ 
+      email, 
+      password,
+      options: {
+        data: metadata,
+      }
+    });
+
+    if (!error && data?.user && metadata) {
+      // Intentar insertar el perfil en caso de que no haya trigger
+      await supabase.from("profiles").upsert({
+        id: data.user.id,
+        full_name: metadata.full_name,
+        phone: metadata.phone,
+        role: "customer"
+      });
+    }
+
     return { error };
   };
 

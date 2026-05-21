@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
-import { Trash2, Shield, Globe, Home } from "lucide-react";
+import { Shield, Globe, Home } from "lucide-react";
 
 const countryCodes = [
   { code: "+52", country: "México", maxDigits: 10 },
@@ -39,13 +39,7 @@ const countryCodes = [
   { code: "+82", country: "Corea del Sur", maxDigits: 10 },
 ];
 
-const mexicanStates = [
-  "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas",
-  "Chihuahua", "Ciudad de México", "Coahuila", "Colima", "Durango", "Estado de México",
-  "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Michoacán", "Morelos", "Nayarit",
-  "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí",
-  "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"
-];
+
 
 export default function CheckoutPage() {
   const { user, loading: authLoading } = useAuth();
@@ -67,7 +61,6 @@ export default function CheckoutPage() {
 
   const selectedCountry = countryCodes.find(c => c.code === countryCode);
   const maxDigits = selectedCountry?.maxDigits || 10;
-  const isMexico = countryCode === "+52";
 
   useEffect(() => {
     if (!authLoading && !user) {

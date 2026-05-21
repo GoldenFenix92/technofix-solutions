@@ -154,50 +154,64 @@ export default function AdminOrdenes() {
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
-                <tr key={order.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
-                  <td className="p-3 font-mono text-accent-mint">#{order.id}</td>
-                  <td className="p-3">
-                    <div>
-                      <p className="text-text-primary font-medium">{order.profiles?.full_name || "N/A"}</p>
-                      {order.profiles?.phone && (
-                        <p className="text-text-secondary text-xs">{order.profiles.phone}</p>
-                      )}
-                    </div>
-                  </td>
-                  <td className="p-3 text-text-primary font-medium">${order.total.toFixed(2)}</td>
-                  <td className="p-3">
-                    {order.coupons ? (
-                      <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span>
-                    ) : (
-                      <span className="text-text-secondary">—</span>
-                    )}
-                  </td>
-                  <td className="p-3">
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                      className="bg-transparent text-sm font-medium outline-none cursor-pointer"
-                      style={{ color: getStatusColor(order.status) }}
-                    >
-                      <option value="pending">Pendiente</option>
-                      <option value="processing">Procesando</option>
-                      <option value="shipped">Enviado</option>
-                      <option value="delivered">Entregado</option>
-                      <option value="cancelled">Cancelado</option>
-                    </select>
-                  </td>
-                  <td className="p-3 text-text-secondary text-xs">{formatDate(order.created_at)}</td>
-                  <td className="p-3">
-                    <button
-                      onClick={() => setSelectedOrder(order)}
-                      className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
-                    >
-                      <Eye size={16} className="text-accent-cyan" />
-                    </button>
+              {loading && orders.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-text-secondary">
+                    Cargando órdenes...
                   </td>
                 </tr>
-              ))}
+              ) : orders.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-text-secondary">
+                    No se encontraron órdenes.
+                  </td>
+                </tr>
+              ) : (
+                orders.map((order) => (
+                  <tr key={order.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
+                    <td className="p-3 font-mono text-accent-mint">#{order.id}</td>
+                    <td className="p-3">
+                      <div>
+                        <p className="text-text-primary font-medium">{order.profiles?.full_name || "N/A"}</p>
+                        {order.profiles?.phone && (
+                          <p className="text-text-secondary text-xs">{order.profiles.phone}</p>
+                        )}
+                      </div>
+                    </td>
+                    <td className="p-3 text-text-primary font-medium">${order.total.toFixed(2)}</td>
+                    <td className="p-3">
+                      {order.coupons ? (
+                        <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span>
+                      ) : (
+                        <span className="text-text-secondary">—</span>
+                      )}
+                    </td>
+                    <td className="p-3">
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                        className="bg-transparent text-sm font-medium outline-none cursor-pointer"
+                        style={{ color: getStatusColor(order.status) }}
+                      >
+                        <option value="pending">Pendiente</option>
+                        <option value="processing">Procesando</option>
+                        <option value="shipped">Enviado</option>
+                        <option value="delivered">Entregado</option>
+                        <option value="cancelled">Cancelado</option>
+                      </select>
+                    </td>
+                    <td className="p-3 text-text-secondary text-xs">{formatDate(order.created_at)}</td>
+                    <td className="p-3">
+                      <button
+                        onClick={() => setSelectedOrder(order)}
+                        className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
+                      >
+                        <Eye size={16} className="text-accent-cyan" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

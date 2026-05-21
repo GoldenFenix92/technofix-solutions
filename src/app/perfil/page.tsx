@@ -60,7 +60,7 @@ export default function PerfilPage() {
     };
 
     fetchProfile();
-  }, [user, authLoading, supabase]);
+  }, [user, authLoading, supabase, router]);
 
   const handleUpdateProfile = async () => {
     setSaving(true);

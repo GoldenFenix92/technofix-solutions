@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
-import { ShoppingCart, Package as PackageIcon, Eye, ArrowLeft, Layers } from "lucide-react";
+import { ShoppingCart, Package as PackageIcon, ArrowLeft, Layers } from "lucide-react";
 import Link from "next/link";
 
 interface BundleItem {

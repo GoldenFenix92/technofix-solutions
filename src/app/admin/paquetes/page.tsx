@@ -7,7 +7,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
-import { Plus, Edit, Trash2, Package, Search, RefreshCw } from "lucide-react";
+import { Plus, Edit, Trash2, Search, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface BundleItem {

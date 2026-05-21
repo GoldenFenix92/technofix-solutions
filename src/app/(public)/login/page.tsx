@@ -2,7 +2,7 @@
 
 import { useState, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -12,6 +12,8 @@ function LoginForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   
@@ -25,7 +27,7 @@ function LoginForm() {
     setLoading(true);
     const { error: authError } = isLogin
       ? await signInWithEmail(email, password)
-      : await signUpWithEmail(email, password);
+      : await signUpWithEmail(email, password, { full_name: fullName, phone });
     setLoading(false);
     
     if (authError) {
@@ -79,6 +81,37 @@ function LoginForm() {
 
       {/* Formulario */}
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        {!isLogin && (
+          <>
+            <div className="relative">
+              <User
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+                size={18}
+              />
+              <input
+                type="text"
+                placeholder="Nombre completo"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+                className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
+              />
+            </div>
+            <div className="relative">
+              <Phone
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+                size={18}
+              />
+              <input
+                type="tel"
+                placeholder="Teléfono (opcional)"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
+              />
+            </div>
+          </>
+        )}
         <div className="relative">
           <Mail
             className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"

@@ -26,7 +26,7 @@ export default function CouponCard({ coupon }: CouponCardProps) {
       setCopied(true);
       addToast(`Código "${coupon.code}" copiado al portapapeles!`, "success");
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
+    } catch {
       addToast("No se pudo copiar el código.", "error");
     }
   };

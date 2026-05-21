@@ -32,7 +32,10 @@ export async function PUT(request: NextRequest) {
   try {
     const supabase = createServiceClient();
     const body = await request.json();
-    const { id, categories, ...fields } = body; // Destructure categories so it doesn't try to save category object representation
+    const id = body.id;
+    const fields = { ...body };
+    delete fields.id;
+    delete fields.categories;
     const { data, error } = await supabase
       .from("products")
       .update(fields)
