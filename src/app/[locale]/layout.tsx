@@ -1,17 +1,39 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
-import "./globals.css";
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: "TechnoFix Solutions - Tech Store",
-  description: "Soluciones tecnológicas con estilo cyberpunk. Cupones, productos y más.",
+  description:
+    "Soluciones tecnológicas con estilo cyberpunk. Cupones, productos y más.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+interface RootLayoutProps {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}
+
+export default async function RootLayout({
+  children,
+  params,
+}: RootLayoutProps) {
+  const { locale } = await params;
+  let messages;
+  try {
+    messages = await getMessages();
+    console.log("📚 [layout] Mensajes cargados correctamente");
+  } catch (error) {
+    console.error("❌ [layout] Error al cargar mensajes:", error);
+    // Proporcionamos mensajes vacíos como fallback para que no reviente
+    messages = {};
+  }
+
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -36,13 +58,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <ThemeProvider>
-          <AuthProvider>
-            <ToastProvider>
-              {children}
-            </ToastProvider>
-          </AuthProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider messages={messages}>
+          <ThemeProvider>
+            <AuthProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

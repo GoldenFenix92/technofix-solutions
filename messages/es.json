@@ -1,0 +1,36 @@
+{
+  "common": {
+    "brand": "TechnoFix Solutions",
+    "products": "Productos",
+    "coupons": "Cupones",
+    "promos": "Promociones",
+    "bundles": "Paquetes",
+    "profile": "Mi perfil",
+    "admin": "Panel Admin",
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión...",
+    "cart": "Carrito",
+    "close": "Cerrar",
+    "loading": "Cargando...",
+    "noProducts": "No hay productos disponibles.",
+    "noBundles": "Sin paquetes activos",
+    "viewDetails": "Ver Detalles",
+    "addToCart": "Agregar",
+    "backToProducts": "Volver a Productos",
+    "backToBundles": "Volver a Paquetes"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "google": "Continuar con Google",
+    "terms": "Al continuar aceptas nuestros términos y condiciones."
+  },
+  "hero": {
+    "title": "Bienvenido a TechnoFix Solutions",
+    "subtitle": "Tu tienda cyberpunk de tecnología. Cupones, paquetes y el estilo que mereces.",
+    "explore": "Explorar productos",
+    "viewCoupons": "Ver cupones"
+  }
+}
