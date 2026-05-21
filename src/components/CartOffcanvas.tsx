@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface CartOffcanvasProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
   const { user } = useAuth();
   const router = useRouter();
   const { addToast } = useToast();
+  const { theme } = useTheme();
 
   const total = getTotal();
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -169,7 +171,15 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
               >
                 <div className="relative w-16 h-16 shrink-0 bg-bg-primary rounded-lg overflow-hidden border border-border-subtle">
                   <img
-                    src={item.image_url || "/images/placeholder-product.svg"}
+                    src={
+                      !item.image_url ||
+                      item.image_url === "/images/placeholder-product.png" ||
+                      item.image_url === "/images/placeholder-product.svg"
+                        ? theme === "dark"
+                          ? "/images/placeholder-product-dark.jpg"
+                          : "/images/placeholder-product-light.png"
+                        : item.image_url
+                    }
                     alt={item.name}
                     className="w-full h-full object-cover"
                   />

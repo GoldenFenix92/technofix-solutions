@@ -31,7 +31,7 @@ export default function Navbar() {
           {/* Logo TechnoFix */}
           <Link href="/" className="flex items-center">
             <Image
-              src="/images/logo.svg"
+              src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt="TechnoFix"
               width={140}
               height={40}

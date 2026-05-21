@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store } from "lucide-react";
@@ -26,11 +27,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex min-h-screen">
       {/* Sidebar */}
       <aside className="w-64 bg-bg-secondary border-r border-border-subtle p-6 flex flex-col gap-2">
-        <Link
-          href="/admin"
-          className="text-xl font-bold font-mono text-accent-mint drop-shadow-[0_0_5px_var(--accent-mint-glow)] mb-6 text-center"
-        >
-          TECHNOFIX ADMIN
+        <Link href="/admin" className="flex justify-center mb-6">
+          <Image
+            src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
+            alt="TechnoFix Admin"
+            width={160}
+            height={40}
+            className="h-10 w-auto"
+            priority
+          />
         </Link>
         <nav className="flex flex-col gap-1">
           {menuItems.map((item) => {

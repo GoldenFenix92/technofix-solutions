@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
 import { ShoppingCart, Package as PackageIcon, ArrowLeft, Layers } from "lucide-react";
 import Link from "next/link";
 
@@ -34,6 +35,7 @@ interface Bundle {
 export default function PaquetesPage() {
   const { addToast } = useToast();
   const { addItem } = useCartStore();
+  const { theme } = useTheme();
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [loading, setLoading] = useState(true);
   const [simulatedLoading, setSimulatedLoading] = useState(true);
@@ -165,7 +167,15 @@ export default function PaquetesPage() {
                   {/* Image Container */}
                   <div className="relative aspect-video overflow-hidden bg-bg-primary border-b border-border-subtle">
                     <img
-                      src={bundle.image_url || "/images/placeholder-product.svg"}
+                      src={
+                        !bundle.image_url ||
+                        bundle.image_url === "/images/placeholder-product.png" ||
+                        bundle.image_url === "/images/placeholder-product.svg"
+                          ? theme === "dark"
+                            ? "/images/placeholder-product-dark.jpg"
+                            : "/images/placeholder-product-light.png"
+                          : bundle.image_url
+                      }
                       alt={bundle.name_es}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />

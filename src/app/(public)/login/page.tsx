@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { Mail, Lock, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,6 +10,7 @@ import Link from "next/link";
 
 function LoginForm() {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { theme } = useTheme();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,7 +45,7 @@ function LoginForm() {
       <div className="flex justify-center mb-2">
         <Link href="/">
           <Image
-            src="/images/logo.svg"
+            src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
             alt="TechnoFix"
             width={140}
             height={40}

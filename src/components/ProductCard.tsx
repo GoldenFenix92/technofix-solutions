@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Eye, Tag, ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface ProductCardProps {
   product: {
@@ -24,6 +25,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCartStore();
   const { addToast } = useToast();
+  const { theme } = useTheme();
 
   const hasDiscount = product.original_price && product.original_price > product.price;
   const discountPercent = hasDiscount
@@ -56,7 +58,15 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Image container */}
       <Link href={`/productos/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
-          src={product.image_url || "/images/placeholder-product.svg"}
+          src={
+            !product.image_url ||
+            product.image_url === "/images/placeholder-product.png" ||
+            product.image_url === "/images/placeholder-product.svg"
+              ? theme === "dark"
+                ? "/images/placeholder-product-dark.jpg"
+                : "/images/placeholder-product-light.png"
+              : product.image_url
+          }
           alt={product.name_es}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"

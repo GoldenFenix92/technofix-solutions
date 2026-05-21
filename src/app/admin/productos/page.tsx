@@ -9,6 +9,7 @@ import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
 import { Plus, Edit, Trash2, Tag, Search, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface Product {
   id: number;
@@ -48,6 +49,7 @@ const emptyProduct = {
 
 export default function AdminProductos() {
   const { addToast } = useToast();
+  const { theme } = useTheme();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -287,7 +289,15 @@ export default function AdminProductos() {
                   <tr key={product.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
                     <td className="p-3">
                       <img
-                        src={product.image_url || "/images/placeholder-product.svg"}
+                        src={
+                          !product.image_url ||
+                          product.image_url === "/images/placeholder-product.png" ||
+                          product.image_url === "/images/placeholder-product.svg"
+                            ? theme === "dark"
+                              ? "/images/placeholder-product-dark.jpg"
+                              : "/images/placeholder-product-light.png"
+                            : product.image_url
+                        }
                         alt={product.name_es}
                         className="w-10 h-10 object-cover rounded-lg border border-border-subtle bg-bg-primary"
                       />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import { Eye, RefreshCw } from "lucide-react";
 
@@ -40,6 +41,7 @@ export default function AdminOrdenes() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const { addToast } = useToast();
+  const { theme } = useTheme();
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -276,7 +278,15 @@ export default function AdminOrdenes() {
                 {selectedOrder.order_items?.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
                     <img
-                      src={item.products?.image_url || "/images/placeholder-product.svg"}
+                      src={
+                        !item.products?.image_url ||
+                        item.products?.image_url === "/images/placeholder-product.png" ||
+                        item.products?.image_url === "/images/placeholder-product.svg"
+                          ? theme === "dark"
+                            ? "/images/placeholder-product-dark.jpg"
+                            : "/images/placeholder-product-light.png"
+                          : item.products.image_url
+                      }
                       alt={item.products?.name_es}
                       className="w-12 h-12 object-cover rounded-lg"
                     />

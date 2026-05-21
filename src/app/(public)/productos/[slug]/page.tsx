@@ -113,7 +113,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <div className="flex flex-col gap-4">
             <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
-                src={product.image_url || "/images/placeholder-product.svg"}
+                src={product.image_url || "/images/placeholder-product.png"}
                 alt={product.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"

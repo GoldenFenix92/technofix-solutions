@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { Mail, Lock, X, User, Phone } from "lucide-react";
 import Image from "next/image";
 
@@ -12,6 +13,7 @@ interface AuthModalProps {
 
 export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { theme } = useTheme();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,7 +52,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         {/* Logo y título */}
         <div className="flex justify-center mb-2">
           <Image
-            src="/images/logo.svg"
+            src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
             alt="TechnoFix"
             width={120}
             height={36}

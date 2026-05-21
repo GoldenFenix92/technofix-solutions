@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
 import { Shield, Globe, Home } from "lucide-react";
 
 const countryCodes = [
@@ -45,6 +46,7 @@ export default function CheckoutPage() {
   const { user, loading: authLoading } = useAuth();
   const { items, getTotal, discount, couponCode, couponId, clearCart } = useCartStore();
   const { addToast } = useToast();
+  const { theme } = useTheme();
   const router = useRouter();
 
   const total = getTotal();
@@ -301,7 +303,15 @@ export default function CheckoutPage() {
                 {items.map((item) => (
                   <div key={item.product_id} className="flex items-center gap-3">
                     <img
-                      src={item.image_url || "/images/placeholder-product.svg"}
+                      src={
+                        !item.image_url ||
+                        item.image_url === "/images/placeholder-product.png" ||
+                        item.image_url === "/images/placeholder-product.svg"
+                          ? theme === "dark"
+                            ? "/images/placeholder-product-dark.jpg"
+                            : "/images/placeholder-product-light.png"
+                          : item.image_url
+                      }
                       alt={item.name}
                       className="w-12 h-12 object-cover rounded-lg border border-border-subtle"
                     />

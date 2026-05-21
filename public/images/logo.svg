@@ -1,19 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="100%" height="100%">
   <defs>
-    <linearGradient id="cyber-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#2DD4BF" />
-      <stop offset="100%" stop-color="#06B6D4" />
+    <!-- Dark Metallic Carbon-Teal core gradient matching the original logo -->
+    <linearGradient id="metal-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#143029" />
+      <stop offset="50%" stop-color="#235045" />
+      <stop offset="100%" stop-color="#091412" />
     </linearGradient>
-    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="2" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+
+    <!-- Glowing Electric Mint Gradient for borders & text highlight -->
+    <linearGradient id="mint-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F5A0" />
+      <stop offset="100%" stop-color="#00FFCC" />
+    </linearGradient>
+    
+    <!-- Neon Glow Filter -->
+    <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
     </filter>
   </defs>
-  <!-- Cyberpunk Hexagon Icon -->
-  <polygon points="15,10 30,18 30,32 15,40 5,32 5,18" fill="none" stroke="url(#cyber-grad)" stroke-width="2" filter="url(#neon-glow)" />
-  <polyline points="10,18 15,22 25,18" fill="none" stroke="#2DD4BF" stroke-width="1.5" />
-  <circle cx="15" cy="30" r="2.5" fill="#C026D3" />
-  <!-- Logo Text -->
-  <text x="42" y="32" font-family="'Montserrat', 'Inter', sans-serif" font-weight="900" font-size="18" fill="#FFFFFF" letter-spacing="1">TECHNO<tspan fill="url(#cyber-grad)" filter="url(#neon-glow)">FIX</tspan></text>
-  <text x="42" y="42" font-family="'Montserrat', 'Inter', sans-serif" font-weight="600" font-size="7" fill="#94A3B8" letter-spacing="1.5">SOLUTIONS</text>
+
+  <!-- Central "TF" Monogram Letters (Clean & Tilted exactly like the original) -->
+  <g transform="translate(10, 2) scale(0.72)">
+    <!-- Glow Layer under the letters -->
+    <g fill="none" stroke="#00F5A0" stroke-width="6" stroke-linejoin="round" opacity="0.45" filter="url(#neon-glow)">
+      <!-- T-Wing -->
+      <path d="M 15,33 L 60,18 L 63,25 L 48,30 L 29,75 L 19,75 L 38,33 L 18,40 Z" />
+      <!-- F-Wing -->
+      <path d="M 46,38 L 76,28 L 78,34 L 59,40 L 55,50 L 69,45 L 71,51 L 53,57 L 45,75 L 35,75 L 52,36 Z" />
+    </g>
+
+    <!-- Base Letters (Dark Metal fill + Bright Mint outline) -->
+    <g fill="url(#metal-teal)" stroke="#00F5A0" stroke-width="2.5" stroke-linejoin="round">
+      <!-- T-Wing -->
+      <path d="M 15,33 L 60,18 L 63,25 L 48,30 L 29,75 L 19,75 L 38,33 L 18,40 Z" />
+      <!-- F-Wing -->
+      <path d="M 46,38 L 76,28 L 78,34 L 59,40 L 55,50 L 69,45 L 71,51 L 53,57 L 45,75 L 35,75 L 52,36 Z" />
+    </g>
+  </g>
+
+  <!-- Logo Brand Text (Default Fallback - White/Silver Text) -->
+  <!-- "TECHNO" in pure white, "FIX" in glowing electric mint gradient -->
+  <text x="74" y="24" font-family="'Montserrat', 'Inter', 'Segoe UI', sans-serif" font-weight="900" font-size="18" fill="#FFFFFF" letter-spacing="1">TECHNO<tspan fill="url(#mint-grad)" filter="url(#neon-glow)">FIX</tspan></text>
+  
+  <!-- "SOLUTIONS" in cool silver with elegant spacing -->
+  <text x="74" y="36" font-family="'Montserrat', 'Inter', 'Segoe UI', sans-serif" font-weight="700" font-size="8.5" fill="#94A3B8" letter-spacing="3.8">SOLUTIONS</text>
+  
+  <!-- "SOLUCIONES TECNOLÓGICAS" under-label in glowing mint -->
+  <text x="74" y="47" font-family="'Montserrat', 'Inter', 'Segoe UI', sans-serif" font-weight="600" font-size="5.5" fill="#00F5A0" letter-spacing="0.5" opacity="0.9">SOLUCIONES TECNOLÓGICAS</text>
 </svg>
