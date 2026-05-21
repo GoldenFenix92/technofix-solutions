@@ -1,0 +1,41 @@
+"use client";
+
+import { ShoppingCart } from "lucide-react";
+import { useCartStore } from "@/store/cartStore";
+import { useToast } from "@/context/ToastContext";
+
+interface Bundle {
+  id: number;
+  name_es: string;
+  slug: string;
+  price: number;
+  image_url?: string;
+}
+
+export default function AddBundleToCartButton({ bundle }: { bundle: Bundle }) {
+  const { addItem } = useCartStore();
+  const { addToast } = useToast();
+
+  const handleAdd = () => {
+    addItem({
+      product_id: bundle.id,
+      slug: bundle.slug,
+      name: bundle.name_es,
+      price: bundle.price,
+      quantity: 1,
+      image_url: bundle.image_url || undefined,
+      isBundle: true,
+    });
+    addToast(`¡Paquete "${bundle.name_es}" agregado al carrito!`, "success");
+  };
+
+  return (
+    <button
+      onClick={handleAdd}
+      className="w-full flex items-center justify-center gap-2 py-3 bg-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] text-bg-primary text-sm uppercase tracking-wider font-extrabold rounded-xl transition-all"
+    >
+      <ShoppingCart size={16} />
+      Agregar Paquete al Carrito
+    </button>
+  );
+}

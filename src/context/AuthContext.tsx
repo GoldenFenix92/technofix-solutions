@@ -10,6 +10,7 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   role: UserRole | null;
+  signingOut: boolean;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
   signUpWithEmail: (email: string, password: string, metadata?: { full_name: string; phone: string }) => Promise<{ error: any }>;
   signInWithGoogle: () => Promise<void>;
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     // Obtener el rol desde la tabla profiles
@@ -77,8 +79,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUpWithEmail = async (email: string, password: string, metadata?: { full_name: string; phone: string }) => {
-    const { data, error } = await supabase.auth.signUp({ 
-      email, 
+    const { data, error } = await supabase.auth.signUp({
+      email,
       password,
       options: {
         data: metadata,
@@ -106,13 +108,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    setSigningOut(true);
     await supabase.auth.signOut();
+    // Limpieza inmediata del estado local
+    setSession(null);
+    setUser(null);
     setRole(null);
+    setSigningOut(false);
   };
 
   return (
     <AuthContext.Provider
-      value={{ session, user, role, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut, loading }}
+      value={{
+        session,
+        user,
+        role,
+        signingOut,
+        signInWithEmail,
+        signUpWithEmail,
+        signInWithGoogle,
+        signOut,
+        loading,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -126,7 +126,9 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
             <p className="text-sm font-semibold text-text-primary">
               {uploading ? "Subiendo archivo..." : "Haz clic para subir o arrastra la imagen"}
             </p>
-            <p className="text-xs text-text-secondary mt-1">PNG, JPG, WEBP hasta 2MB</p>
+            <p className="text-xs text-text-secondary mt-1">
+              PNG, JPG, WEBP hasta 2MB — Dimensiones recomendadas: 800×800 px (formato 1:1)
+            </p>
           </div>
         </div>
       )}

@@ -12,7 +12,7 @@ import CartOffcanvas from "./CartOffcanvas";
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
-  const { user, role, signOut } = useAuth();
+  const { user, role, signOut, signingOut } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showCart, setShowCart] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -111,9 +111,10 @@ export default function Navbar() {
                     )}
                     <button
                       onClick={() => signOut()}
-                      className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors"
+                      disabled={signingOut}
+                      className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Cerrar sesión
+                      {signingOut ? "Cerrando sesión..." : "Cerrar sesión"}
                     </button>
                   </div>
                 </div>

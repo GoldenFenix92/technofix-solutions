@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X } from "lucide-react";
 import { createServiceClient } from "@/lib/supabase/service";
 import AddToCartSection from "@/components/AddToCartSection";
 
@@ -108,6 +108,15 @@ export default async function ProductDetailPage({ params }: PageProps) {
         {/* Product Details Split Screen */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-accent-mint/5 rounded-full blur-3xl pointer-events-none" />
+
+          {/* Botón de cierre (X) */}
+          <Link
+            href="/productos"
+            className="absolute top-4 right-4 z-20 p-2 rounded-full bg-bg-primary/80 backdrop-blur-sm border border-border-subtle text-text-secondary hover:text-accent-mint hover:border-accent-mint transition-colors"
+            aria-label="Cerrar detalle"
+          >
+            <X size={20} />
+          </Link>
 
           {/* Product Image Container */}
           <div className="flex flex-col gap-4">

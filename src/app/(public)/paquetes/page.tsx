@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
-import { ShoppingCart, Package as PackageIcon, ArrowLeft, Layers } from "lucide-react";
+import { ShoppingCart, Package as PackageIcon, ArrowLeft, Layers, Eye } from "lucide-react";
 import Link from "next/link";
 
 interface BundleItem {
@@ -38,12 +38,12 @@ export default function PaquetesPage() {
   const { theme } = useTheme();
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [simulatedLoading, setSimulatedLoading] = useState(true);
   const supabase = createClient();
 
   useEffect(() => {
     const fetchBundles = async () => {
       try {
+        // 1. Obtener todos los bundles activos
         const { data: bundlesData, error: bundlesError } = await supabase
           .from("bundles")
           .select("*")
@@ -55,23 +55,34 @@ export default function PaquetesPage() {
           return;
         }
 
-        if (bundlesData) {
-          const bundlesWithItems = await Promise.all(
-            bundlesData.map(async (bundle) => {
-              const { data: items, error: itemsError } = await supabase
-                .from("bundle_items")
-                .select("*, products(name_es, price, image_url)")
-                .eq("bundle_id", bundle.id);
+        if (bundlesData && bundlesData.length > 0) {
+          // 2. Obtener TODOS los bundle_items de una sola vez
+          const { data: allItems, error: itemsError } = await supabase
+            .from("bundle_items")
+            .select("*, products(name_es, price, image_url)")
+            .in("bundle_id", bundlesData.map((b) => b.id));
 
-              if (itemsError) {
-                console.error(`Error fetching items for bundle ${bundle.id}:`, itemsError);
-                return { ...bundle, items: [] };
-              }
+          if (itemsError) {
+            console.error("Error fetching items:", itemsError);
+            // Dejamos bundles sin items
+            setBundles(bundlesData.map((b) => ({ ...b, items: [] })));
+          } else {
+            // 3. Agrupar items por bundle_id manualmente (rápido en cliente)
+            const itemsByBundle = new Map<number, BundleItem[]>();
+            (allItems || []).forEach((item: any) => {
+              const bid = item.bundle_id;
+              if (!itemsByBundle.has(bid)) itemsByBundle.set(bid, []);
+              itemsByBundle.get(bid)!.push(item);
+            });
 
-              return { ...bundle, items: items || [] };
-            })
-          );
-          setBundles(bundlesWithItems);
+            const bundlesWithItems = bundlesData.map((bundle) => ({
+              ...bundle,
+              items: itemsByBundle.get(bundle.id) || [],
+            }));
+            setBundles(bundlesWithItems);
+          }
+        } else {
+          setBundles([]);
         }
       } catch (err) {
         console.error("General error loading bundles:", err);
@@ -82,14 +93,6 @@ export default function PaquetesPage() {
 
     fetchBundles();
   }, [supabase]);
-
-  // Simulated loading effect for visual consistency with product catalog
-  useEffect(() => {
-    if (!loading) {
-      const timer = setTimeout(() => setSimulatedLoading(false), 800);
-      return () => clearTimeout(timer);
-    }
-  }, [loading]);
 
   const handleAddBundleToCart = (bundle: Bundle) => {
     addItem({
@@ -104,12 +107,12 @@ export default function PaquetesPage() {
     addToast(`¡Paquete "${bundle.name_es}" agregado al carrito!`, "success");
   };
 
-  if (simulatedLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all duration-1000">
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all">
         <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
         <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          Cargando ofertas...
+          Cargando paquetes...
         </span>
       </div>
     );
@@ -164,8 +167,11 @@ export default function PaquetesPage() {
                   key={bundle.id}
                   className="group relative flex flex-col bg-bg-secondary/40 backdrop-blur-md rounded-2xl border border-border-subtle overflow-hidden hover:border-border-neon hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all duration-300"
                 >
-                  {/* Image Container */}
-                  <div className="relative aspect-video overflow-hidden bg-bg-primary border-b border-border-subtle">
+                  {/* Image Container (Link único, sin div exterior) */}
+                  <Link
+                    href={`/paquetes/${bundle.slug}`}
+                    className="relative aspect-square overflow-hidden bg-bg-primary border-b border-border-subtle cursor-pointer"
+                  >
                     <img
                       src={
                         !bundle.image_url ||
@@ -179,15 +185,23 @@ export default function PaquetesPage() {
                       alt={bundle.name_es}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
+                    {/* Badges */}
                     {hasDiscount && (
-                      <span className="absolute top-3 left-3 z-10 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
-                        -{discountPercent}% Ahorro
+                      <span className="absolute top-3 left-3 z-10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
+                        -{discountPercent}% OFF
                       </span>
                     )}
                     <span className="absolute top-3 right-3 z-10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest bg-accent-cyan/15 text-accent-cyan rounded-md border border-accent-cyan/35 flex items-center gap-1 backdrop-blur-sm">
                       <Layers size={10} /> Paquete
                     </span>
-                  </div>
+                    {/* Overlay "Ver Detalles" */}
+                    <div className="absolute inset-0 bg-linear-to-t from-bg-secondary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
+                      <span className="flex items-center gap-2 px-4 py-2 bg-accent-mint/90 backdrop-blur-xs text-bg-primary font-bold rounded-xl shadow-neon-mint text-xs uppercase tracking-wider">
+                        <Eye size={14} />
+                        Ver Detalles
+                      </span>
+                    </div>
+                  </Link>
 
                   {/* Body Content */}
                   <div className="flex-1 p-6 flex flex-col justify-between space-y-4">
@@ -221,7 +235,7 @@ export default function PaquetesPage() {
                       </ul>
                     </div>
 
-                    {/* Footer pricing & checkout */}
+                    {/* Footer pricing & action buttons */}
                     <div className="pt-2 border-t border-border-subtle/40 space-y-3">
                       <div className="flex items-baseline gap-2">
                         <span className="text-2xl font-extrabold text-text-primary font-mono">
@@ -234,13 +248,21 @@ export default function PaquetesPage() {
                         )}
                       </div>
 
-                      <button
-                        onClick={() => handleAddBundleToCart(bundle)}
-                        className="w-full flex items-center justify-center gap-2 py-3 bg-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] text-bg-primary text-xs uppercase tracking-wider font-extrabold rounded-xl transition-all cursor-pointer"
-                      >
-                        <ShoppingCart size={15} />
-                        Agregar Paquete
-                      </button>
+                      {/* Action buttons (mismo estilo que ProductCard) */}
+                      <div className="flex gap-2">
+                        <Link
+                          href={`/paquetes/${bundle.slug}`}
+                          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer"
+                        >
+                          <Eye size={14} /> Ver detalles
+                        </Link>
+                        <button
+                          onClick={() => handleAddBundleToCart(bundle)}
+                          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-accent-mint text-bg-primary rounded-xl text-xs font-bold uppercase tracking-wider hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all duration-300 cursor-pointer"
+                        >
+                          <ShoppingCart size={14} /> Agregar
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

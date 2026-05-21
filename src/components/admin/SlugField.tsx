@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 
 interface SlugFieldProps {
   label?: string;
   value: string;
   onChange: (value: string) => void;
-  sourceName?: string; // nombre del campo de donde se genera (ej. "name_es")
+  sourceName?: string;
   required?: boolean;
   placeholder?: string;
 }
@@ -20,8 +20,19 @@ export default function SlugField({
   placeholder = "slug-del-producto",
 }: SlugFieldProps) {
   const [isManual, setIsManual] = useState(false);
+  const onChangeRef = useRef(onChange);
 
-  // Cuando sourceName cambia, regenerar slug automáticamente (si no es manual)
+  // Mantener actualizada la referencia de onChange sin provocar re-renders
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  // Función estable que no cambia en cada render
+  const stableOnChange = useCallback((newValue: string) => {
+    onChangeRef.current(newValue);
+  }, []);
+
+  // Efecto para la generación automática del slug
   useEffect(() => {
     if (!isManual && sourceName) {
       const generated = sourceName
@@ -31,13 +42,13 @@ export default function SlugField({
         .replace(/[^a-z0-9-]/g, "")
         .replace(/-+/g, "-")
         .replace(/^-|-$/g, "");
-      onChange(generated);
+      stableOnChange(generated);
     }
-  }, [sourceName, isManual, onChange]);
+  }, [sourceName, isManual, stableOnChange]); // onChange NO está en las dependencias
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setIsManual(true);
-    onChange(e.target.value);
+    stableOnChange(e.target.value);
   };
 
   return (
