@@ -3,16 +3,18 @@
 import { ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
+import { useTranslations } from "next-intl";
 
 interface Bundle {
   id: number;
   name_es: string;
   slug: string;
   price: number;
-  image_url?: string;
+  image_url?: string | null;
 }
 
 export default function AddBundleToCartButton({ bundle }: { bundle: Bundle }) {
+  const t = useTranslations("bundle");
   const { addItem } = useCartStore();
   const { addToast } = useToast();
 
@@ -23,7 +25,7 @@ export default function AddBundleToCartButton({ bundle }: { bundle: Bundle }) {
       name: bundle.name_es,
       price: bundle.price,
       quantity: 1,
-      image_url: bundle.image_url || undefined,
+      image_url: bundle.image_url ?? undefined,
       isBundle: true,
     });
     addToast(`¡Paquete "${bundle.name_es}" agregado al carrito!`, "success");
@@ -35,7 +37,7 @@ export default function AddBundleToCartButton({ bundle }: { bundle: Bundle }) {
       className="w-full flex items-center justify-center gap-2 py-3 bg-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] text-bg-primary text-sm uppercase tracking-wider font-extrabold rounded-xl transition-all"
     >
       <ShoppingCart size={16} />
-      Agregar Paquete al Carrito
+      {t("addToCart")}
     </button>
   );
 }

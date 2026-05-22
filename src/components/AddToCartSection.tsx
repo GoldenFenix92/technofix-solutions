@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCartStore } from "@/store/cartStore";
 import { ShoppingCart, Plus, Minus } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { useTranslations } from "next-intl";
 
 interface AddToCartSectionProps {
   product: {
@@ -20,6 +21,7 @@ export default function AddToCartSection({ product }: AddToCartSectionProps) {
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCartStore();
   const { addToast } = useToast();
+  const t = useTranslations("product");
 
   const handleIncrement = () => {
     if (quantity < product.stock) {
@@ -57,7 +59,7 @@ export default function AddToCartSection({ product }: AddToCartSectionProps) {
     <div className="space-y-4">
       {!isOutOfStock && (
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">Cantidad:</span>
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">{t("quantity")}</span>
           <div className="flex items-center border border-border-subtle rounded-xl bg-bg-secondary/40 overflow-hidden">
             <button
               onClick={handleDecrement}
@@ -86,7 +88,7 @@ export default function AddToCartSection({ product }: AddToCartSectionProps) {
         className="w-full flex items-center justify-center gap-3 px-6 py-3.5 bg-accent-mint disabled:bg-bg-primary disabled:text-text-secondary disabled:border-border-subtle disabled:shadow-none text-bg-primary font-extrabold uppercase tracking-wider rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer text-sm"
       >
         <ShoppingCart size={18} />
-        {isOutOfStock ? "Agotado" : "Agregar al Carrito"}
+        {isOutOfStock ? t("outOfStock") : t("addToCart")}
       </button>
     </div>
   );

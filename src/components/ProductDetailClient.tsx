@@ -1,0 +1,162 @@
+"use client";
+
+import { useTranslations, useLocale } from "next-intl";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X } from "lucide-react";
+import AddToCartSection from "@/components/AddToCartSection";
+
+interface Product {
+  id: number;
+  name_es: string;
+  name_en: string;
+  slug: string;
+  description_es?: string;
+  description_en?: string;
+  price: number;
+  original_price?: number | null;
+  stock: number;
+  image_url?: string | null;
+  categories?: { name_es: string } | null;
+}
+
+export default function ProductDetailClient({ product }: { product: Product }) {
+  const t = useTranslations("product");
+  const locale = useLocale();
+
+  // Cálculo seguro del descuento
+  let hasDiscount = false;
+  let discountPercent = 0;
+  if (product.original_price != null && product.original_price > product.price) {
+    hasDiscount = true;
+    discountPercent = Math.round(((product.original_price - product.price) / product.original_price) * 100);
+  }
+
+  const description = locale === "en" ? product.description_en : product.description_es;
+  const categoryName = product.categories?.name_es || t("category");
+
+  return (
+    <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Navigation */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/productos"
+            className="flex items-center gap-2 text-text-secondary hover:text-accent-mint transition-colors text-sm font-semibold uppercase tracking-wider group"
+          >
+            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+            {t("backToCatalog")}
+          </Link>
+          <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary font-medium">
+            <Link href="/" className="hover:text-accent-mint transition-colors">Inicio</Link>
+            <span>/</span>
+            <Link href="/productos" className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
+            <span>/</span>
+            <span className="text-text-primary font-bold">{categoryName}</span>
+          </div>
+        </div>
+
+        {/* Product Details */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-80 h-80 bg-accent-mint/5 rounded-full blur-3xl pointer-events-none" />
+          <Link
+            href="/productos"
+            className="absolute top-4 right-4 z-20 p-2 rounded-full bg-bg-primary/80 backdrop-blur-sm border border-border-subtle text-text-secondary hover:text-accent-mint hover:border-accent-mint transition-colors"
+            aria-label={t("close")}
+          >
+            <X size={20} />
+          </Link>
+
+          {/* Image */}
+          <div className="flex flex-col gap-4">
+            <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
+              <Image
+                src={product.image_url || "/images/placeholder-product.png"}
+                alt={product.name_es}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+                priority
+              />
+              {hasDiscount && (
+                <span className="absolute top-4 left-4 z-10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
+                  -{discountPercent}% {t("discount")}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Info */}
+          <div className="flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-accent-mint uppercase tracking-widest">
+                <Tag size={12} />
+                <span>{categoryName}</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
+                {product.name_es}
+              </h1>
+              <div className="flex items-center gap-1 text-amber-500">
+                <Star size={16} className="fill-amber-500" />
+                <Star size={16} className="fill-amber-500" />
+                <Star size={16} className="fill-amber-500" />
+                <Star size={16} className="fill-amber-500" />
+                <Star size={16} className="fill-amber-500" />
+                <span className="text-xs text-text-secondary font-semibold ml-2">{t("rating")}</span>
+              </div>
+              <div className="flex items-baseline gap-3 py-2">
+                <span className="text-3xl font-extrabold text-text-primary font-mono tracking-tight">
+                  ${product.price}
+                </span>
+                {hasDiscount && (
+                  <span className="text-lg text-text-secondary line-through font-mono">
+                    ${product.original_price!.toFixed(2)}
+                  </span>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span className="text-text-secondary uppercase tracking-wider">{t("inventoryStatus")}</span>
+                  <span className={product.stock > 0 ? "text-accent-mint" : "text-error"}>
+                    {product.stock > 0 ? t("unitsAvailable", { stock: product.stock }) : t("noUnits")}
+                  </span>
+                </div>
+                <div className="w-full h-2.5 bg-bg-primary rounded-full overflow-hidden border border-border-subtle/50">
+                  <div
+                    className={`h-full transition-all duration-500 ${
+                      product.stock > 10 ? "bg-accent-mint shadow-neon-mint" : product.stock > 0 ? "bg-amber-500" : "bg-error"
+                    }`}
+                    style={{ width: `${Math.min((product.stock / 50) * 100, 100)}%` }}
+                  />
+                </div>
+              </div>
+              <div className="pt-2">
+                <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">{t("description")}</h3>
+                <p className="text-text-secondary text-sm leading-relaxed">
+                  {description || t("noDescription")}
+                </p>
+              </div>
+            </div>
+            <div className="pt-6 border-t border-border-subtle/50">
+              <AddToCartSection product={product} />
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center pt-6">
+              <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
+                <Truck size={16} className="text-accent-cyan mb-1" />
+                <span>{t("shipping")}</span>
+              </div>
+              <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
+                <ShieldCheck size={16} className="text-accent-cyan mb-1" />
+                <span>{t("warranty")}</span>
+              </div>
+              <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
+                <RefreshCw size={16} className="text-accent-cyan mb-1" />
+                <span>{t("return")}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
