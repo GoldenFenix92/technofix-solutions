@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -22,6 +23,11 @@ export default async function RootLayout({
   params,
 }: RootLayoutProps) {
   const { locale } = await params;
+
+  // Leer el tema desde la cookie en el servidor para evitar flash
+  const cookieStore = await cookies();
+  const theme = cookieStore.get("theme")?.value || "dark";
+
   let messages;
   try {
     messages = await getMessages();
@@ -33,30 +39,8 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = document.cookie.split('; ').find(function(row) { return row.startsWith('theme='); });
-                  if (theme) {
-                    theme = theme.split('=')[1];
-                    if (theme === 'dark') {
-                      document.documentElement.classList.add('dark');
-                    } else {
-                      document.documentElement.classList.remove('dark');
-                    }
-                  } else {
-                    document.documentElement.classList.add('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
+    <html lang={locale} className={theme === "dark" ? "dark" : ""} suppressHydrationWarning>
+      <head />
       <body>
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
