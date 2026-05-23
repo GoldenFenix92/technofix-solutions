@@ -3,11 +3,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({ products: 0, coupons: 0, orders: 0, users: 0 });
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
+  const t = useTranslations("admin.dashboard");
 
   const fetchCounts = useCallback(async () => {
     setLoading(true);
@@ -31,21 +33,21 @@ export default function AdminDashboard() {
   }, [fetchCounts]);
 
   const cards = [
-    { label: "Productos", value: counts.products, color: "var(--accent-mint)" },
-    { label: "Cupones", value: counts.coupons, color: "var(--accent-cyan)" },
-    { label: "Órdenes", value: counts.orders, color: "var(--accent-magenta)" },
-    { label: "Usuarios", value: counts.users, color: "var(--success)" },
+    { labelKey: "cards.products", value: counts.products, color: "var(--accent-mint)" },
+    { labelKey: "cards.coupons", value: counts.coupons, color: "var(--accent-cyan)" },
+    { labelKey: "cards.orders", value: counts.orders, color: "var(--accent-magenta)" },
+    { labelKey: "cards.users", value: counts.users, color: "var(--success)" },
   ];
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold font-mono text-text-primary">Dashboard</h1>
+        <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
         <button
           onClick={fetchCounts}
           disabled={loading}
           className="p-2 rounded-lg hover:bg-bg-secondary transition-colors cursor-pointer disabled:opacity-50"
-          title="Actualizar"
+          title={t("refresh")}
         >
           <RefreshCw size={18} className={`text-text-secondary ${loading ? "animate-spin" : ""}`} />
         </button>
@@ -53,10 +55,10 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card) => (
           <div
-            key={card.label}
+            key={card.labelKey}
             className="bg-bg-secondary border border-border-subtle rounded-xl p-6 hover:border-border-neon transition-all shadow-sm"
           >
-            <p className="text-text-secondary text-sm">{card.label}</p>
+            <p className="text-text-secondary text-sm">{t(card.labelKey)}</p>
             <p className="text-3xl font-bold mt-2" style={{ color: card.color }}>
               {card.value}
             </p>

@@ -203,5 +203,31 @@
     "couponRemoved": "Coupon removed from cart",
     "itemRemoved": "\"{name}\" removed from cart",
     "cartCleared": "Cart cleared successfully"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "products": "Products",
+      "packages": "Packages",
+      "coupons": "Coupons",
+      "orders": "Orders",
+      "users": "Users",
+      "changeTheme": "Change theme",
+      "changeLanguage": "Change language",
+      "userMenu": "User menu",
+      "role": "Administrator",
+      "logout": "Log Out",
+      "backToStore": "Back to Store"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "refresh": "Refresh",
+      "cards": {
+        "products": "Products",
+        "coupons": "Coupons",
+        "orders": "Orders",
+        "users": "Users"
+      }
+    }
   }
 }

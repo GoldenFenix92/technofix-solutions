@@ -2,32 +2,56 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useTranslations } from "next-intl";
 
 const menuItems = [
-  { href: "/admin", label: "Dashboard", icon: BarChart3 },
-  { href: "/admin/productos", label: "Productos", icon: Package },
-  { href: "/admin/paquetes", label: "Paquetes", icon: Package },
-  { href: "/admin/cupones", label: "Cupones", icon: Ticket },
-  { href: "/admin/ordenes", label: "Órdenes", icon: ShoppingBag },
-  { href: "/admin/usuarios", label: "Usuarios", icon: Users },
+  { href: "/admin", labelKey: "dashboard", icon: BarChart3 },
+  { href: "/admin/productos", labelKey: "products", icon: Package },
+  { href: "/admin/paquetes", labelKey: "packages", icon: Package },
+  { href: "/admin/cupones", labelKey: "coupons", icon: Ticket },
+  { href: "/admin/ordenes", labelKey: "orders", icon: ShoppingBag },
+  { href: "/admin/usuarios", labelKey: "users", icon: Users },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const params = useParams();
+  const currentLocale = (params?.locale as string) || "es";
+  
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const t = useTranslations("admin.sidebar");
+
+  // Función interactiva para alternar entre locales manteniendo la ruta actual
+  const handleLanguageToggle = () => {
+    const nextLocale = currentLocale === "es" ? "en" : "es";
+    
+    // Eliminamos el prefijo de idioma actual para no duplicar rutas en el ruteo interno
+    let cleanPath = pathname;
+    if (pathname.startsWith(`/${currentLocale}`)) {
+      cleanPath = pathname.replace(`/${currentLocale}`, "");
+    }
+    
+    // Aseguramos que conserve la estructura inicial correcta
+    if (!cleanPath.startsWith("/")) {
+      cleanPath = `/${cleanPath}`;
+    }
+
+    router.push(`/${nextLocale}${cleanPath}`);
+  };
 
   return (
     <div className="flex min-h-screen">
       {/* Sidebar */}
       <aside className="w-64 bg-bg-secondary border-r border-border-subtle p-6 flex flex-col gap-2">
-        <Link href="/admin" className="flex justify-center mb-6">
+        <Link href={`/${currentLocale}/admin`} className="flex justify-center mb-6">
           <Image
             src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
             alt="TechnoFix Admin"
@@ -39,11 +63,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </Link>
         <nav className="flex flex-col gap-1">
           {menuItems.map((item) => {
-            const isActive = pathname === item.href;
+            // Generar ruta localizada dinámicamente
+            const localizedHref = `/${currentLocale}${item.href}`;
+            const isActive = pathname === localizedHref || pathname === `${localizedHref}/`;
+            
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={localizedHref}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                   isActive
                     ? "bg-accent-mint text-bg-primary shadow-neon-mint"
@@ -51,7 +78,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 }`}
               >
                 <item.icon size={18} />
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             );
           })}
@@ -62,21 +89,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button
               onClick={toggleTheme}
               className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-              title="Cambiar tema"
+              title={t("changeTheme")}
             >
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <button
-              className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-              title="Cambiar idioma"
+              onClick={handleLanguageToggle}
+              className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex items-center gap-1 font-mono text-xs font-bold uppercase"
+              title={t("changeLanguage")}
             >
               <Globe size={18} />
+              <span>{currentLocale}</span>
             </button>
             <div className="relative">
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="p-2 rounded-lg hover:bg-bg-elevated flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-                title="Menú de usuario"
+                title={t("userMenu")}
               >
                 <User size={18} />
                 <span className="text-xs font-semibold max-w-[80px] truncate">
@@ -86,28 +115,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {showUserMenu && (
                 <div className="absolute bottom-full right-0 mb-2 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-lg p-2 z-50 animate-slide-in">
                   <div className="px-3 py-2 border-b border-border-subtle/50 text-[10px] text-text-secondary font-bold uppercase tracking-widest">
-                    Administrador
+                    {t("role")}
                   </div>
                   <button
                     onClick={async () => {
                       await signOut();
-                      window.location.href = "/";
+                      window.location.href = `/${currentLocale}`;
                     }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-error hover:bg-error/10 transition-colors cursor-pointer text-left mt-1"
                   >
                     <LogOut size={14} />
-                    Cerrar Sesión
+                    {t("logout")}
                   </button>
                 </div>
               )}
             </div>
           </div>
           <Link
-            href="/"
+            href={`/${currentLocale}`}
             className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-accent-mint/10 text-accent-mint border border-accent-mint/20 hover:border-accent-mint hover:bg-accent-mint hover:text-bg-primary hover:shadow-neon-mint transition-all rounded-xl font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
           >
             <Store size={14} />
-            Volver a la tienda
+            {t("backToStore")}
           </Link>
         </div>
       </aside>

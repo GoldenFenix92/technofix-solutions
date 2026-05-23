@@ -203,5 +203,31 @@
     "couponRemoved": "Cupón eliminado del carrito",
     "itemRemoved": "\"{name}\" eliminado del carrito",
     "cartCleared": "Carrito vaciado correctamente"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "products": "Productos",
+      "packages": "Paquetes",
+      "coupons": "Cupones",
+      "orders": "Órdenes",
+      "users": "Usuarios",
+      "changeTheme": "Cambiar tema",
+      "changeLanguage": "Cambiar idioma",
+      "userMenu": "Menú de usuario",
+      "role": "Administrador",
+      "logout": "Cerrar Sesión",
+      "backToStore": "Volver a la tienda"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "refresh": "Actualizar",
+      "cards": {
+        "products": "Productos",
+        "coupons": "Cupones",
+        "orders": "Órdenes",
+        "users": "Usuarios"
+      }
+    }
   }
 }
