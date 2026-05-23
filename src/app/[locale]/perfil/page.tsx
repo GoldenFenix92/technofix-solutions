@@ -3,13 +3,13 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js"; // O la ruta donde tengas exportado tu cliente: import { supabase } from "@/lib/supabase"
+import { useRouter, useParams } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
 import FormField from "@/components/admin/FormField";
-import { User, Mail, Phone, Shield, Edit2, Lock, Camera, Loader2 } from "lucide-react";
+import { User, Mail, Phone, Shield, Edit2, Lock, Camera, Loader2, ArrowLeft, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-// Inicializador rápido si no se importa de lib
+// Inicializador del cliente de Supabase
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
@@ -22,9 +22,11 @@ interface UserProfile {
 
 export default function ProfilePage() {
   const t = useTranslations("profile");
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth(); // Se cambia 'logout' por 'signOut' que es el tipado correcto de AuthContextValue
   const { addToast } = useToast();
   const router = useRouter();
+  const params = useParams();
+  const locale = params?.locale || "es"; // Detecta el locale actual de la URL de Next.js
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -43,7 +45,7 @@ export default function ProfilePage() {
     confirmPassword: "",
   });
 
-  // Cargar perfil desde Supabase
+  // Cargar perfil desde la tabla custom de Supabase
   useEffect(() => {
     async function fetchProfileData() {
       if (!user) return;
@@ -70,12 +72,29 @@ export default function ProfilePage() {
 
     if (!authLoading) {
       if (!user) {
-        router.push("/login?redirect=/perfil");
+        router.push(`/${locale}/login?redirect=/perfil`);
       } else {
         fetchProfileData();
       }
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, locale]);
+
+  // Función para cerrar sesión y regresar automáticamente a la página principal
+  const handleLogout = async () => {
+    try {
+      // 1. Cerrar sesión en Supabase
+      await signOut();
+
+      // Forzamos la carga completa del sitio en la raíz
+      window.location.href = window.location.origin;
+
+      // 3. Opcional: Refrescar la ruta para limpiar estados de caché
+      router.refresh();
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
+  };
+  
 
   if (authLoading || fetchingProfile || !user) {
     return (
@@ -142,7 +161,6 @@ export default function ProfilePage() {
 
     setSaving(true);
     
-    // Subir imagen al bucket avatars
     const { error: uploadError } = await supabase.storage
       .from('avatars')
       .upload(filePath, file, { upsert: true });
@@ -153,12 +171,10 @@ export default function ProfilePage() {
       return;
     }
 
-    // Obtener URL pública
     const { data: { publicUrl } } = supabase.storage
       .from('avatars')
       .getPublicUrl(filePath);
 
-    // Actualizar perfil
     const { error: updateError } = await supabase
       .from('profiles')
       .update({ avatar_url: publicUrl })
@@ -179,10 +195,31 @@ export default function ProfilePage() {
       <div className="max-w-3xl mx-auto bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent-mint/5 rounded-full blur-3xl pointer-events-none" />
 
-        <h1 className="text-xl font-bold font-mono text-accent-mint uppercase tracking-wider mb-8 pb-2 border-b border-border-subtle/50 flex items-center gap-2">
-          <Shield size={20} />
-          {t("title")}
-        </h1>
+        {/* Encabezado con Botón de Regresar a Inicio y Título */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-2 border-b border-border-subtle/50">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => router.push(`/${locale}`)}
+              className="p-2 rounded-xl border border-border-subtle bg-bg-secondary/50 text-text-secondary hover:text-accent-mint hover:border-accent-mint/40 transition-all cursor-pointer group"
+              title={t("backToHome")}
+            >
+              <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />
+            </button>
+            <h1 className="text-xl font-bold font-mono text-accent-mint uppercase tracking-wider flex items-center gap-2">
+              <Shield size={20} />
+              {t("title")}
+            </h1>
+          </div>
+
+          {/* Botón de cerrar sesión con redirección */}
+          <button
+            onClick={handleLogout}
+            className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider text-status-error/80 hover:text-status-error border border-status-error/20 hover:border-status-error/50 bg-status-error/5 hover:bg-status-error/10 rounded-xl transition-all cursor-pointer"
+          >
+            <LogOut size={14} />
+            {t("logoutButton")}
+          </button>
+        </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-6 mb-8">
           <div className="relative w-24 h-24 rounded-full border-2 border-border-subtle group overflow-hidden bg-bg-primary shadow-md">
