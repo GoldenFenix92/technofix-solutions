@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useTranslations } from "next-intl";
 
 interface CartOffcanvasProps {
   isOpen: boolean;
@@ -15,6 +16,8 @@ interface CartOffcanvasProps {
 }
 
 export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
+  const t = useTranslations("cartOffcanvas");
+  const cTrans = useTranslations("checkout");
   const {
     items,
     removeItem,
@@ -37,14 +40,14 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
   const total = getTotal();
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
-  // Close offcanvas on escape key press
+  // Cerrar Offcanvas al presionar la tecla Escape
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     if (isOpen) {
       document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden"; // Prevent background scrolling
+      document.body.style.overflow = "hidden"; // Prevenir scroll de fondo
     }
     return () => {
       document.removeEventListener("keydown", handleEscape);
@@ -65,7 +68,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
       });
       const data = await res.json();
       if (!data.valid) {
-        const errorMsg = data.error || "Cupón no válido";
+        const errorMsg = data.error || t("couponInvalid");
         setCouponError(errorMsg);
         addToast(errorMsg, "error");
       } else {
@@ -75,14 +78,14 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
           data.discountType,
           data.couponId
         );
-        const successMsg = `Cupón aplicado: -$${data.discount.toFixed(2)}`;
+        const successMsg = t("couponApplied", { discount: data.discount.toFixed(2) });
         setCouponSuccess(successMsg);
         setCouponInput("");
-        addToast(`Cupón "${couponInput.trim().toUpperCase()}" aplicado correctamente!`, "success");
+        addToast(t("couponAppliedSuccess", { code: couponInput.trim().toUpperCase() }), "success");
       }
     } catch {
-      setCouponError("Error al validar el cupón");
-      addToast("Error de conexión al validar el cupón", "error");
+      setCouponError(t("couponError"));
+      addToast(t("couponConnectionError"), "error");
     }
   };
 
@@ -90,19 +93,19 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
     removeCoupon();
     setCouponSuccess("");
     setCouponError("");
-    addToast("Cupón eliminado del carrito", "info");
+    addToast(t("couponRemoved"), "info");
   };
 
   const handleRemoveItem = (productId: number, productName: string, isBundle?: boolean) => {
     removeItem(productId, isBundle);
-    addToast(`"${productName}" eliminado del carrito`, "info");
+    addToast(t("itemRemoved", { name: productName }), "info");
   };
 
   const handleClearCart = () => {
     clearCart();
     setCouponSuccess("");
     setCouponError("");
-    addToast("Carrito vaciado correctamente", "info");
+    addToast(t("cartCleared"), "info");
   };
 
   const handleCheckout = () => {
@@ -118,13 +121,13 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
 
   return (
     <div className="fixed inset-0 z-[200] flex">
-      {/* Backdrop with fade-in animation */}
+      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
         onClick={onClose}
       />
       
-      {/* Panel with slide-in animation */}
+      {/* Panel */}
       <div className="relative ml-auto w-full max-w-md bg-bg-elevated/95 backdrop-blur-lg border-l border-border-neon/30 shadow-neon-mint h-full overflow-y-auto p-6 flex flex-col transition-transform duration-300 animate-slide-in">
         <button
           onClick={onClose}
@@ -133,33 +136,37 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
           <X size={20} />
         </button>
         
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold font-mono text-accent-mint flex items-center gap-2">
+        {/* Header con botón Vaciar recolocado en el extremo superior izquierdo */}
+        <div className="flex items-center justify-between mb-6 pr-6">
+          <div className="w-1/3 flex justify-start">
+            {items.length > 0 && (
+              <button
+                onClick={handleClearCart}
+                className="text-xs text-text-secondary hover:text-error transition-colors flex items-center gap-1 font-semibold uppercase tracking-wider cursor-pointer"
+                title={t("clearCartTitle")}
+              >
+                <Trash2 size={14} />
+                {t("clearCart")}
+              </button>
+            )}
+          </div>
+          
+          <h2 className="text-xl font-bold font-mono text-accent-mint flex items-center gap-2 justify-end">
             <ShoppingBag size={22} />
-            <span>Tu Carrito</span>
+            <span>{t("title")}</span>
           </h2>
-          {items.length > 0 && (
-            <button
-              onClick={handleClearCart}
-              className="text-xs text-text-secondary hover:text-error transition-colors flex items-center gap-1 font-semibold uppercase tracking-wider cursor-pointer"
-              title="Vaciar carrito"
-            >
-              <Trash2 size={14} />
-              Vaciar
-            </button>
-          )}
         </div>
 
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
             <ShoppingBag size={48} className="text-text-secondary/35 stroke-[1.5]" />
-            <p className="text-text-secondary">Tu carrito está vacío.</p>
+            <p className="text-text-secondary">{t("emptyCart")}</p>
             <Link
               href="/productos"
               onClick={onClose}
               className="px-4 py-2 border border-accent-mint/35 text-accent-mint rounded-xl text-xs uppercase tracking-wider font-bold hover:bg-accent-mint hover:text-bg-primary transition-all duration-300"
             >
-              Ver Catálogo
+              {t("viewCatalog")}
             </Link>
           </div>
         ) : (
@@ -216,7 +223,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                     <button
                       onClick={() => handleRemoveItem(item.product_id, item.name, item.isBundle)}
                       className="ml-auto p-1.5 text-error hover:bg-error/10 rounded-lg transition-colors cursor-pointer"
-                      title="Eliminar producto"
+                      title={t("removeItemTitle")}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -231,13 +238,13 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
           <div className="mt-6 border-t border-border-subtle/50 pt-4 space-y-4">
             <div className="space-y-1.5 font-mono text-xs">
               <div className="flex justify-between text-text-secondary">
-                <span>Subtotal</span>
+                <span>{cTrans("subtotal")}</span>
                 <span>${subtotal.toFixed(2)}</span>
               </div>
               {couponCode && (
                 <div className="flex justify-between text-accent-cyan items-center">
                   <div className="flex items-center gap-1.5">
-                    <span>Cupón:</span>
+                    <span>{t("couponLabel")}</span>
                     <span className="bg-accent-cyan/10 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">
                       {couponCode}
                     </span>
@@ -248,18 +255,18 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                       onClick={handleRemoveCoupon}
                       className="text-error hover:underline text-[10px] uppercase font-bold tracking-wider cursor-pointer"
                     >
-                      [Quitar]
+                      {t("removeCoupon")}
                     </button>
                   </div>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold text-text-primary border-t border-border-subtle/30 pt-2 mt-2">
-                <span>Total</span>
+                <span>{cTrans("total")}</span>
                 <span className="text-accent-mint">${total.toFixed(2)}</span>
               </div>
             </div>
 
-            {/* Coupon Application Box */}
+            {/* Caja de Cupones */}
             <div className="pt-2">
               {!couponCode ? (
                 <div className="flex gap-2">
@@ -267,14 +274,14 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Código de cupón"
+                    placeholder={t("couponPlaceholder")}
                     className="flex-1 bg-bg-secondary/60 border border-border-subtle rounded-lg px-3 py-2 text-xs uppercase focus:outline-none focus:border-accent-mint/50 focus:bg-bg-secondary transition-all"
                   />
                   <button
                     onClick={handleApplyCoupon}
                     className="bg-accent-cyan text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider hover:shadow-neon-cyan hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    Aplicar
+                    {t("apply")}
                   </button>
                 </div>
               ) : null}
@@ -286,7 +293,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
               onClick={handleCheckout}
               className="w-full bg-accent-mint text-bg-primary font-bold py-3.5 rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-sm uppercase tracking-wider cursor-pointer mt-2"
             >
-              Ir al checkout
+              {t("checkout")}
             </button>
           </div>
         )}

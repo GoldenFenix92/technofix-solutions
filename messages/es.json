@@ -171,5 +171,26 @@
   "productCatalog": {
     "bannerTitle": "CATÁLOGO TECNOLÓGICO",
     "bannerDesc": "Explora las mejores soluciones y componentes del mercado con un estilo Cyberpunk inigualable."
+  },
+  "cartOffcanvas": {
+    "title": "Tu Carrito",
+    "clearCart": "Vaciar",
+    "clearCartTitle": "Vaciar carrito",
+    "emptyCart": "Tu carrito está vacío.",
+    "viewCatalog": "Ver Catálogo",
+    "removeItemTitle": "Eliminar producto",
+    "couponLabel": "Cupón:",
+    "removeCoupon": "[Quitar]",
+    "couponPlaceholder": "Código de cupón",
+    "apply": "Aplicar",
+    "checkout": "Ir al checkout",
+    "couponInvalid": "Cupón no válido",
+    "couponApplied": "Cupón aplicado: -${discount}",
+    "couponAppliedSuccess": "¡Cupón \"{code}\" aplicado correctamente!",
+    "couponError": "Error al validar el cupón",
+    "couponConnectionError": "Error de conexión al validar el cupón",
+    "couponRemoved": "Cupón eliminado del carrito",
+    "itemRemoved": "\"{name}\" eliminado del carrito",
+    "cartCleared": "Carrito vaciado correctamente"
   }
 }

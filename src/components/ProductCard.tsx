@@ -12,6 +12,7 @@ interface ProductCardProps {
   product: {
     id: number;
     name_es: string;
+    name_en: string;
     slug: string;
     price: number;
     original_price?: number | null;
@@ -23,6 +24,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const t = useTranslations("common");
+  const pTrans = useTranslations("product");
   const locale = useLocale();
   const { addItem } = useCartStore();
   const { addToast } = useToast();
@@ -32,6 +34,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   const discountPercent = hasDiscount
     ? Math.round(((product.original_price! - product.price) / product.original_price!) * 100)
     : 0;
+
+  const productName = locale === "en" ? product.name_en || product.name_es : product.name_es;
 
   const categoryName = product.categories
     ? locale === "en"
@@ -45,12 +49,12 @@ export default function ProductCard({ product }: ProductCardProps) {
     addItem({
       product_id: product.id,
       slug: product.slug,
-      name: product.name_es,
+      name: productName,
       price: product.price,
       quantity: 1,
       image_url: product.image_url || undefined,
     });
-    addToast(`"${product.name_es}" ${t("addToCart")}`, "success");
+    addToast(`"${productName}" ${t("addToCart")}`, "success");
   };
 
   return (
@@ -67,7 +71,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               ? theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png"
               : product.image_url
           }
-          alt={product.name_es}
+          alt={productName}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -84,7 +88,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <span>{categoryName}</span>
         </div>
         <h3 className="font-semibold text-text-primary group-hover:text-accent-mint transition-colors line-clamp-1 mb-2">
-          {product.name_es}
+          {productName}
         </h3>
         <div className="mt-auto flex items-end justify-between">
           <div className="flex flex-col">
@@ -94,11 +98,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
             product.stock > 0 ? "bg-accent-mint/10 text-accent-mint border-accent-mint/20" : "bg-error/10 text-error border-error/20"
           }`}>
-            {product.stock > 0 ? "En Stock" : "Agotado"}
+            {product.stock > 0 ? pTrans("inventoryStatus") === "Estado de inventario" ? "En Stock" : "In Stock" : pTrans("outOfStock")}
           </span>
         </div>
         <div className="flex gap-2 mt-4">
-          <Link href={`/productos/${product.slug}`} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer">
+          <Link href={`/productos/${product.slug}`} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 conversational-glow cursor-pointer">
             <Eye size={14} /> {t("viewDetails")}
           </Link>
           <button onClick={handleAddToCart} disabled={product.stock <= 0} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-accent-mint disabled:bg-bg-primary disabled:text-text-secondary disabled:border-border-subtle disabled:shadow-none text-bg-primary rounded-xl text-xs font-bold uppercase tracking-wider hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all duration-300 cursor-pointer">

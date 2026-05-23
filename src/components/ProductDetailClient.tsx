@@ -17,7 +17,7 @@ interface Product {
   original_price?: number | null;
   stock: number;
   image_url?: string | null;
-  categories?: { name_es: string } | null;
+  categories?: { name_es: string; name_en: string } | null;
 }
 
 export default function ProductDetailClient({ product }: { product: Product }) {
@@ -32,8 +32,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     discountPercent = Math.round(((product.original_price - product.price) / product.original_price) * 100);
   }
 
+  const productName = locale === "en" ? product.name_en || product.name_es : product.name_es;
   const description = locale === "en" ? product.description_en : product.description_es;
-  const categoryName = product.categories?.name_es || t("category");
+  
+  const categoryName = product.categories
+    ? locale === "en"
+      ? product.categories.name_en || product.categories.name_es
+      : product.categories.name_es
+    : t("category");
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
@@ -48,7 +54,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {t("backToCatalog")}
           </Link>
           <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary font-medium">
-            <Link href="/" className="hover:text-accent-mint transition-colors">Inicio</Link>
+            <Link href="/" className="hover:text-accent-mint transition-colors">
+              {locale === "en" ? "Home" : "Inicio"}
+            </Link>
             <span>/</span>
             <Link href="/productos" className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
             <span>/</span>
@@ -72,7 +80,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 src={product.image_url || "/images/placeholder-product.png"}
-                alt={product.name_es}
+                alt={productName}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
@@ -94,7 +102,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <span>{categoryName}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-                {product.name_es}
+                {productName}
               </h1>
               <div className="flex items-center gap-1 text-amber-500">
                 <Star size={16} className="fill-amber-500" />
