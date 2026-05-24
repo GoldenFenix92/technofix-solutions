@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { RefreshCw, Calendar, Clock, Eye, EyeOff, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
-// Bloques de 2 horas con 1 hora de espacio entre selecciones
 const TIME_SLOTS = [
   { start: 8,  end: 10, label: "08:00 - 10:00" },
   { start: 10, end: 12, label: "10:00 - 12:00" },
@@ -17,10 +16,10 @@ const TIME_SLOTS = [
 ];
 
 const MODES = [
-  { key: "single",   label: "Día único" },
-  { key: "range",    label: "Rango de fechas" },
-  { key: "weekdays", label: "Lunes a Viernes (todo el año)" },
-  { key: "weekends", label: "Fines de semana (todo el año)" },
+  { key: "single",   labelKey: "single" },
+  { key: "range",    labelKey: "range" },
+  { key: "weekdays", labelKey: "weekdays" },
+  { key: "weekends", labelKey: "weekends" },
 ] as const;
 
 type Mode = (typeof MODES)[number]["key"];
@@ -29,7 +28,6 @@ export default function AdminCitas() {
   const t = useTranslations("admin.appointments");
   const { addToast } = useToast();
 
-  // ----- Asignación -----
   const [mode, setMode] = useState<Mode>("single");
   const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
   const [endDate, setEndDate]   = useState(new Date().toISOString().split("T")[0]);
@@ -39,12 +37,10 @@ export default function AdminCitas() {
   const [bulkLoading, setBulkLoading] = useState(false);
   const [loadingToggles, setLoadingToggles] = useState(false);
 
-  // ----- Visualización del día -----
   const [selectedDay, setSelectedDay] = useState(new Date().toISOString().split("T")[0]);
   const [daySlots, setDaySlots] = useState<any[]>([]);
   const [loadingDay, setLoadingDay] = useState(false);
 
-  // ---------- Helpers ----------
   const getDatesForMode = useCallback((): string[] => {
     const dates: string[] = [];
     const currentYear = new Date().getFullYear();
@@ -70,7 +66,6 @@ export default function AdminCitas() {
     return dates;
   }, [mode, startDate, endDate]);
 
-  // Cargar estado inicial de los toggles para el rango actual
   const loadActiveHours = useCallback(async () => {
     setLoadingToggles(true);
     const dates = getDatesForMode();
@@ -89,7 +84,6 @@ export default function AdminCitas() {
       const res = await fetch(url);
       if (res.ok) {
         let data = await res.json();
-        // Filtrar por día de la semana para separar L‑V y fines de semana
         if (mode === "weekdays") {
           data = data.filter((s: any) => {
             const d = new Date(s.date + "T00:00:00").getDay();
@@ -116,7 +110,6 @@ export default function AdminCitas() {
     loadActiveHours();
   }, [loadActiveHours]);
 
-  // Toggle visual (no guarda todavía)
   const handleToggleVisual = (startHour: number) => {
     setActiveSlotsByHour(prev => {
       const next = new Set(prev);
@@ -126,7 +119,6 @@ export default function AdminCitas() {
     });
   };
 
-  // Asignar masivamente los cambios
   const handleApplyChanges = async () => {
     const dates = getDatesForMode();
     if (dates.length === 0) return;
@@ -165,18 +157,17 @@ export default function AdminCitas() {
         });
       }
       addToast(
-        isMassive ? "Horarios asignados a todo el año" : "Cambios aplicados",
+        isMassive ? t("changesApplied") : t("changesApplied"),
         "success"
       );
       setOriginalActive(new Set(activeSlotsByHour));
     } catch {
-      addToast("Error al aplicar cambios", "error");
+      addToast(t("errorApplying"), "error");
     } finally {
       setBulkLoading(false);
     }
   };
 
-  // ----- Visualización del día -----
   const fetchDaySlots = useCallback(async () => {
     setLoadingDay(true);
     try {
@@ -198,12 +189,11 @@ export default function AdminCitas() {
       body: JSON.stringify({ id }),
     });
     if (res.ok) {
-      addToast("Slot eliminado", "success");
+      addToast(t("slotDeleted"), "success");
       fetchDaySlots();
     }
   };
 
-  // ---- Estilos para inputs de fecha (visibles en ambos temas) ----
   const dateInputClass = `
     pl-10 pr-4 py-2 
     bg-bg-elevated border-2 border-border-subtle 
@@ -215,7 +205,6 @@ export default function AdminCitas() {
 
   return (
     <div className="space-y-8">
-      {/* Título */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
         <button
@@ -226,17 +215,17 @@ export default function AdminCitas() {
         </button>
       </div>
 
-      {/* SECCIÓN 1: Asignación de horarios */}
+      {/* Asignación */}
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
             <Calendar size={20} className="text-accent-mint" />
-            Asignar horarios
+            {t("assignTitle")}
           </h2>
           <button
             onClick={() => setShowAssignment(!showAssignment)}
             className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary transition-colors"
-            title={showAssignment ? "Ocultar" : "Mostrar"}
+            title={showAssignment ? t("hide") : t("show")}
           >
             {showAssignment ? <EyeOff size={18} className="text-text-secondary" /> : <Eye size={18} className="text-text-secondary" />}
           </button>
@@ -244,9 +233,8 @@ export default function AdminCitas() {
 
         {showAssignment && (
           <>
-            {/* Selector de modo */}
             <div className="flex gap-2 flex-wrap">
-              {MODES.map(({ key, label }) => (
+              {MODES.map(({ key, labelKey }) => (
                 <button
                   key={key}
                   onClick={() => setMode(key)}
@@ -256,16 +244,15 @@ export default function AdminCitas() {
                       : "bg-bg-primary border border-border-subtle text-text-secondary hover:border-accent-mint"
                   }`}
                 >
-                  {label}
+                  {t(labelKey)}
                 </button>
               ))}
             </div>
 
-            {/* Selectores de fecha mejorados */}
             {(mode === "single" || mode === "range") && (
               <div className="flex gap-4 flex-wrap items-end">
                 <div>
-                  <label className="block text-xs text-text-secondary mb-1">Fecha inicio</label>
+                  <label className="block text-xs text-text-secondary mb-1">{t("startDate")}</label>
                   <div className="relative">
                     <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-mint pointer-events-none" />
                     <input
@@ -278,7 +265,7 @@ export default function AdminCitas() {
                 </div>
                 {mode === "range" && (
                   <div>
-                    <label className="block text-xs text-text-secondary mb-1">Fecha fin</label>
+                    <label className="block text-xs text-text-secondary mb-1">{t("endDate")}</label>
                     <div className="relative">
                       <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-mint pointer-events-none" />
                       <input
@@ -294,21 +281,19 @@ export default function AdminCitas() {
             )}
 
             {mode === "weekdays" && (
-              <p className="text-xs text-text-secondary">Aplica a todos los Lunes-Viernes del año actual.</p>
+              <p className="text-xs text-text-secondary">{t("weekdaysDesc")}</p>
             )}
             {mode === "weekends" && (
-              <p className="text-xs text-text-secondary">Aplica a todos los sábados y domingos del año actual.</p>
+              <p className="text-xs text-text-secondary">{t("weekendsDesc")}</p>
             )}
 
-            {/* Indicador de carga de toggles */}
             {loadingToggles ? (
               <div className="flex items-center gap-2 text-sm text-text-secondary">
                 <Loader2 size={16} className="animate-spin" />
-                Cargando horarios...
+                {t("loadingToggles")}
               </div>
             ) : (
               <>
-                {/* Grid de horarios (toggle visual) */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                   {TIME_SLOTS.map((slot) => {
                     const isActive = activeSlotsByHour.has(slot.start);
@@ -329,7 +314,6 @@ export default function AdminCitas() {
                   })}
                 </div>
 
-                {/* Botón "Asignar horarios" y animación de carga */}
                 <div className="flex items-center gap-4">
                   <button
                     onClick={handleApplyChanges}
@@ -339,15 +323,15 @@ export default function AdminCitas() {
                     {bulkLoading ? (
                       <span className="flex items-center gap-2">
                         <Loader2 size={16} className="animate-spin" />
-                        Asignando...
+                        {t("applying")}
                       </span>
                     ) : (
-                      "Asignar horarios"
+                      t("applyChanges")
                     )}
                   </button>
                   {bulkLoading && (
                     <span className="text-sm text-text-secondary animate-pulse">
-                      Aplicando cambios a {getDatesForMode().length} día(s)...
+                      {t("applyingMessage", { count: getDatesForMode().length })}
                     </span>
                   )}
                 </div>
@@ -357,14 +341,14 @@ export default function AdminCitas() {
         )}
       </div>
 
-      {/* SECCIÓN 2: Visualización del día seleccionado */}
+      {/* Visualización */}
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
         <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
           <Eye size={20} className="text-accent-mint" />
-          Visualizar horarios del día
+          {t("visualizeTitle")}
         </h2>
         <div className="flex items-center gap-4">
-          <label className="text-sm text-text-secondary">Fecha:</label>
+          <label className="text-sm text-text-secondary">{t("date")}</label>
           <div className="relative">
             <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-mint pointer-events-none" />
             <input
@@ -376,9 +360,9 @@ export default function AdminCitas() {
           </div>
         </div>
         {loadingDay ? (
-          <p className="text-sm text-text-secondary">Cargando horarios...</p>
+          <p className="text-sm text-text-secondary">{t("loadingDay")}</p>
         ) : daySlots.length === 0 ? (
-          <p className="text-sm text-text-secondary">No hay horarios asignados para esta fecha.</p>
+          <p className="text-sm text-text-secondary">{t("noSlots")}</p>
         ) : (
           <div className="flex gap-2 flex-wrap">
             {daySlots.map((slot: any) => (
