@@ -1,0 +1,35 @@
+import { MetadataRoute } from "next";
+import { createServiceClient } from "@/lib/supabase/service";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const supabase = createServiceClient();
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+  const { data: products } = await supabase.from("products").select("slug").eq("active", true);
+  const { data: bundles } = await supabase.from("bundles").select("slug").eq("active", true);
+
+  const staticPages = [
+    { url: `${baseUrl}/es`, lastModified: new Date() },
+    { url: `${baseUrl}/en`, lastModified: new Date() },
+    { url: `${baseUrl}/es/productos`, lastModified: new Date() },
+    { url: `${baseUrl}/en/productos`, lastModified: new Date() },
+    { url: `${baseUrl}/es/paquetes`, lastModified: new Date() },
+    { url: `${baseUrl}/en/paquetes`, lastModified: new Date() },
+    { url: `${baseUrl}/es/cupones`, lastModified: new Date() },
+    { url: `${baseUrl}/en/cupones`, lastModified: new Date() },
+    { url: `${baseUrl}/es/promociones`, lastModified: new Date() },
+    { url: `${baseUrl}/en/promociones`, lastModified: new Date() },
+  ];
+
+  const productPages = (products || []).flatMap((p) => [
+    { url: `${baseUrl}/es/productos/${p.slug}`, lastModified: new Date() },
+    { url: `${baseUrl}/en/productos/${p.slug}`, lastModified: new Date() },
+  ]);
+
+  const bundlePages = (bundles || []).flatMap((b) => [
+    { url: `${baseUrl}/es/paquetes/${b.slug}`, lastModified: new Date() },
+    { url: `${baseUrl}/en/paquetes/${b.slug}`, lastModified: new Date() },
+  ]);
+
+  return [...staticPages, ...productPages, ...bundlePages];
+}
