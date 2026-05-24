@@ -434,7 +434,10 @@
       "title": "Appointments",
       "selectDate": "Select a date",
       "timeSlots": "Available slots",
-      "hint": "Click a slot to enable/disable it."
+      "hint": "Click a slot to enable/disable it.",
+      "noModified": "No modified days.",
+      "modifiedDays": "Days with custom slots",
+      "monthSlots": "Monthly slots"
     },
     "payments": {
       "title": "Payment System",

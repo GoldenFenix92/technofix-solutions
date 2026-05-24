@@ -434,7 +434,10 @@
       "title": "Citas",
       "selectDate": "Selecciona una fecha",
       "timeSlots": "Horarios disponibles",
-      "hint": "Haz clic en un horario para activarlo/desactivarlo."
+      "hint": "Haz clic en un horario para activarlo/desactivarlo.",
+      "noModified": "No hay días modificados.",
+      "modifiedDays": "Días con horarios personalizados",
+      "monthSlots": "Horarios del mes"
     },
     "payments": {
       "title": "Sistema de Cobro",
