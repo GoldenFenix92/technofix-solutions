@@ -254,7 +254,8 @@
       "logout": "Cerrar Sesión",
       "backToStore": "Volver a la tienda",
       "payments": "Cobros",
-      "appointments": "Citas"
+      "appointments": "Citas",
+      "notifications": "Notificaciones"
     },
     "dashboard": {
       "title": "Dashboard",

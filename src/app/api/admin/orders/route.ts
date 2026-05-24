@@ -30,8 +30,10 @@ export async function GET(request: NextRequest) {
     orders.map(async (order) => {
       const [profileRes, couponRes, itemsRes] = await Promise.all([
         supabase.from("profiles").select("full_name, phone").eq("id", order.user_id).single(),
-        order.coupon_id ? supabase.from("coupons").select("code, discount_type, discount_value").eq("id", order.coupon_id).single() : Promise.resolve({ data: null }),
-        supabase.from("order_items").select("id, quantity, price_at_time, products(name_es, image_url)").eq("order_id", order.id)
+        order.coupon_id
+          ? supabase.from("coupons").select("code, discount_type, discount_value").eq("id", order.coupon_id).single()
+          : Promise.resolve({ data: null }),
+        supabase.from("order_items").select("id, quantity, price_at_time, products(name_es, image_url)").eq("order_id", order.id),
       ]);
       return {
         ...order,
@@ -55,20 +57,37 @@ export async function PUT(request: NextRequest) {
   if (authError) return authError;
 
   const supabase = createServiceClient();
-  const { id, status } = await request.json();
+  const body = await request.json();
+  const { id, status, appointment_date, appointment_time, shipping_address, hidden_by_admin } = body;
 
-  if (!id || !status) {
-    return NextResponse.json({ error: "Faltan campos requeridos" }, { status: 400 });
+  if (!id) {
+    return NextResponse.json({ error: "ID de orden requerido" }, { status: 400 });
   }
 
-  const validStatuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
-  if (!validStatuses.includes(status)) {
-    return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
+  // Solo validar estado si se envió
+  if (status) {
+    const validStatuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
+    if (!validStatuses.includes(status)) {
+      return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
+    }
+  }
+
+  // Construir objeto de actualización solo con los campos enviados
+  const updateData: Record<string, any> = {};
+
+  if (status !== undefined) updateData.status = status;
+  if (appointment_date !== undefined) updateData.appointment_date = appointment_date || null;
+  if (appointment_time !== undefined) updateData.appointment_time = appointment_time || null;
+  if (shipping_address !== undefined) updateData.shipping_address = shipping_address;
+  if (hidden_by_admin !== undefined) updateData.hidden_by_admin = hidden_by_admin;
+
+  if (Object.keys(updateData).length === 0) {
+    return NextResponse.json({ error: "No hay campos para actualizar" }, { status: 400 });
   }
 
   const { error } = await supabase
     .from("orders")
-    .update({ status })
+    .update(updateData)
     .eq("id", id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

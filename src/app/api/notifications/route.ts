@@ -1,0 +1,68 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+
+  // Obtener IDs de notificaciones ya leídas por este usuario
+  const { data: readRows, error: readError } = await supabase
+    .from("notification_reads")
+    .select("notification_id")
+    .eq("user_id", user.id);
+
+  if (readError) return NextResponse.json({ error: readError.message }, { status: 500 });
+
+  const readIds = new Set((readRows || []).map((r: any) => r.notification_id));
+
+  // Obtener todas las notificaciones dirigidas a este usuario o generales
+  const { data: allNotifications, error: notifError } = await supabase
+    .from("notifications")
+    .select("*")
+    .or(`user_id.eq.${user.id},user_id.is.null`)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (notifError) return NextResponse.json({ error: notifError.message }, { status: 500 });
+
+  // Filtrar las no leídas
+  const unread = (allNotifications || []).filter((n: any) => !readIds.has(n.id));
+
+  return NextResponse.json(unread);
+}
+
+export async function PATCH(request: NextRequest) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+
+  const body = await request.json();
+  const { id } = body;
+
+  if (id) {
+    // Marcar una notificación como leída
+    await supabase.from("notification_reads").upsert({
+      user_id: user.id,
+      notification_id: id,
+      read_at: new Date().toISOString(),
+    });
+  } else {
+    // Marcar todas como leídas
+    const { data: allNotifications } = await supabase
+      .from("notifications")
+      .select("id")
+      .or(`user_id.eq.${user.id},user_id.is.null`);
+
+    if (allNotifications) {
+      const inserts = allNotifications.map((n: any) => ({
+        user_id: user.id,
+        notification_id: n.id,
+        read_at: new Date().toISOString(),
+      }));
+      await supabase.from("notification_reads").upsert(inserts);
+    }
+  }
+
+  return NextResponse.json({ success: true });
+}

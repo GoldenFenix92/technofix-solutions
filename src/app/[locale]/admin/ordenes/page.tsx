@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
-import { Eye, RefreshCw } from "lucide-react";
+import FormField from "@/components/admin/FormField";
+import { Eye, RefreshCw, Edit3, Trash2, X } from "lucide-react";
 
 interface OrderItem {
   id: number;
@@ -24,6 +25,8 @@ interface Order {
   total: number;
   created_at: string;
   shipping_address: any;
+  appointment_date?: string | null;
+  appointment_time?: string | null;
   profiles: {
     full_name: string;
     phone?: string;
@@ -34,27 +37,39 @@ interface Order {
     discount_value: number;
   };
   order_items: OrderItem[];
+  hidden_by_admin?: boolean;
 }
 
 export default function AdminOrdenes() {
   const t = useTranslations("admin.orders");
+  const { addToast } = useToast();
+  const { theme } = useTheme();
   const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-  const { addToast } = useToast();
-  const { theme } = useTheme();
+
+  // Modales
+  const [viewModal, setViewModal] = useState(false);
+  const [editModal, setEditModal] = useState(false);
+  const [editStatus, setEditStatus] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [editTime, setEditTime] = useState("");
+  const [editAddress, setEditAddress] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editCity, setEditCity] = useState("");
+  const [editState, setEditState] = useState("");
+  const [editZip, setEditZip] = useState("");
+  const [editItems, setEditItems] = useState<OrderItem[]>([]);
+  const [saving, setSaving] = useState(false);
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
-    const url = filter === "all"
-      ? "/api/admin/orders"
-      : `/api/admin/orders?status=${filter}`;
-
+    const url = filter === "all" ? "/api/admin/orders" : `/api/admin/orders?status=${filter}`;
     const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
-      setOrders(data);
+      setOrders(data.filter((o: Order) => !o.hidden_by_admin));
     } else {
       addToast(t("statusError"), "error");
     }
@@ -71,7 +86,6 @@ export default function AdminOrdenes() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: orderId, status: newStatus }),
     });
-
     if (res.ok) {
       addToast(t("statusUpdated"), "success");
       fetchOrders();
@@ -80,6 +94,83 @@ export default function AdminOrdenes() {
       }
     } else {
       addToast(t("statusError"), "error");
+    }
+  };
+
+  const openViewModal = (order: Order) => {
+    setSelectedOrder(order);
+    setViewModal(true);
+  };
+
+  const openEditModal = (order: Order) => {
+    setSelectedOrder(order);
+    setEditStatus(order.status);
+    setEditDate(order.appointment_date || "");
+    setEditTime(order.appointment_time || "");
+    const addr = (order.shipping_address as Record<string, any>) || {};
+    setEditAddress(addr.address || "");
+    setEditPhone(addr.phone || "");
+    setEditCity(addr.city || "");
+    setEditState(addr.state || "");
+    setEditZip(addr.zip || "");
+    setEditItems(order.order_items || []);
+    setEditModal(true);
+  };
+
+  const closeModals = () => {
+    setViewModal(false);
+    setEditModal(false);
+    setSelectedOrder(null);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!selectedOrder) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: selectedOrder.id,
+          status: editStatus,
+          appointment_date: editDate || null,
+          appointment_time: editTime || null,
+          shipping_address: {
+            address: editAddress,
+            phone: editPhone,
+            city: editCity,
+            state: editState,
+            zip: editZip,
+          },
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        addToast(err.error || "Error al guardar", "error");
+      } else {
+        addToast("Orden actualizada", "success");
+        fetchOrders();
+        closeModals();
+      }
+    } catch {
+      addToast("Error de conexión", "error");
+    }
+    setSaving(false);
+  };
+
+  const handleDeleteOrder = async (orderId: number) => {
+    if (!confirm("¿Ocultar esta orden del panel? La orden seguirá en la base de datos.")) return;
+    const res = await fetch("/api/admin/orders", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: orderId, hidden_by_admin: true }),
+    });
+    if (res.ok) {
+      addToast("Orden ocultada", "info");
+      fetchOrders();
+      if (selectedOrder?.id === orderId) closeModals();
+    } else {
+      addToast("Error al ocultar", "error");
     }
   };
 
@@ -96,11 +187,7 @@ export default function AdminOrdenes() {
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString("es-MX", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+      year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
     });
   };
 
@@ -109,11 +196,8 @@ export default function AdminOrdenes() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
         <div className="flex items-center gap-3">
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="bg-bg-secondary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint"
-          >
+          <select value={filter} onChange={(e) => setFilter(e.target.value)}
+            className="bg-bg-secondary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint">
             <option value="all">{t("all")}</option>
             <option value="pending">{t("pending")}</option>
             <option value="processing">{t("processing")}</option>
@@ -121,11 +205,7 @@ export default function AdminOrdenes() {
             <option value="delivered">{t("delivered")}</option>
             <option value="cancelled">{t("cancelled")}</option>
           </select>
-          <button
-            onClick={fetchOrders}
-            className="p-2 rounded-lg hover:bg-bg-secondary transition-colors"
-            title={t("refresh")}
-          >
+          <button onClick={fetchOrders} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors" title={t("refresh")}>
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
@@ -147,17 +227,9 @@ export default function AdminOrdenes() {
             </thead>
             <tbody>
               {loading && orders.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-text-secondary">
-                    {t("loading")}
-                  </td>
-                </tr>
+                <tr><td colSpan={7} className="p-8 text-center text-text-secondary">{t("loading")}</td></tr>
               ) : orders.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-text-secondary">
-                    {t("noResults")}
-                  </td>
-                </tr>
+                <tr><td colSpan={7} className="p-8 text-center text-text-secondary">{t("noResults")}</td></tr>
               ) : (
                 orders.map((order) => (
                   <tr key={order.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
@@ -165,26 +237,16 @@ export default function AdminOrdenes() {
                     <td className="p-3">
                       <div>
                         <p className="text-text-primary font-medium">{order.profiles?.full_name || t("n/a")}</p>
-                        {order.profiles?.phone && (
-                          <p className="text-text-secondary text-xs">{order.profiles.phone}</p>
-                        )}
+                        {order.profiles?.phone && <p className="text-text-secondary text-xs">{order.profiles.phone}</p>}
                       </div>
                     </td>
                     <td className="p-3 text-text-primary font-medium">${order.total.toFixed(2)}</td>
                     <td className="p-3">
-                      {order.coupons ? (
-                        <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span>
-                      ) : (
-                        <span className="text-text-secondary">—</span>
-                      )}
+                      {order.coupons ? <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span> : <span className="text-text-secondary">—</span>}
                     </td>
                     <td className="p-3">
-                      <select
-                        value={order.status}
-                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                        className="bg-transparent text-sm font-medium outline-none cursor-pointer"
-                        style={{ color: getStatusColor(order.status) }}
-                      >
+                      <select value={order.status} onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                        className="bg-transparent text-sm font-medium outline-none cursor-pointer" style={{ color: getStatusColor(order.status) }}>
                         <option value="pending">{t("pending")}</option>
                         <option value="processing">{t("processing")}</option>
                         <option value="shipped">{t("shipped")}</option>
@@ -193,12 +255,15 @@ export default function AdminOrdenes() {
                       </select>
                     </td>
                     <td className="p-3 text-text-secondary text-xs">{formatDate(order.created_at)}</td>
-                    <td className="p-3">
-                      <button
-                        onClick={() => setSelectedOrder(order)}
-                        className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
-                      >
-                        <Eye size={16} className="text-accent-cyan" />
+                    <td className="p-3 flex gap-2">
+                      <button onClick={() => openViewModal(order)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                        <Eye size={16} className="text-accent-mint" />
+                      </button>
+                      <button onClick={() => openEditModal(order)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                        <Edit3 size={16} className="text-accent-cyan" />
+                      </button>
+                      <button onClick={() => handleDeleteOrder(order.id)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                        <Trash2 size={16} className="text-error" />
                       </button>
                     </td>
                   </tr>
@@ -209,108 +274,100 @@ export default function AdminOrdenes() {
         </div>
       </div>
 
-      <Modal
-        isOpen={!!selectedOrder}
-        onClose={() => setSelectedOrder(null)}
-        title={`${t("detailTitle")}${selectedOrder?.id}`}
-        size="lg"
-      >
+      {/* Modal de visualización (solo lectura) */}
+      <Modal isOpen={viewModal} onClose={closeModals} title={`Orden #${selectedOrder?.id}`} size="lg">
         {selectedOrder && (
           <div className="space-y-6">
             <div className="bg-bg-primary rounded-xl p-4">
               <h3 className="font-semibold text-text-primary mb-3">{t("clientData")}</h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-text-secondary">{t("name")}</p>
-                  <p className="text-text-primary">{selectedOrder.profiles?.full_name || t("n/a")}</p>
-                </div>
-                <div>
-                  <p className="text-text-secondary">{t("phone")}</p>
-                  <p className="text-text-primary">{selectedOrder.profiles?.phone || t("n/a")}</p>
-                </div>
-                <div>
-                  <p className="text-text-secondary">{t("status")}</p>
-                  <span className="font-medium" style={{ color: getStatusColor(selectedOrder.status) }}>
-                    {t(selectedOrder.status)}
-                  </span>
-                </div>
+                <div><p className="text-text-secondary">{t("name")}</p><p className="text-text-primary">{selectedOrder.profiles?.full_name || t("n/a")}</p></div>
+                <div><p className="text-text-secondary">{t("phone")}</p><p className="text-text-primary">{selectedOrder.profiles?.phone || t("n/a")}</p></div>
+                <div><p className="text-text-secondary">{t("status")}</p><span className="font-medium" style={{ color: getStatusColor(selectedOrder.status) }}>{t(selectedOrder.status)}</span></div>
               </div>
             </div>
-
             {selectedOrder.shipping_address && (
               <div className="bg-bg-primary rounded-xl p-4">
                 <h3 className="font-semibold text-text-primary mb-3">{t("shippingAddress")}</h3>
                 <div className="text-sm space-y-1">
-                  {selectedOrder.shipping_address.address && (
-                    <p className="text-text-primary">{selectedOrder.shipping_address.address}</p>
-                  )}
-                  <p className="text-text-secondary">
-                    {[
-                      selectedOrder.shipping_address.city,
-                      selectedOrder.shipping_address.state,
-                      selectedOrder.shipping_address.zip
-                    ].filter(Boolean).join(", ")}
-                  </p>
-                  {selectedOrder.shipping_address.country && (
-                    <p className="text-text-secondary">{selectedOrder.shipping_address.country}</p>
-                  )}
+                  {selectedOrder.shipping_address.address && <p className="text-text-primary">{selectedOrder.shipping_address.address}</p>}
+                  <p className="text-text-secondary">{[selectedOrder.shipping_address.city, selectedOrder.shipping_address.state, selectedOrder.shipping_address.zip].filter(Boolean).join(", ")}</p>
+                  {selectedOrder.shipping_address.country && <p className="text-text-secondary">{selectedOrder.shipping_address.country}</p>}
                 </div>
               </div>
             )}
-
             <div>
               <h3 className="font-semibold text-text-primary mb-3">{t("products")}</h3>
               <div className="space-y-2">
                 {selectedOrder.order_items?.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
-                    <img
-                      src={
-                        !item.products?.image_url ||
-                        item.products?.image_url === "/images/placeholder-product.png" ||
-                        item.products?.image_url === "/images/placeholder-product.svg"
-                          ? theme === "dark"
-                            ? "/images/placeholder-product-dark.jpg"
-                            : "/images/placeholder-product-light.png"
-                          : item.products.image_url
-                      }
-                      alt={item.products?.name_es}
-                      className="w-12 h-12 object-cover rounded-lg"
-                    />
+                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png") : item.products.image_url} alt={item.products?.name_es} className="w-12 h-12 object-cover rounded-lg" />
                     <div className="flex-1">
                       <p className="text-text-primary text-sm">{item.products?.name_es}</p>
-                      <p className="text-text-secondary text-xs">
-                        {t("quantity")} {item.quantity} × ${item.price_at_time}
-                      </p>
+                      <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × ${item.price_at_time}</p>
                     </div>
-                    <p className="font-medium text-text-primary">
-                      ${(item.quantity * item.price_at_time).toFixed(2)}
-                    </p>
+                    <p className="font-medium text-text-primary">${(item.quantity * item.price_at_time).toFixed(2)}</p>
                   </div>
                 ))}
               </div>
             </div>
-
             <div className="bg-bg-primary rounded-xl p-4">
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between text-text-secondary">
-                  <span>{t("subtotal")}</span>
-                  <span>${selectedOrder.total.toFixed(2)}</span>
-                </div>
-                {selectedOrder.coupons && (
-                  <div className="flex justify-between text-accent-cyan">
-                    <span>{t("coupon")}: {selectedOrder.coupons.code}</span>
-                    <span>
-                      {selectedOrder.coupons.discount_type === "percentage"
-                        ? `${selectedOrder.coupons.discount_value}%`
-                        : `$${selectedOrder.coupons.discount_value}`}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle">
-                  <span>{t("total")}</span>
-                  <span className="text-accent-mint">${selectedOrder.total.toFixed(2)}</span>
-                </div>
+                <div className="flex justify-between text-text-secondary"><span>{t("subtotal")}</span><span>${selectedOrder.total.toFixed(2)}</span></div>
+                {selectedOrder.coupons && <div className="flex justify-between text-accent-cyan"><span>{t("coupon")}: {selectedOrder.coupons.code}</span><span>{selectedOrder.coupons.discount_type === "percentage" ? `${selectedOrder.coupons.discount_value}%` : `$${selectedOrder.coupons.discount_value}`}</span></div>}
+                <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle"><span>{t("total")}</span><span className="text-accent-mint">${selectedOrder.total.toFixed(2)}</span></div>
               </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Modal de edición */}
+      <Modal isOpen={editModal} onClose={closeModals} title={`Editar orden #${selectedOrder?.id}`} size="lg">
+        {selectedOrder && (
+          <div className="space-y-4">
+            <FormField label="Estado" name="status" type="select" value={editStatus}
+              onChange={(e) => setEditStatus(e.target.value)}
+              options={["pending","processing","shipped","delivered","cancelled"].map(s => ({ value: s, label: t(s as any) || s }))} />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField label="Fecha cita" name="appointment_date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+              <FormField label="Hora cita" name="appointment_time" value={editTime} onChange={(e) => setEditTime(e.target.value)} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField label="Teléfono" name="phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+              <FormField label="Dirección" name="address" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
+              <FormField label="Ciudad" name="city" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
+              <FormField label="Estado" name="state" value={editState} onChange={(e) => setEditState(e.target.value)} />
+              <FormField label="Código Postal" name="zip" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
+            </div>
+            <div>
+              <h3 className="font-semibold text-text-primary mb-2">Productos</h3>
+              <div className="space-y-2">
+                {editItems.map((item, idx) => (
+                  <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
+                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png") : item.products.image_url} alt={item.products?.name_es} className="w-10 h-10 object-cover rounded-lg" />
+                    <div className="flex-1">
+                      <p className="text-sm text-text-primary">{item.products?.name_es}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-text-secondary">Cantidad:</span>
+                        <input type="number" min="1" value={item.quantity}
+                          onChange={(e) => {
+                            const newItems = [...editItems];
+                            newItems[idx] = { ...newItems[idx], quantity: parseInt(e.target.value) };
+                            setEditItems(newItems);
+                          }}
+                          className="w-16 bg-bg-secondary border border-border-subtle rounded px-2 py-1 text-xs text-text-primary text-center" />
+                        <span className="text-xs text-text-secondary">× ${item.price_at_time}</span>
+                      </div>
+                    </div>
+                    <button onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))} className="text-error hover:text-red-400"><X size={16} /></button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 mt-6">
+              <button onClick={closeModals} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold">Cancelar</button>
+              <button onClick={handleSaveEdit} disabled={saving} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm">{saving ? "Guardando..." : "Guardar cambios"}</button>
             </div>
           </div>
         )}

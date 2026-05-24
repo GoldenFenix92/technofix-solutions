@@ -18,6 +18,7 @@ import {
   Store,
   Calendar,
   DollarSign,
+  Bell,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -32,6 +33,7 @@ const menuItems = [
   { href: "/admin/usuarios", labelKey: "users", icon: Users },
   { href: "/admin/citas", labelKey: "appointments", icon: Calendar },
   { href: "/admin/cobros", labelKey: "payments", icon: DollarSign },
+  { href: "/admin/notificaciones", labelKey: "notifications", icon: Bell },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -429,7 +429,7 @@ export default function CheckoutPage() {
                         {item.quantity} × ${item.price.toFixed(2)}
                       </p>
                     </div>
-                    <p className="text-sm font-bold text-text-primary font-mono text-accent-mint">
+                    <p className="text-sm font-bold font-mono text-accent-mint">
                       ${(item.quantity * item.price).toFixed(2)}
                     </p>
                   </div>

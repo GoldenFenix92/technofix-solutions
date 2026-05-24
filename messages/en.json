@@ -254,7 +254,8 @@
       "logout": "Log Out",
       "backToStore": "Back to Store",
       "payments": "Payments",
-      "appointments": "Appointments"
+      "appointments": "Appointments",
+      "notifications": "Notifications"
     },
     "dashboard": {
       "title": "Dashboard",

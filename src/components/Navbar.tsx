@@ -8,6 +8,7 @@ import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import AuthModal from "./AuthModal";
+import NotificationBell from "./NotificationBell";
 import { useCartStore } from "@/store/cartStore";
 import CartOffcanvas from "./CartOffcanvas";
 
@@ -45,7 +46,6 @@ export default function Navbar() {
     { href: "/mis-citas", label: "Mis Citas" },
   ];
 
-  // Nombre para mostrar: fullName o primer nombre del email
   const displayName = fullName || (user?.email ? user.email.split("@")[0] : "");
 
   return (
@@ -84,6 +84,7 @@ export default function Navbar() {
             <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
               {theme === "dark" ? <Sun size={20} className="text-text-secondary" /> : <Moon size={20} className="text-text-secondary" />}
             </button>
+            <NotificationBell />
             <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative cursor-pointer">
               <ShoppingCart size={20} className="text-text-secondary" />
               {totalItems > 0 && (
@@ -103,14 +104,19 @@ export default function Navbar() {
                 <div className="absolute right-0 mt-2 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                   <div className="p-2">
                     <p className="px-3 py-2 text-sm text-text-secondary">{user.email}</p>
-                    <Link href="/perfil" className="block px-3 py-2 text-sm hover:bg-bg-secondary rounded-lg transition-colors">{t("profile")}</Link>
+                    <Link href="/perfil" className="block px-3 py-2 text-sm hover:bg-bg-secondary rounded-lg transition-colors">
+                      {t("profile")}
+                    </Link>
                     {role === "admin" && (
                       <Link href="/admin" className="block px-3 py-2 text-sm text-accent-mint hover:bg-bg-secondary rounded-lg transition-colors font-medium">
                         {t("admin")}
                       </Link>
                     )}
-                    <button onClick={async () => { await signOut(); router.push("/"); }} disabled={signingOut}
-                      className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button
+                      onClick={async () => { await signOut(); router.push("/"); }}
+                      disabled={signingOut}
+                      className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
                       {signingOut ? t("signingOut") : t("signOut")}
                     </button>
                   </div>
@@ -125,6 +131,7 @@ export default function Navbar() {
 
           {/* Mobile Icons + Hamburger */}
           <div className="flex md:hidden items-center gap-2">
+            <NotificationBell />
             <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative cursor-pointer">
               <ShoppingCart size={20} className="text-text-secondary" />
               {totalItems > 0 && (
@@ -145,8 +152,12 @@ export default function Navbar() {
             <div className="px-4 py-4 space-y-4">
               <nav className="flex flex-col gap-2">
                 {navLinks.map((link) => (
-                  <Link key={link.href} href={link.href} onClick={closeMobileMenu}
-                    className="px-3 py-2 rounded-lg text-sm font-medium text-text-primary hover:bg-bg-elevated transition-colors">
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMobileMenu}
+                    className="px-3 py-2 rounded-lg text-sm font-medium text-text-primary hover:bg-bg-elevated transition-colors"
+                  >
                     {link.label}
                   </Link>
                 ))}
@@ -165,8 +176,7 @@ export default function Navbar() {
                 {user ? (
                   <div className="flex items-center gap-2">
                     <Link href="/perfil" onClick={closeMobileMenu} className="text-sm text-text-primary hover:text-accent-mint transition-colors">{t("profile")}</Link>
-                    <button onClick={async () => { await signOut(); closeMobileMenu(); router.push("/"); }} disabled={signingOut}
-                      className="text-sm text-error hover:text-red-400 transition-colors">
+                    <button onClick={async () => { await signOut(); closeMobileMenu(); router.push("/"); }} disabled={signingOut} className="text-sm text-error hover:text-red-400 transition-colors">
                       {signingOut ? t("signingOut") : t("signOut")}
                     </button>
                   </div>
