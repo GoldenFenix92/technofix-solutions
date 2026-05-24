@@ -405,7 +405,15 @@
       "lastAccess": "Último acceso",
       "admin": "Administrador",
       "customer": "Cliente",
-      "notAvailable": "Email no disponible"
+      "notAvailable": "Email no disponible",
+      "newUser": "Nuevo usuario",
+      "editUser": "Editar usuario",
+      "password": "Contraseña",
+      "fullName": "Nombre completo",
+      "actions": "Acciones",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando..."
     }
   }
 }
