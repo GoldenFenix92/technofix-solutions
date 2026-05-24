@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import ImageUpload from "@/components/admin/ImageUpload";
@@ -48,6 +49,7 @@ const emptyProduct = {
 };
 
 export default function AdminProductos() {
+  const t = useTranslations("admin.products");
   const { addToast } = useToast();
   const { theme } = useTheme();
   const [products, setProducts] = useState<Product[]>([]);
@@ -59,7 +61,6 @@ export default function AdminProductos() {
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Modal categoría
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [newCategory, setNewCategory] = useState({ name_es: "", name_en: "", slug: "" });
   const [categoryLoading, setCategoryLoading] = useState(false);
@@ -89,15 +90,10 @@ export default function AdminProductos() {
     setLoading(true);
     const url = "/api/admin/products";
     const method = editingProduct ? "PUT" : "POST";
-    
-    // Auto-generate slug if empty
+
     let slug = form.slug;
     if (!slug && form.name_es) {
-      slug = form.name_es
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-");
+      slug = form.name_es.toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
     }
 
     const payload = {
@@ -120,10 +116,10 @@ export default function AdminProductos() {
     if (res.ok) {
       await fetchProducts();
       closeForm();
-      addToast(editingProduct ? "Producto actualizado con éxito" : "Producto creado con éxito", "success");
+      addToast(editingProduct ? t("updated") : t("created"), "success");
     } else {
       const err = await res.json();
-      addToast(`Error al guardar producto: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("saveError")}: ${err.error || "Desconocido"}`, "error");
     }
     setLoading(false);
   };
@@ -138,10 +134,10 @@ export default function AdminProductos() {
     if (res.ok) {
       await fetchProducts();
       setDeleteTarget(null);
-      addToast("Producto desactivado con éxito", "info");
+      addToast(t("deactivated"), "info");
     } else {
       const err = await res.json();
-      addToast(`Error al desactivar producto: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("deleteError")}: ${err.error || "Desconocido"}`, "error");
     }
   };
 
@@ -181,7 +177,6 @@ export default function AdminProductos() {
     setForm((prev) => ({ ...prev, image_url: url }));
   };
 
-  // Crear categoría
   const handleCreateCategory = async () => {
     if (!newCategory.name_es || !newCategory.name_en || !newCategory.slug) return;
     setCategoryLoading(true);
@@ -194,10 +189,10 @@ export default function AdminProductos() {
       await fetchCategories();
       setShowCategoryModal(false);
       setNewCategory({ name_es: "", name_en: "", slug: "" });
-      addToast("Categoría creada con éxito", "success");
+      addToast(t("categoryCreated"), "success");
     } else {
       const err = await res.json();
-      addToast(`Error al crear categoría: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("categoryError")}: ${err.error || "Desconocido"}`, "error");
     }
     setCategoryLoading(false);
   };
@@ -219,70 +214,56 @@ export default function AdminProductos() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-start md:items-center gap-3">
           <div>
-            <h1 className="text-2xl font-bold font-mono text-text-primary">Productos</h1>
-            <p className="text-text-secondary text-sm">Gestiona el catálogo de productos y sus categorías.</p>
+            <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
+            <p className="text-text-secondary text-sm">{t("subtitle")}</p>
           </div>
-          <button
-            onClick={fetchProducts}
-            className="p-2 mt-1 md:mt-0 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer"
-            title="Actualizar"
-          >
+          <button onClick={fetchProducts} className="p-2 mt-1 md:mt-0 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title={t("refresh")}>
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setShowCategoryModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-bg-secondary border border-border-subtle text-text-primary font-semibold rounded-xl hover:border-border-neon transition-all cursor-pointer text-sm"
-          >
+          <button onClick={() => setShowCategoryModal(true)} className="flex items-center gap-2 px-4 py-2 bg-bg-secondary border border-border-subtle text-text-primary font-semibold rounded-xl hover:border-border-neon transition-all cursor-pointer text-sm">
             <Tag size={18} />
-            Nueva categoría
+            {t("newCategory")}
           </button>
-          <button
-            onClick={() => openForm()}
-            className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer text-sm"
-          >
+          <button onClick={() => openForm()} className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer text-sm">
             <Plus size={18} />
-            Nuevo producto
+            {t("newProduct")}
           </button>
         </div>
       </div>
 
-      {/* Barra de búsqueda */}
       <div className="relative">
         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-text-secondary">
           <Search size={18} />
         </span>
         <input
           type="text"
-          placeholder="Buscar producto por nombre o slug..."
+          placeholder={t("search")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 bg-bg-secondary border border-border-subtle rounded-xl text-text-primary text-sm focus:border-accent-mint focus:outline-none transition-all placeholder:text-text-secondary/50"
         />
       </div>
 
-      {/* Tabla */}
       <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
-                <th className="text-left p-3">Imagen</th>
-                <th className="text-left p-3">Nombre</th>
-                <th className="text-left p-3">Categoría</th>
-                <th className="text-left p-3">Precio</th>
-                <th className="text-left p-3">Stock</th>
-                <th className="text-left p-3">Estado</th>
-                <th className="text-left p-3">Acciones</th>
+                <th className="text-left p-3">{t("image")}</th>
+                <th className="text-left p-3">{t("name")}</th>
+                <th className="text-left p-3">{t("category")}</th>
+                <th className="text-left p-3">{t("price")}</th>
+                <th className="text-left p-3">{t("stock")}</th>
+                <th className="text-left p-3">{t("status")}</th>
+                <th className="text-left p-3">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-text-secondary">
-                    No se encontraron productos.
-                  </td>
+                  <td colSpan={7} className="p-8 text-center text-text-secondary">{t("noResults")}</td>
                 </tr>
               ) : (
                 filteredProducts.map((product) => (
@@ -290,12 +271,8 @@ export default function AdminProductos() {
                     <td className="p-3">
                       <img
                         src={
-                          !product.image_url ||
-                          product.image_url === "/images/placeholder-product.png" ||
-                          product.image_url === "/images/placeholder-product.svg"
-                            ? theme === "dark"
-                              ? "/images/placeholder-product-dark.jpg"
-                              : "/images/placeholder-product-light.png"
+                          !product.image_url || product.image_url === "/images/placeholder-product.png" || product.image_url === "/images/placeholder-product.svg"
+                            ? theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png"
                             : product.image_url
                         }
                         alt={product.name_es}
@@ -328,62 +305,43 @@ export default function AdminProductos() {
         </div>
       </div>
 
-      {/* Modal producto */}
-      <Modal isOpen={showForm} onClose={closeForm} title={editingProduct ? "Editar producto" : "Nuevo producto"} size="lg">
+      <Modal isOpen={showForm} onClose={closeForm} title={editingProduct ? t("editProduct") : t("newProductTitle")} size="lg">
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Nombre (ES)" name="name_es" value={form.name_es} onChange={handleChange} required placeholder="Nombre en español" />
-            <FormField label="Nombre (EN)" name="name_en" value={form.name_en} onChange={handleChange} required placeholder="Nombre en inglés" />
+            <FormField label={t("nameEs")} name="name_es" value={form.name_es} onChange={handleChange} required placeholder={t("placeholderNameEs")} />
+            <FormField label={t("nameEn")} name="name_en" value={form.name_en} onChange={handleChange} required placeholder={t("placeholderNameEn")} />
           </div>
-          <SlugField
-            value={form.slug}
-            onChange={(newSlug) => setForm((prev) => ({ ...prev, slug: newSlug }))}
-            sourceName={form.name_es}
-            required
-          />
+          <SlugField value={form.slug} onChange={(newSlug) => setForm((prev) => ({ ...prev, slug: newSlug }))} sourceName={form.name_es} required />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <FormField label="Precio" name="price" type="number" value={form.price} onChange={handleChange} required />
-            <FormField label="Precio original" name="original_price" type="number" value={form.original_price || ""} onChange={handleChange} placeholder="Opcional" />
-            <FormField label="Stock" name="stock" type="number" value={form.stock} onChange={handleChange} required />
+            <FormField label={t("priceField")} name="price" type="number" value={form.price} onChange={handleChange} required />
+            <FormField label={t("originalPrice")} name="original_price" type="number" value={form.original_price || ""} onChange={handleChange} placeholder={t("placeholderPrice")} />
+            <FormField label={t("stockField")} name="stock" type="number" value={form.stock} onChange={handleChange} required />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
-              label="Categoría"
+              label={t("categoryField")}
               name="category_id"
               type="select"
               value={form.category_id ? String(form.category_id) : ""}
               onChange={handleChange}
-              options={[
-                { value: "", label: "Sin categoría" },
-                ...categories.map((cat) => ({ value: String(cat.id), label: cat.name_es })),
-              ]}
+              options={[{ value: "", label: t("noCategory") }, ...categories.map((cat) => ({ value: String(cat.id), label: cat.name_es }))]}
             />
-            <div className="flex flex-col gap-1.5">
-              {/* Alineador */}
-            </div>
+            <div className="flex flex-col gap-1.5" />
           </div>
-          
-          <ImageUpload
-            label="Imagen del Producto"
-            value={form.image_url || ""}
-            onChange={handleImageUploaded}
-          />
-
+          <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Descripción (ES)" name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder="Descripción detallada en español" />
-            <FormField label="Descripción (EN)" name="description_en" value={form.description_en || ""} onChange={handleChange} type="textarea" placeholder="Detailed description in English" />
+            <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />
+            <FormField label={t("descriptionEn")} name="description_en" value={form.description_en || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEn")} />
           </div>
-
           <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border-subtle">
-            <button onClick={closeForm} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">Cancelar</button>
+            <button onClick={closeForm} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">{t("cancel")}</button>
             <button onClick={handleSave} disabled={loading} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">
-              {loading ? "Guardando..." : "Guardar"}
+              {loading ? t("saving") : t("save")}
             </button>
           </div>
         </div>
       </Modal>
 
-      {/* Modal de confirmación de eliminación */}
       <DeleteConfirmModal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
@@ -391,21 +349,15 @@ export default function AdminProductos() {
         itemName={deleteTarget?.name_es ?? ""}
       />
 
-      {/* Modal categoría */}
-      <Modal isOpen={showCategoryModal} onClose={() => setShowCategoryModal(false)} title="Nueva categoría" size="sm">
+      <Modal isOpen={showCategoryModal} onClose={() => setShowCategoryModal(false)} title={t("newCategoryTitle")} size="sm">
         <div className="space-y-4">
-          <FormField label="Nombre (ES)" name="name_es" value={newCategory.name_es} onChange={handleCategoryChange} required placeholder="Ej: Componentes" />
-          <FormField label="Nombre (EN)" name="name_en" value={newCategory.name_en} onChange={handleCategoryChange} required placeholder="Ej: Components" />
-          <SlugField
-            value={newCategory.slug}
-            onChange={(newSlug) => setNewCategory((prev) => ({ ...prev, slug: newSlug }))}
-            sourceName={newCategory.name_es}
-            required
-          />
+          <FormField label={t("nameEs")} name="name_es" value={newCategory.name_es} onChange={handleCategoryChange} required placeholder={t("placeholderNameEs")} />
+          <FormField label={t("nameEn")} name="name_en" value={newCategory.name_en} onChange={handleCategoryChange} required placeholder={t("placeholderNameEn")} />
+          <SlugField value={newCategory.slug} onChange={(newSlug) => setNewCategory((prev) => ({ ...prev, slug: newSlug }))} sourceName={newCategory.name_es} required />
           <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border-subtle">
-            <button onClick={() => setShowCategoryModal(false)} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">Cancelar</button>
+            <button onClick={() => setShowCategoryModal(false)} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">{t("cancel")}</button>
             <button onClick={handleCreateCategory} disabled={categoryLoading} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">
-              {categoryLoading ? "Creando..." : "Crear"}
+              {categoryLoading ? t("creating") : t("create")}
             </button>
           </div>
         </div>

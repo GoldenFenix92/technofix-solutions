@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
@@ -36,6 +37,7 @@ interface Order {
 }
 
 export default function AdminOrdenes() {
+  const t = useTranslations("admin.orders");
   const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -45,19 +47,19 @@ export default function AdminOrdenes() {
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
-    const url = filter === "all" 
-      ? "/api/admin/orders" 
+    const url = filter === "all"
+      ? "/api/admin/orders"
       : `/api/admin/orders?status=${filter}`;
-    
+
     const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
       setOrders(data);
     } else {
-      addToast("Error al cargar órdenes", "error");
+      addToast(t("statusError"), "error");
     }
     setLoading(false);
-  }, [filter, addToast]);
+  }, [filter, addToast, t]);
 
   useEffect(() => {
     fetchOrders();
@@ -71,13 +73,13 @@ export default function AdminOrdenes() {
     });
 
     if (res.ok) {
-      addToast("Estado actualizado correctamente", "success");
+      addToast(t("statusUpdated"), "success");
       fetchOrders();
       if (selectedOrder?.id === orderId) {
         setSelectedOrder((prev) => prev ? { ...prev, status: newStatus } : null);
       }
     } else {
-      addToast("Error al actualizar el estado", "error");
+      addToast(t("statusError"), "error");
     }
   };
 
@@ -90,17 +92,6 @@ export default function AdminOrdenes() {
       cancelled: "var(--error)",
     };
     return colors[status] || "var(--text-secondary)";
-  };
-
-  const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-      pending: "Pendiente",
-      processing: "Procesando",
-      shipped: "Enviado",
-      delivered: "Entregado",
-      cancelled: "Cancelado",
-    };
-    return labels[status] || status;
   };
 
   const formatDate = (dateStr: string) => {
@@ -116,56 +107,55 @@ export default function AdminOrdenes() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold font-mono text-text-primary">Órdenes</h1>
+        <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
         <div className="flex items-center gap-3">
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="bg-bg-secondary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint"
           >
-            <option value="all">Todas</option>
-            <option value="pending">Pendientes</option>
-            <option value="processing">Procesando</option>
-            <option value="shipped">Enviadas</option>
-            <option value="delivered">Entregadas</option>
-            <option value="cancelled">Canceladas</option>
+            <option value="all">{t("all")}</option>
+            <option value="pending">{t("pending")}</option>
+            <option value="processing">{t("processing")}</option>
+            <option value="shipped">{t("shipped")}</option>
+            <option value="delivered">{t("delivered")}</option>
+            <option value="cancelled">{t("cancelled")}</option>
           </select>
           <button
             onClick={fetchOrders}
             className="p-2 rounded-lg hover:bg-bg-secondary transition-colors"
-            title="Actualizar"
+            title={t("refresh")}
           >
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
       </div>
 
-      {/* Tabla de órdenes */}
       <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-text-secondary">
-                <th className="text-left p-3">ID</th>
-                <th className="text-left p-3">Cliente</th>
-                <th className="text-left p-3">Total</th>
-                <th className="text-left p-3">Cupón</th>
-                <th className="text-left p-3">Estado</th>
-                <th className="text-left p-3">Fecha</th>
-                <th className="text-left p-3">Acciones</th>
+                <th className="text-left p-3">{t("id")}</th>
+                <th className="text-left p-3">{t("client")}</th>
+                <th className="text-left p-3">{t("total")}</th>
+                <th className="text-left p-3">{t("coupon")}</th>
+                <th className="text-left p-3">{t("status")}</th>
+                <th className="text-left p-3">{t("date")}</th>
+                <th className="text-left p-3">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
               {loading && orders.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-text-secondary">
-                    Cargando órdenes...
+                    {t("loading")}
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-text-secondary">
-                    No se encontraron órdenes.
+                    {t("noResults")}
                   </td>
                 </tr>
               ) : (
@@ -174,7 +164,7 @@ export default function AdminOrdenes() {
                     <td className="p-3 font-mono text-accent-mint">#{order.id}</td>
                     <td className="p-3">
                       <div>
-                        <p className="text-text-primary font-medium">{order.profiles?.full_name || "N/A"}</p>
+                        <p className="text-text-primary font-medium">{order.profiles?.full_name || t("n/a")}</p>
                         {order.profiles?.phone && (
                           <p className="text-text-secondary text-xs">{order.profiles.phone}</p>
                         )}
@@ -195,11 +185,11 @@ export default function AdminOrdenes() {
                         className="bg-transparent text-sm font-medium outline-none cursor-pointer"
                         style={{ color: getStatusColor(order.status) }}
                       >
-                        <option value="pending">Pendiente</option>
-                        <option value="processing">Procesando</option>
-                        <option value="shipped">Enviado</option>
-                        <option value="delivered">Entregado</option>
-                        <option value="cancelled">Cancelado</option>
+                        <option value="pending">{t("pending")}</option>
+                        <option value="processing">{t("processing")}</option>
+                        <option value="shipped">{t("shipped")}</option>
+                        <option value="delivered">{t("delivered")}</option>
+                        <option value="cancelled">{t("cancelled")}</option>
                       </select>
                     </td>
                     <td className="p-3 text-text-secondary text-xs">{formatDate(order.created_at)}</td>
@@ -219,40 +209,37 @@ export default function AdminOrdenes() {
         </div>
       </div>
 
-      {/* Modal de detalle */}
       <Modal
         isOpen={!!selectedOrder}
         onClose={() => setSelectedOrder(null)}
-        title={`Orden #${selectedOrder?.id}`}
+        title={`${t("detailTitle")}${selectedOrder?.id}`}
         size="lg"
       >
         {selectedOrder && (
           <div className="space-y-6">
-            {/* Info del cliente */}
             <div className="bg-bg-primary rounded-xl p-4">
-              <h3 className="font-semibold text-text-primary mb-3">Datos del cliente</h3>
+              <h3 className="font-semibold text-text-primary mb-3">{t("clientData")}</h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-text-secondary">Nombre</p>
-                  <p className="text-text-primary">{selectedOrder.profiles?.full_name || "N/A"}</p>
+                  <p className="text-text-secondary">{t("name")}</p>
+                  <p className="text-text-primary">{selectedOrder.profiles?.full_name || t("n/a")}</p>
                 </div>
                 <div>
-                  <p className="text-text-secondary">Teléfono</p>
-                  <p className="text-text-primary">{selectedOrder.profiles?.phone || "N/A"}</p>
+                  <p className="text-text-secondary">{t("phone")}</p>
+                  <p className="text-text-primary">{selectedOrder.profiles?.phone || t("n/a")}</p>
                 </div>
                 <div>
-                  <p className="text-text-secondary">Estado</p>
+                  <p className="text-text-secondary">{t("status")}</p>
                   <span className="font-medium" style={{ color: getStatusColor(selectedOrder.status) }}>
-                    {getStatusLabel(selectedOrder.status)}
+                    {t(selectedOrder.status)}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Dirección de envío */}
             {selectedOrder.shipping_address && (
               <div className="bg-bg-primary rounded-xl p-4">
-                <h3 className="font-semibold text-text-primary mb-3">Dirección de envío</h3>
+                <h3 className="font-semibold text-text-primary mb-3">{t("shippingAddress")}</h3>
                 <div className="text-sm space-y-1">
                   {selectedOrder.shipping_address.address && (
                     <p className="text-text-primary">{selectedOrder.shipping_address.address}</p>
@@ -271,9 +258,8 @@ export default function AdminOrdenes() {
               </div>
             )}
 
-            {/* Productos */}
             <div>
-              <h3 className="font-semibold text-text-primary mb-3">Productos</h3>
+              <h3 className="font-semibold text-text-primary mb-3">{t("products")}</h3>
               <div className="space-y-2">
                 {selectedOrder.order_items?.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
@@ -293,7 +279,7 @@ export default function AdminOrdenes() {
                     <div className="flex-1">
                       <p className="text-text-primary text-sm">{item.products?.name_es}</p>
                       <p className="text-text-secondary text-xs">
-                        Cantidad: {item.quantity} × ${item.price_at_time}
+                        {t("quantity")} {item.quantity} × ${item.price_at_time}
                       </p>
                     </div>
                     <p className="font-medium text-text-primary">
@@ -304,16 +290,15 @@ export default function AdminOrdenes() {
               </div>
             </div>
 
-            {/* Total */}
             <div className="bg-bg-primary rounded-xl p-4">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-text-secondary">
-                  <span>Subtotal</span>
+                  <span>{t("subtotal")}</span>
                   <span>${selectedOrder.total.toFixed(2)}</span>
                 </div>
                 {selectedOrder.coupons && (
                   <div className="flex justify-between text-accent-cyan">
-                    <span>Cupón: {selectedOrder.coupons.code}</span>
+                    <span>{t("coupon")}: {selectedOrder.coupons.code}</span>
                     <span>
                       {selectedOrder.coupons.discount_type === "percentage"
                         ? `${selectedOrder.coupons.discount_value}%`
@@ -322,7 +307,7 @@ export default function AdminOrdenes() {
                   </div>
                 )}
                 <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle">
-                  <span>Total</span>
+                  <span>{t("total")}</span>
                   <span className="text-accent-mint">${selectedOrder.total.toFixed(2)}</span>
                 </div>
               </div>

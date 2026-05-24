@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import StatusBadge from "@/components/admin/StatusBadge";
@@ -32,6 +33,7 @@ const emptyCoupon = {
 };
 
 export default function AdminCupones() {
+  const t = useTranslations("admin.coupons");
   const { addToast } = useToast();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -54,7 +56,7 @@ export default function AdminCupones() {
 
   const handleSave = async () => {
     if (!form.discount_type || !["percentage", "fixed"].includes(form.discount_type)) {
-      addToast("El tipo de descuento debe ser 'Porcentaje' o 'Fijo'", "warning");
+      addToast(t("typeWarning"), "warning");
       return;
     }
 
@@ -74,10 +76,10 @@ export default function AdminCupones() {
     if (res.ok) {
       await fetchCoupons();
       closeForm();
-      addToast(editingCoupon ? "Cupón actualizado con éxito" : "Cupón creado con éxito", "success");
+      addToast(editingCoupon ? t("updated") : t("created"), "success");
     } else {
-      const err = await res.json().catch(() => ({ error: "Error desconocido" }));
-      addToast(`Error al guardar cupón: ${err.error || "Desconocido"}`, "error");
+      const err = await res.json().catch(() => ({ error: "Desconocido" }));
+      addToast(`${t("saveError")}: ${err.error || "Desconocido"}`, "error");
     }
     setLoading(false);
   };
@@ -92,10 +94,10 @@ export default function AdminCupones() {
     if (res.ok) {
       await fetchCoupons();
       setDeleteTarget(null);
-      addToast("Cupón desactivado con éxito", "info");
+      addToast(t("deactivated"), "info");
     } else {
-      const err = await res.json().catch(() => ({ error: "Error desconocido" }));
-      addToast(`Error al desactivar cupón: ${err.error || "Desconocido"}`, "error");
+      const err = await res.json().catch(() => ({ error: "Desconocido" }));
+      addToast(`${t("deleteError")}: ${err.error || "Desconocido"}`, "error");
     }
   };
 
@@ -137,8 +139,8 @@ export default function AdminCupones() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold font-mono text-text-primary">Cupones</h1>
-          <button onClick={fetchCoupons} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title="Actualizar">
+          <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
+          <button onClick={fetchCoupons} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title={t("refresh")}>
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
@@ -147,37 +149,38 @@ export default function AdminCupones() {
           className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer"
         >
           <Plus size={18} />
-          Nuevo cupón
+          {t("newCoupon")}
         </button>
       </div>
 
-      {/* Tabla de cupones */}
       <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
-              <th className="text-left p-3">Código</th>
-              <th className="text-left p-3">Tipo</th>
-              <th className="text-left p-3">Valor</th>
-              <th className="text-left p-3">Válido desde</th>
-              <th className="text-left p-3">Válido hasta</th>
-              <th className="text-left p-3">Usos</th>
-              <th className="text-left p-3">Estado</th>
-              <th className="text-left p-3">Acciones</th>
+              <th className="text-left p-3">{t("code")}</th>
+              <th className="text-left p-3">{t("type")}</th>
+              <th className="text-left p-3">{t("value")}</th>
+              <th className="text-left p-3">{t("validFrom")}</th>
+              <th className="text-left p-3">{t("validUntil")}</th>
+              <th className="text-left p-3">{t("uses")}</th>
+              <th className="text-left p-3">{t("status")}</th>
+              <th className="text-left p-3">{t("actions")}</th>
             </tr>
           </thead>
           <tbody>
             {coupons.length === 0 ? (
               <tr>
                 <td colSpan={8} className="p-8 text-center text-text-secondary">
-                  No hay cupones registrados.
+                  {t("noCoupons")}
                 </td>
               </tr>
             ) : (
               coupons.map((coupon) => (
                 <tr key={coupon.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
                   <td className="p-3 font-mono text-accent-mint font-bold">{coupon.code}</td>
-                  <td className="p-3 text-text-primary">{coupon.discount_type === "percentage" ? "Porcentaje" : "Fijo"}</td>
+                  <td className="p-3 text-text-primary">
+                    {coupon.discount_type === "percentage" ? t("percentage") : t("fixed")}
+                  </td>
                   <td className="p-3 text-text-primary font-semibold">
                     {coupon.discount_type === "percentage" ? `${coupon.discount_value}%` : `$${coupon.discount_value}`}
                   </td>
@@ -187,9 +190,7 @@ export default function AdminCupones() {
                     {coupon.used_count}
                     {coupon.usage_limit ? ` / ${coupon.usage_limit}` : ""}
                   </td>
-                  <td className="p-3">
-                    <StatusBadge active={coupon.active} />
-                  </td>
+                  <td className="p-3"><StatusBadge active={coupon.active} /></td>
                   <td className="p-3">
                     <div className="flex gap-2">
                       <button onClick={() => openForm(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
@@ -207,42 +208,40 @@ export default function AdminCupones() {
         </table>
       </div>
 
-      {/* Modal formulario */}
-      <Modal isOpen={showForm} onClose={closeForm} title={editingCoupon ? "Editar cupón" : "Nuevo cupón"} size="md">
+      <Modal isOpen={showForm} onClose={closeForm} title={editingCoupon ? t("editTitle") : t("newTitle")} size="md">
         <div className="space-y-4">
-          <FormField label="Código" name="code" value={form.code} onChange={handleChange} required placeholder="EJ: VERANO20" />
+          <FormField label={t("code")} name="code" value={form.code} onChange={handleChange} required placeholder={t("placeholderCode")} />
           <div className="grid grid-cols-2 gap-4">
             <FormField
-              label="Tipo"
+              label={t("typeField")}
               name="discount_type"
               type="select"
               value={form.discount_type}
               onChange={handleChange}
               options={[
-                { value: "percentage", label: "Porcentaje (%)" },
-                { value: "fixed", label: "Fijo ($)" },
+                { value: "percentage", label: t("percentage") },
+                { value: "fixed", label: t("fixed") },
               ]}
             />
-            <FormField label="Valor" name="discount_value" type="number" value={form.discount_value} onChange={handleChange} required />
+            <FormField label={t("valueField")} name="discount_value" type="number" value={form.discount_value} onChange={handleChange} required />
           </div>
-          <FormField label="Monto mínimo de orden" name="min_order_amount" type="number" value={form.min_order_amount} onChange={handleChange} />
+          <FormField label={t("minOrder")} name="min_order_amount" type="number" value={form.min_order_amount} onChange={handleChange} />
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="Válido desde" name="valid_from" type="date" value={form.valid_from} onChange={handleChange} required />
-            <FormField label="Válido hasta" name="valid_until" type="date" value={form.valid_until} onChange={handleChange} />
+            <FormField label={t("validFromField")} name="valid_from" type="date" value={form.valid_from} onChange={handleChange} required />
+            <FormField label={t("validUntilField")} name="valid_until" type="date" value={form.valid_until} onChange={handleChange} />
           </div>
-          <FormField label="Límite de uso" name="usage_limit" type="number" value={form.usage_limit ?? ""} onChange={handleChange} placeholder="Sin límite" />
+          <FormField label={t("usageLimit")} name="usage_limit" type="number" value={form.usage_limit ?? ""} onChange={handleChange} placeholder={t("placeholderNoLimit")} />
           <div className="flex justify-end gap-3 mt-6">
             <button onClick={closeForm} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">
-              Cancelar
+              {t("cancel")}
             </button>
             <button onClick={handleSave} disabled={loading} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">
-              {loading ? "Guardando..." : "Guardar"}
+              {loading ? t("saving") : t("save")}
             </button>
           </div>
         </div>
       </Modal>
 
-      {/* Modal de confirmación de eliminación */}
       <DeleteConfirmModal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
