@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -34,6 +34,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push(`/${nextLocale}${cleanPath}`);
   };
 
+  // Función robusta para determinar si un enlace está activo
+  const isActiveLink = useCallback(
+    (itemHref: string) => {
+      // Quitamos el prefijo de locale para comparar rutas absolutas sin idioma
+      const pathWithoutLocale = pathname.replace(`/${locale}`, "") || "/";
+      const normalizedPath = pathWithoutLocale.replace(/\/$/, "");
+      const normalizedHref = itemHref.replace(/\/$/, "");
+
+      if (itemHref === "/admin") {
+        // El dashboard solo se activa si la ruta es exactamente /admin
+        return normalizedPath === "/admin";
+      }
+
+      // Para otras páginas, activo si coincide exactamente o si es una subruta
+      return (
+        normalizedPath === normalizedHref ||
+        normalizedPath.startsWith(normalizedHref + "/")
+      );
+    },
+    [pathname, locale]
+  );
+
   return (
     <div className="flex min-h-screen">
       <aside className="w-64 bg-bg-secondary border-r border-border-subtle p-6 flex flex-col gap-2">
@@ -50,20 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <nav className="flex flex-col gap-1">
           {menuItems.map((item) => {
             const localizedHref = `/${locale}${item.href}`;
-            const normalizedPath = pathname.replace(/\/$/, "");
-            const normalizedHref = localizedHref.replace(/\/$/, "");
-
-            // Lógica corregida:
-            // - Para el dashboard (/admin), solo coincidencia exacta.
-            // - Para otros enlaces, coincidencia exacta o que la ruta empiece con el enlace + "/".
-            let isActive = false;
-            if (item.href === "/admin") {
-              isActive = normalizedPath === normalizedHref;
-            } else {
-              isActive =
-                normalizedPath === normalizedHref ||
-                normalizedPath.startsWith(normalizedHref + "/");
-            }
+            const isActive = isActiveLink(item.href);
 
             return (
               <Link
