@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Bell, X } from "lucide-react";
+import { Bell, X, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -22,7 +22,7 @@ export default function NotificationBell() {
   const locale = useLocale();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [open, setOpen] = useState(false);
-  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const unreadCount = notifications.length;
 
   const fetchNotifications = useCallback(async () => {
@@ -46,8 +46,8 @@ export default function NotificationBell() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id }),
     });
-    // Eliminar de la lista local inmediatamente
     setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setExpandedId(null);
   };
 
   const markAllAsRead = async () => {
@@ -57,12 +57,19 @@ export default function NotificationBell() {
       body: JSON.stringify({}),
     });
     setNotifications([]);
+    setExpandedId(null);
   };
 
-  const openDetail = (notification: Notification) => {
-    setSelectedNotification(notification);
-    // Marcar como leída al abrir el detalle
-    markAsRead(notification.id);
+  const toggleExpand = (id: number) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
+
+  // Cerrar la notificación expandida si se hace clic fuera del contenedor del dropdown
+  const handleOverlayClick = () => {
+    setOpen(false);
+    if (expandedId) {
+      markAsRead(expandedId);
+    }
   };
 
   if (!user) return null;
@@ -83,79 +90,85 @@ export default function NotificationBell() {
         </button>
 
         {open && (
-          <div className="absolute right-0 mt-2 w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
-            <div className="p-3 border-b border-border-subtle flex items-center justify-between">
-              <h3 className="font-semibold text-text-primary text-sm">Notificaciones</h3>
-              {unreadCount > 0 && (
-                <button onClick={markAllAsRead} className="text-xs text-accent-mint hover:underline">
-                  Marcar todas leídas
-                </button>
-              )}
-            </div>
-            <div className="max-h-64 overflow-y-auto">
-              {notifications.length === 0 ? (
-                <p className="text-text-secondary text-sm text-center py-4">Sin notificaciones</p>
-              ) : (
-                notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    onClick={() => openDetail(n)}
-                    className="p-3 border-b border-border-subtle/50 text-sm cursor-pointer hover:bg-bg-secondary/50 transition-colors"
-                  >
-                    <p className="text-text-primary font-medium">
-                      {locale === "en" ? n.title_en : n.title_es}
-                    </p>
-                    <p className="text-text-secondary text-xs line-clamp-2">
-                      {locale === "en" ? n.body_en : n.body_es}
-                    </p>
-                    {n.link && (
-                      <Link
-                        href={n.link}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-accent-mint text-xs hover:underline mt-1 inline-block"
+          <>
+            {/* Overlay transparente para detectar clic fuera */}
+            <div className="fixed inset-0 z-40" onClick={handleOverlayClick} />
+            
+            <div className="absolute right-0 mt-2 w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
+              <div className="p-3 border-b border-border-subtle flex items-center justify-between">
+                <h3 className="font-semibold text-text-primary text-sm">Notificaciones</h3>
+                {unreadCount > 0 && (
+                  <button onClick={markAllAsRead} className="text-xs text-accent-mint hover:underline">
+                    Marcar todas leídas
+                  </button>
+                )}
+              </div>
+              <div className="max-h-80 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <p className="text-text-secondary text-sm text-center py-4">Sin notificaciones</p>
+                ) : (
+                  notifications.map((n) => {
+                    const isExpanded = expandedId === n.id;
+                    return (
+                      <div
+                        key={n.id}
+                        className="border-b border-border-subtle/50"
                       >
-                        Ver más
-                      </Link>
-                    )}
-                  </div>
-                ))
-              )}
+                        {/* Cabecera clickeable */}
+                        <div
+                          onClick={() => toggleExpand(n.id)}
+                          className="flex items-start justify-between p-3 cursor-pointer hover:bg-bg-secondary/50 transition-colors"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <p className="text-text-primary font-medium text-sm truncate">
+                              {locale === "en" ? n.title_en : n.title_es}
+                            </p>
+                            {!isExpanded && (
+                              <p className="text-text-secondary text-xs line-clamp-2 mt-0.5">
+                                {locale === "en" ? n.body_en : n.body_es}
+                              </p>
+                            )}
+                          </div>
+                          <button className="ml-2 p-1 text-text-secondary hover:text-text-primary transition-colors">
+                            {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                          </button>
+                        </div>
+
+                        {/* Contenido expandido */}
+                        {isExpanded && (
+                          <div className="px-3 pb-3">
+                            <p className="text-text-secondary text-sm whitespace-pre-wrap">
+                              {locale === "en" ? n.body_en : n.body_es}
+                            </p>
+                            <div className="flex items-center justify-between mt-3">
+                              {n.link && (
+                                <Link
+                                  href={n.link}
+                                  onClick={() => markAsRead(n.id)}
+                                  className="text-accent-mint text-xs hover:underline font-medium"
+                                >
+                                  Ir al enlace
+                                </Link>
+                              )}
+                              <button
+                                onClick={() => markAsRead(n.id)}
+                                className="ml-auto flex items-center gap-1 text-xs text-error hover:underline"
+                              >
+                                <X size={14} />
+                                Marcar leída
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
-
-      {/* Modal de detalle de notificación */}
-      {selectedNotification && (
-        <div className="fixed inset-0 z-300 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setSelectedNotification(null)}>
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md bg-bg-elevated border border-border-neon rounded-2xl p-6 shadow-neon-mint"
-          >
-            <button
-              onClick={() => setSelectedNotification(null)}
-              className="absolute top-4 right-4 p-1 rounded-full hover:bg-bg-secondary transition-colors"
-            >
-              <X size={20} className="text-text-secondary" />
-            </button>
-            <h2 className="text-xl font-bold text-text-primary mb-2">
-              {locale === "en" ? selectedNotification.title_en : selectedNotification.title_es}
-            </h2>
-            <p className="text-text-secondary text-sm">
-              {locale === "en" ? selectedNotification.body_en : selectedNotification.body_es}
-            </p>
-            {selectedNotification.link && (
-              <Link
-                href={selectedNotification.link}
-                onClick={() => setSelectedNotification(null)}
-                className="inline-block mt-4 text-accent-mint hover:underline text-sm font-medium"
-              >
-                Ir al enlace
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
     </>
   );
 }
