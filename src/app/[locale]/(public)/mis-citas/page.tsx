@@ -9,21 +9,31 @@ import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import { Calendar, Clock, Eye, Edit3, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function MisCitasPage() {
   const t = useTranslations("appointments");
   const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const supabase = createClient();
   const { addToast } = useToast();
 
   const [citas, setCitas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [simulatedLoading, setSimulatedLoading] = useState(true);
   const [showReschedule, setShowReschedule] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [newSlotId, setNewSlotId] = useState<number | null>(null);
   const [newDate, setNewDate] = useState("");
   const [newTime, setNewTime] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Redirigir si no hay sesión
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login?redirect=/mis-citas");
+    }
+  }, [user, authLoading, router]);
 
   const fetchCitas = useCallback(async () => {
     if (!user) return;
@@ -46,6 +56,14 @@ export default function MisCitasPage() {
     if (!authLoading && user) fetchCitas();
   }, [authLoading, user, fetchCitas]);
 
+  // Simular carga de 1.5 segundos
+  useEffect(() => {
+    if (!loading) {
+      const timer = setTimeout(() => setSimulatedLoading(false), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [loading]);
+
   const handleHide = async (orderId: number) => {
     const res = await supabase
       .from("orders")
@@ -60,8 +78,8 @@ export default function MisCitasPage() {
   const openReschedule = (order: any) => {
     setSelectedOrder(order);
     setNewSlotId(null);
-    setNewDate(order.appointment_date); // Precargar fecha actual
-    setNewTime(order.appointment_time); // Precargar hora actual
+    setNewDate(order.appointment_date);
+    setNewTime(order.appointment_time);
     setShowReschedule(true);
   };
 
@@ -87,10 +105,13 @@ export default function MisCitasPage() {
   const isFinal = (status: string) =>
     ["delivered", "cancelled"].includes(status);
 
-  if (authLoading || loading) {
+  if (authLoading || simulatedLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <p className="text-text-secondary">{t("loading")}</p>
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all">
+        <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
+        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
+          {t("loading")}
+        </span>
       </div>
     );
   }
@@ -192,9 +213,12 @@ export default function MisCitasPage() {
             <>
               <div className="bg-bg-primary rounded-xl p-3 text-sm">
                 <p className="text-text-secondary">
-                  Fecha actual: {new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString("es-MX")}
+                  Fecha actual:{" "}
+                  {new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString("es-MX")}
                 </p>
-                <p className="text-text-secondary">Horario actual: {selectedOrder.appointment_time}</p>
+                <p className="text-text-secondary">
+                  Horario actual: {selectedOrder.appointment_time}
+                </p>
               </div>
               <AppointmentPicker
                 initialDate={selectedOrder.appointment_date}

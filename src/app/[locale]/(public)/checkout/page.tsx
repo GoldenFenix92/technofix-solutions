@@ -155,17 +155,22 @@ export default function CheckoutPage() {
       const createdOrder = await res.json();
       clearCart();
 
-      // Generar ticket solo para WhatsApp del admin
       const ticketText = generateTicketText(
         { id: createdOrder.id, total, coupon_id: couponId },
         items,
-        orderData.shipping_address
+        {
+          fullName: user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Cliente",
+          phone: `${countryCode}${phone}`,
+          address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
+        },
+        appointmentDate,
+        appointmentTime
       );
       const adminWhatsApp = getWhatsAppLink("529935180334", ticketText);
       window.open(adminWhatsApp, "_blank");
 
       addToast(t("orderSuccess"), "success");
-      router.push("/perfil?success=1");
+      router.push("/");
     } else {
       const data = await res.json();
       addToast(data.error || t("orderError"), "error");

@@ -1,15 +1,16 @@
-export function generateTicketText(order: any, items: any[], shippingAddress: any) {
+export function generateTicketText(order: any, items: any[], shippingAddress: any, appointmentDate?: string, appointmentTime?: string) {
   const itemsText = items.map((item: any) =>
     `${item.quantity}x ${item.name} - $${(item.quantity * item.price).toFixed(2)}`
   ).join("\n");
 
   return `
-🧾 TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
+🧾 TECHNOFIX SOLUTIONS - NUEVO PEDIDO
 Pedido #${order.id || "N/A"}
 Fecha: ${new Date().toLocaleDateString("es-MX")}
 Cliente: ${shippingAddress?.fullName || "N/A"}
 Teléfono: ${shippingAddress?.phone || "N/A"}
 Dirección: ${shippingAddress?.address || "Remoto"}
+Cita: ${appointmentDate ? new Date(appointmentDate + "T00:00:00").toLocaleDateString("es-MX") : "No especificada"} ${appointmentTime || ""}
 -----------------------------------------------
 ${itemsText}
 -----------------------------------------------

@@ -1,22 +1,41 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Package, MapPin, User, CreditCard } from "lucide-react";
+import Modal from "@/components/admin/Modal";
+import AppointmentPicker from "@/components/AppointmentPicker";
+import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3 } from "lucide-react";
 import Link from "next/link";
 
 export default function TicketPage() {
   const t = useTranslations("appointments");
   const { orderId } = useParams();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const supabase = createClient();
+  const { addToast } = useToast();
 
   const [order, setOrder] = useState<any>(null);
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Estados para el modal de modificación
+  const [showReschedule, setShowReschedule] = useState(false);
+  const [newSlotId, setNewSlotId] = useState<number | null>(null);
+  const [newDate, setNewDate] = useState("");
+  const [newTime, setNewTime] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  // Redirigir si no hay sesión
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login?redirect=/mis-citas");
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -47,10 +66,41 @@ export default function TicketPage() {
     fetchOrder();
   }, [orderId, user, supabase]);
 
-  if (loading) {
+  const isFinal = (status: string) =>
+    ["delivered", "cancelled"].includes(status);
+
+  const handleReschedule = async () => {
+    if (!order || !newDate) return;
+    setSaving(true);
+    const res = await fetch(`/api/orders/${order.id}/reschedule`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: newDate, time: newTime, slot_id: newSlotId }),
+    });
+    if (res.ok) {
+      addToast(t("rescheduleSuccess"), "success");
+      setShowReschedule(false);
+      // Refrescar datos de la orden
+      const { data: updatedOrder } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("id", order.id)
+        .single();
+      if (updatedOrder) setOrder(updatedOrder);
+    } else {
+      const err = await res.json();
+      addToast(err.error || t("rescheduleError"), "error");
+    }
+    setSaving(false);
+  };
+
+  if (authLoading || loading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <p className="text-text-secondary">{t("loading")}</p>
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
+        <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
+        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
+          {t("loading")}
+        </span>
       </div>
     );
   }
@@ -79,9 +129,25 @@ export default function TicketPage() {
           Volver a Mis Citas
         </Link>
 
-        <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint">
-          {t("ticketTitle")} #{order.id}
-        </h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint">
+            {t("ticketTitle")} #{order.id}
+          </h1>
+          {!isFinal(order.status) && (
+            <button
+              onClick={() => {
+                setNewSlotId(null);
+                setNewDate(order.appointment_date);
+                setNewTime(order.appointment_time);
+                setShowReschedule(true);
+              }}
+              className="px-4 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-sm font-semibold flex items-center gap-2"
+            >
+              <Edit3 size={16} />
+              {t("modify")}
+            </button>
+          )}
+        </div>
 
         <div className="bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl space-y-8">
           {/* Datos del cliente */}
@@ -231,6 +297,55 @@ export default function TicketPage() {
             </div>
           </div>
         </div>
+
+        {/* Modal de modificación */}
+        <Modal
+          isOpen={showReschedule}
+          onClose={() => setShowReschedule(false)}
+          title={t("rescheduleTitle")}
+          size="md"
+        >
+          <div className="space-y-4">
+            {order && (
+              <>
+                <div className="bg-bg-primary rounded-xl p-3 text-sm">
+                  <p className="text-text-secondary">
+                    Fecha actual:{" "}
+                    {new Date(order.appointment_date + "T00:00:00").toLocaleDateString("es-MX")}
+                  </p>
+                  <p className="text-text-secondary">
+                    Horario actual: {order.appointment_time}
+                  </p>
+                </div>
+                <AppointmentPicker
+                  initialDate={order.appointment_date}
+                  initialTime={order.appointment_time}
+                  selectedSlotId={newSlotId}
+                  onSelect={(slotId, date, time) => {
+                    setNewSlotId(slotId);
+                    setNewDate(date);
+                    setNewTime(time);
+                  }}
+                />
+              </>
+            )}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowReschedule(false)}
+                className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold"
+              >
+                {t("no")}
+              </button>
+              <button
+                onClick={handleReschedule}
+                disabled={saving || !newDate}
+                className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm"
+              >
+                {saving ? t("loading") : t("saveChanges")}
+              </button>
+            </div>
+          </div>
+        </Modal>
       </div>
     </div>
   );
