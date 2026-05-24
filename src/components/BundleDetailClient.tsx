@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
+import { useTheme } from "@/context/ThemeContext";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Layers, Star, X } from "lucide-react";
@@ -27,8 +28,8 @@ interface Bundle {
 export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; items: BundleItem[] }) {
   const t = useTranslations("bundle");
   const locale = useLocale();
+  const { theme } = useTheme();
 
-  // Cálculo seguro del descuento
   let hasDiscount = false;
   let discountPercent = 0;
   if (bundle.original_price != null && bundle.original_price > bundle.price) {
@@ -37,6 +38,16 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
   }
 
   const description = locale === "en" ? bundle.description_en : bundle.description_es;
+
+  // Imagen con fallback dinámico según tema
+  const imageSrc =
+    !bundle.image_url ||
+    bundle.image_url === "/images/placeholder-product.png" ||
+    bundle.image_url === "/images/placeholder-product.svg"
+      ? theme === "dark"
+        ? "/images/placeholder-product-dark.jpg"
+        : "/images/placeholder-product-light.png"
+      : bundle.image_url;
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
@@ -71,7 +82,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
           <div className="flex flex-col gap-4">
             <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
-                src={bundle.image_url || "/images/placeholder-product.png"}
+                src={imageSrc}
                 alt={bundle.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -116,7 +127,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
                 <div className="grid grid-cols-1 gap-3">
                   {(items || []).map((item) => (
                     <div key={item.product_id} className="flex items-center gap-4 p-3 bg-bg-primary rounded-xl border border-border-subtle/50">
-                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-bg-secondary flex-shrink-0">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-bg-secondary shrink-0">
                         <Image
                           src={item.products?.image_url || "/images/placeholder-product.png"}
                           alt={item.products?.name_es || "Producto"}
@@ -142,7 +153,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
               </div>
             </div>
             <div className="pt-6 border-t border-border-subtle/50">
-              <AddBundleToCartButton bundle={{ ...bundle, image_url: bundle.image_url ?? undefined }} />
+              <AddBundleToCartButton bundle={bundle} />
             </div>
             <div className="grid grid-cols-3 gap-2 text-center pt-6">
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">

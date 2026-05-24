@@ -52,7 +52,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             const localizedHref = `/${locale}${item.href}`;
             const normalizedPath = pathname.replace(/\/$/, "");
             const normalizedHref = localizedHref.replace(/\/$/, "");
-            const isActive = normalizedPath === normalizedHref || normalizedPath.startsWith(normalizedHref + "/");
+
+            // Lógica corregida:
+            // - Para el dashboard (/admin), solo coincidencia exacta.
+            // - Para otros enlaces, coincidencia exacta o que la ruta empiece con el enlace + "/".
+            let isActive = false;
+            if (item.href === "/admin") {
+              isActive = normalizedPath === normalizedHref;
+            } else {
+              isActive =
+                normalizedPath === normalizedHref ||
+                normalizedPath.startsWith(normalizedHref + "/");
+            }
+
             return (
               <Link
                 key={item.href}
