@@ -7,22 +7,20 @@ export async function PUT(
 ) {
   const { id } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
   const orderId = parseInt(id);
-  const { date, time, slot_id } = await request.json();
+  const body = await request.json();
+  const { date, time, slot_id, phone, address, city, state, zip } = body;
 
   // Verificar propiedad de la orden
   const { data: order, error: orderError } = await supabase
     .from("orders")
-    .select("user_id, status")
+    .select("user_id, status, shipping_address")
     .eq("id", orderId)
     .single();
 
@@ -32,19 +30,31 @@ export async function PUT(
 
   // Solo permitir cambios en estados activos
   if (!["pending", "processing", "shipped"].includes(order.status)) {
-    return NextResponse.json(
-      { error: "No se puede modificar una cita finalizada" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "No se puede modificar una cita finalizada" }, { status: 400 });
   }
+
+  // Construir nuevo shipping_address
+  const currentShipping = (order.shipping_address as Record<string, any>) || {};
+  const updatedShipping = {
+    ...currentShipping,
+    phone: phone !== undefined ? phone : currentShipping.phone,
+    address: address !== undefined ? address : currentShipping.address,
+    city: city !== undefined ? city : currentShipping.city,
+    state: state !== undefined ? state : currentShipping.state,
+    zip: zip !== undefined ? zip : currentShipping.zip,
+  };
+
+  // Actualizar campos
+  const updateData: Record<string, any> = {
+    shipping_address: updatedShipping,
+  };
+  if (date) updateData.appointment_date = date;
+  if (time) updateData.appointment_time = time;
+  if (slot_id !== undefined) updateData.appointment_slot_id = slot_id;
 
   const { error: updateError } = await supabase
     .from("orders")
-    .update({
-      appointment_date: date,
-      appointment_time: time,
-      appointment_slot_id: slot_id || null,
-    })
+    .update(updateData)
     .eq("id", orderId);
 
   if (updateError) {
