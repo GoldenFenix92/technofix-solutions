@@ -9,7 +9,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { Shield, Globe, Home, CreditCard, Banknote } from "lucide-react";
 import { useTranslations } from "next-intl";
 import AppointmentPicker from "@/components/AppointmentPicker";
-import { generateTicketText, getWhatsAppLink, getEmailLink } from "@/lib/notifications";
+import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/client";
 
 const countryCodes = [
@@ -69,16 +69,12 @@ export default function CheckoutPage() {
   const [appointmentDate, setAppointmentDate] = useState("");
   const [appointmentTime, setAppointmentTime] = useState("");
 
-  const [notificationMethod, setNotificationMethod] = useState<"whatsapp" | "email">("email");
-  const [notificationContact, setNotificationContact] = useState("");
-
   const [paymentSettings, setPaymentSettings] = useState<any>(null);
   const [paymentMethod, setPaymentMethod] = useState<"transfer" | "cash">("transfer");
 
   const selectedCountry = countryCodes.find((c) => c.code === countryCode) || countryCodes[0];
   const maxDigits = selectedCountry.maxDigits;
 
-  // Precargar teléfono y email
   useEffect(() => {
     if (!user) return;
     const fetchProfile = async () => {
@@ -91,7 +87,6 @@ export default function CheckoutPage() {
         const digits = data.phone.replace(/\D/g, "");
         setPhone(digits.length > 10 ? digits.slice(-10) : digits);
       }
-      setNotificationContact(user.email || "");
     };
     const fetchPayment = async () => {
       const res = await fetch("/api/admin/payment-settings");
@@ -112,32 +107,16 @@ export default function CheckoutPage() {
     if (value.length <= maxDigits) setPhone(value);
   };
 
-  const switchNotificationMethod = (method: "email" | "whatsapp") => {
-    setNotificationMethod(method);
-    setNotificationContact("");
-  };
-
-  const validateFields = (): string | null => {
-    if (items.length === 0) return t("emptyCart");
-    if (phone.length < maxDigits) return t("phoneDigits", { digits: maxDigits });
-    if (serviceType === "local") {
-      if (!calle) return "La calle es obligatoria";
-      if (!numExt) return "El número exterior es obligatorio";
-      if (!colonia) return "La colonia es obligatoria";
-      if (!zip) return "El código postal es obligatorio";
-    }
-    if (!appointmentDate) return "Debes seleccionar una fecha y hora para la cita";
-    if (!appointmentTime) return "Debes seleccionar un horario";
-    if (!paymentMethod) return "Selecciona un método de pago";
-    return null;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const errorMsg = validateFields();
-    if (errorMsg) {
-      addToast(errorMsg, "warning");
+    if (items.length === 0) {
+      addToast(t("emptyCart"), "error");
+      return;
+    }
+
+    if (phone.length < maxDigits) {
+      addToast(t("phoneDigits", { digits: maxDigits }), "warning");
       return;
     }
 
@@ -176,20 +155,14 @@ export default function CheckoutPage() {
       const createdOrder = await res.json();
       clearCart();
 
+      // Generar ticket solo para WhatsApp del admin
       const ticketText = generateTicketText(
         { id: createdOrder.id, total, coupon_id: couponId },
         items,
         orderData.shipping_address
       );
-
-      window.open(getWhatsAppLink("529935180334", ticketText), "_blank");
-
-      if (notificationMethod === "whatsapp") {
-        window.open(getWhatsAppLink(notificationContact.replace(/\D/g, ""), ticketText), "_blank");
-      } else if (notificationContact) {
-        const emailLink = getEmailLink(notificationContact, "Comprobante TechnoFix", ticketText);
-        window.open(emailLink, "_blank");
-      }
+      const adminWhatsApp = getWhatsAppLink("529935180334", ticketText);
+      window.open(adminWhatsApp, "_blank");
 
       addToast(t("orderSuccess"), "success");
       router.push("/perfil?success=1");
@@ -419,42 +392,6 @@ export default function CheckoutPage() {
               ) : (
                 <p className="text-text-secondary text-sm">Cargando configuración de pago...</p>
               )}
-            </div>
-
-            {/* Notificaciones */}
-            <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
-              <h2 className="text-lg font-semibold text-text-primary mb-4">Recibir copia del pedido</h2>
-              <div className="flex gap-4 mb-4">
-                <button
-                  type="button"
-                  onClick={() => switchNotificationMethod("email")}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                    notificationMethod === "email"
-                      ? "bg-accent-mint text-bg-primary shadow-neon-mint"
-                      : "bg-bg-primary border border-border-subtle text-text-secondary"
-                  }`}
-                >
-                  Email
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchNotificationMethod("whatsapp")}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                    notificationMethod === "whatsapp"
-                      ? "bg-accent-mint text-bg-primary shadow-neon-mint"
-                      : "bg-bg-primary border border-border-subtle text-text-secondary"
-                  }`}
-                >
-                  WhatsApp
-                </button>
-              </div>
-              <input
-                type={notificationMethod === "email" ? "email" : "tel"}
-                placeholder={notificationMethod === "email" ? "tu@email.com" : "+521234567890"}
-                value={notificationContact}
-                onChange={(e) => setNotificationContact(e.target.value)}
-                className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
-              />
             </div>
           </div>
 

@@ -3,31 +3,20 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useToast } from "@/context/ToastContext";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
-import { generateTicketTextFromOrder } from "@/lib/notifications";
-import { Mail, MessageCircle, ArrowLeft, Package, MapPin, User, CreditCard } from "lucide-react";
+import { ArrowLeft, Package, MapPin, User, CreditCard } from "lucide-react";
 import Link from "next/link";
-
-interface Profile {
-  email: string;
-  phone: string;
-}
 
 export default function TicketPage() {
   const t = useTranslations("appointments");
   const { orderId } = useParams();
   const { user } = useAuth();
   const supabase = createClient();
-  const { addToast } = useToast();
 
   const [order, setOrder] = useState<any>(null);
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [method, setMethod] = useState<"email" | "whatsapp" | null>(null);
-  const [contact, setContact] = useState("");
-  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -57,58 +46,6 @@ export default function TicketPage() {
     };
     fetchOrder();
   }, [orderId, user, supabase]);
-
-  const handleSend = async () => {
-    if (!contact) return;
-    setSending(true);
-    try {
-      const payload = {
-        orderId: order.id,
-        method,
-        contact,
-        language: "es",
-      };
-
-      const res = await fetch("/api/notifications/send-ticket", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        addToast("Copia enviada correctamente", "success");
-
-        if (method === "email" || method === "whatsapp") {
-          const { data: profile, error } = await supabase
-            .from("profiles")
-            .select("email, phone")
-            .eq("id", user!.id)
-            .single();
-
-          if (!error && profile) {
-            const currentValue = method === "email" ? profile.email : profile.phone;
-            if (contact !== currentValue) {
-              const shouldSave = confirm(
-                t("saveDataPrompt", { field: method === "email" ? "correo" : "teléfono" })
-              );
-              if (shouldSave) {
-                const update: Record<string, string> = {};
-                update[method === "email" ? "email" : "phone"] = contact;
-                await supabase.from("profiles").update(update).eq("id", user!.id);
-                addToast(t("profileUpdated"), "success");
-              }
-            }
-          }
-        }
-      } else {
-        addToast(data.error || "Error al enviar", "error");
-      }
-    } catch (err) {
-      addToast("Error de conexión", "error");
-    }
-    setSending(false);
-  };
 
   if (loading) {
     return (
@@ -293,57 +230,6 @@ export default function TicketPage() {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Sección de envío de copia */}
-        <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
-          <h3 className="text-lg font-semibold text-text-primary">{t("sendCopy")}</h3>
-          <div className="flex gap-4">
-            <button
-              onClick={() => {
-                setMethod("email");
-                setContact(user?.email || "");
-              }}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                method === "email"
-                  ? "bg-accent-mint text-bg-primary shadow-neon-mint"
-                  : "bg-bg-primary border border-border-subtle text-text-secondary"
-              }`}
-            >
-              <Mail size={16} className="inline mr-1" /> {t("sendEmail")}
-            </button>
-            <button
-              onClick={() => {
-                setMethod("whatsapp");
-                setContact("");
-              }}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                method === "whatsapp"
-                  ? "bg-accent-mint text-bg-primary shadow-neon-mint"
-                  : "bg-bg-primary border border-border-subtle text-text-secondary"
-              }`}
-            >
-              <MessageCircle size={16} className="inline mr-1" /> {t("sendWhatsApp")}
-            </button>
-          </div>
-          {method && (
-            <div className="flex gap-2 items-center">
-              <input
-                type={method === "email" ? "email" : "tel"}
-                placeholder={method === "email" ? t("emailPlaceholder") : t("phonePlaceholder")}
-                value={contact}
-                onChange={(e) => setContact(e.target.value)}
-                className="flex-1 bg-bg-primary border border-border-subtle rounded-xl px-4 py-2 text-text-primary"
-              />
-              <button
-                onClick={handleSend}
-                disabled={sending}
-                className="px-4 py-2 bg-accent-mint text-bg-primary rounded-xl text-sm font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50"
-              >
-                {sending ? "Enviando..." : t("sendCopy")}
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>
