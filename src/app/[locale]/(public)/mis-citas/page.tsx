@@ -5,7 +5,9 @@ import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/context/ToastContext";
-import { Calendar, Clock, XCircle } from "lucide-react";
+import Modal from "@/components/admin/Modal";
+import AppointmentPicker from "@/components/AppointmentPicker";
+import { Calendar, Clock, Eye, Edit3, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 export default function MisCitasPage() {
@@ -13,23 +15,30 @@ export default function MisCitasPage() {
   const { user, loading: authLoading } = useAuth();
   const supabase = createClient();
   const { addToast } = useToast();
+
   const [citas, setCitas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showReschedule, setShowReschedule] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [newSlotId, setNewSlotId] = useState<number | null>(null);
+  const [newDate, setNewDate] = useState("");
+  const [newTime, setNewTime] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const fetchCitas = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    // Mostrar todos los pedidos que tengan fecha de cita (appointment_date) sin importar si tienen slot_id
     const { data, error } = await supabase
       .from("orders")
-      .select("id, appointment_date, appointment_time, status, total, order_items(products(name_es))")
+      .select(
+        "id, appointment_date, appointment_time, status, total, order_items(products(name_es)), hidden_by_user"
+      )
       .eq("user_id", user.id)
       .not("appointment_date", "is", null)
+      .eq("hidden_by_user", false)
       .order("appointment_date", { ascending: false });
 
-    if (!error && data) {
-      setCitas(data);
-    }
+    if (!error && data) setCitas(data);
     setLoading(false);
   }, [user, supabase]);
 
@@ -37,19 +46,46 @@ export default function MisCitasPage() {
     if (!authLoading && user) fetchCitas();
   }, [authLoading, user, fetchCitas]);
 
-  const handleCancel = async (orderId: number) => {
-    const res = await fetch("/api/orders", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: orderId, status: "cancelled" }),
-    });
-    if (res.ok) {
-      addToast(t("cancel") + " - OK", "success");
+  const handleHide = async (orderId: number) => {
+    const res = await supabase
+      .from("orders")
+      .update({ hidden_by_user: true })
+      .eq("id", orderId);
+    if (!res.error) {
+      addToast("Cita ocultada del historial", "success");
       fetchCitas();
-    } else {
-      addToast("Error al cancelar", "error");
     }
   };
+
+  const openReschedule = (order: any) => {
+    setSelectedOrder(order);
+    setNewSlotId(null);
+    setNewDate(order.appointment_date); // Precargar fecha actual
+    setNewTime(order.appointment_time); // Precargar hora actual
+    setShowReschedule(true);
+  };
+
+  const handleReschedule = async () => {
+    if (!selectedOrder || !newDate) return;
+    setSaving(true);
+    const res = await fetch(`/api/orders/${selectedOrder.id}/reschedule`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: newDate, time: newTime, slot_id: newSlotId }),
+    });
+    if (res.ok) {
+      addToast(t("rescheduleSuccess"), "success");
+      setShowReschedule(false);
+      fetchCitas();
+    } else {
+      const err = await res.json();
+      addToast(err.error || t("rescheduleError"), "error");
+    }
+    setSaving(false);
+  };
+
+  const isFinal = (status: string) =>
+    ["delivered", "cancelled"].includes(status);
 
   if (authLoading || loading) {
     return (
@@ -64,6 +100,7 @@ export default function MisCitasPage() {
       <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint mb-8">
         {t("title")}
       </h1>
+
       {citas.length === 0 ? (
         <div className="bg-bg-secondary rounded-2xl p-12 text-center border border-border-subtle">
           <Calendar size={48} className="mx-auto text-text-secondary/40 mb-4" />
@@ -83,12 +120,10 @@ export default function MisCitasPage() {
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar size={16} className="text-accent-mint" />
                   <span className="text-text-primary font-semibold">
-                    {new Date(cita.appointment_date + "T00:00:00").toLocaleDateString("es-MX", {
-                      weekday: "long",
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
+                    {new Date(cita.appointment_date + "T00:00:00").toLocaleDateString(
+                      "es-MX",
+                      { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+                    )}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
@@ -97,27 +132,46 @@ export default function MisCitasPage() {
                 </div>
                 {cita.order_items?.length > 0 && (
                   <p className="text-xs text-text-secondary">
-                    {t("products")} {cita.order_items.map((i: any) => i.products?.name_es).join(", ")}
+                    {t("products")}{" "}
+                    {cita.order_items.map((i: any) => i.products?.name_es).join(", ")}
                   </p>
                 )}
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
                     cita.status === "cancelled"
                       ? "bg-error/10 text-error"
-                      : "bg-accent-mint/10 text-accent-mint"
+                      : cita.status === "delivered"
+                      ? "bg-accent-mint/10 text-accent-mint"
+                      : "bg-accent-cyan/10 text-accent-cyan"
                   }`}
                 >
-                  {cita.status === "cancelled" ? t("cancelled") : cita.status}
+                  {t(`status_${cita.status}` as any) || cita.status}
                 </span>
               </div>
-              <div className="flex items-start gap-2">
-                {cita.status !== "cancelled" && (
+              <div className="flex items-start gap-2 flex-wrap">
+                <Link
+                  href={`/mis-citas/${cita.id}/ticket`}
+                  className="px-3 py-2 bg-accent-mint/10 text-accent-mint rounded-xl hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1"
+                >
+                  <Eye size={14} />
+                  {t("viewTicket")}
+                </Link>
+                {!isFinal(cita.status) && (
                   <button
-                    onClick={() => handleCancel(cita.id)}
-                    className="px-3 py-2 bg-error/10 text-error rounded-xl hover:bg-error hover:text-white transition-all text-xs font-semibold flex items-center gap-1"
+                    onClick={() => openReschedule(cita)}
+                    className="px-3 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-xs font-semibold flex items-center gap-1"
                   >
-                    <XCircle size={14} />
-                    {t("cancel")}
+                    <Edit3 size={14} />
+                    {t("modify")}
+                  </button>
+                )}
+                {isFinal(cita.status) && (
+                  <button
+                    onClick={() => handleHide(cita.id)}
+                    className="px-3 py-2 bg-bg-primary border border-border-subtle text-text-secondary rounded-xl hover:border-error hover:text-error transition-all text-xs font-semibold flex items-center gap-1"
+                  >
+                    <Trash2 size={14} />
+                    {t("hideFromHistory")}
                   </button>
                 )}
               </div>
@@ -125,6 +179,52 @@ export default function MisCitasPage() {
           ))}
         </div>
       )}
+
+      {/* Modal de modificación */}
+      <Modal
+        isOpen={showReschedule}
+        onClose={() => setShowReschedule(false)}
+        title={t("rescheduleTitle")}
+        size="md"
+      >
+        <div className="space-y-4">
+          {selectedOrder && (
+            <>
+              <div className="bg-bg-primary rounded-xl p-3 text-sm">
+                <p className="text-text-secondary">
+                  Fecha actual: {new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString("es-MX")}
+                </p>
+                <p className="text-text-secondary">Horario actual: {selectedOrder.appointment_time}</p>
+              </div>
+              <AppointmentPicker
+                initialDate={selectedOrder.appointment_date}
+                initialTime={selectedOrder.appointment_time}
+                selectedSlotId={newSlotId}
+                onSelect={(slotId, date, time) => {
+                  setNewSlotId(slotId);
+                  setNewDate(date);
+                  setNewTime(time);
+                }}
+              />
+            </>
+          )}
+          <div className="flex justify-end gap-3 mt-6">
+            <button
+              onClick={() => setShowReschedule(false)}
+              className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold"
+            >
+              {t("no")}
+            </button>
+            <button
+              onClick={handleReschedule}
+              disabled={saving || !newDate}
+              className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm"
+            >
+              {saving ? t("loading") : t("saveChanges")}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

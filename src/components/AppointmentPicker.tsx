@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useTranslations } from "next-intl";
 
 interface Slot {
   id: number;
@@ -14,14 +13,22 @@ interface Slot {
 interface AppointmentPickerProps {
   onSelect: (slotId: number | null, date: string, time: string) => void;
   selectedSlotId?: number | null;
+  initialDate?: string;
+  initialTime?: string;
 }
 
-export default function AppointmentPicker({ onSelect, selectedSlotId }: AppointmentPickerProps) {
-  const t = useTranslations("checkout");
-  const [selectedDate, setSelectedDate] = useState("");
+export default function AppointmentPicker({
+  onSelect,
+  selectedSlotId,
+  initialDate,
+  initialTime,
+}: AppointmentPickerProps) {
+  const [selectedDate, setSelectedDate] = useState(initialDate || "");
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(false);
-  const [internalSelected, setInternalSelected] = useState<number | null>(selectedSlotId || null);
+  const [internalSelected, setInternalSelected] = useState<number | null>(
+    selectedSlotId || null
+  );
   const [occupiedSlotIds, setOccupiedSlotIds] = useState<Set<number>>(new Set());
 
   const today = new Date().toISOString().split("T")[0];
@@ -31,6 +38,13 @@ export default function AppointmentPicker({ onSelect, selectedSlotId }: Appointm
       setInternalSelected(selectedSlotId);
     }
   }, [selectedSlotId]);
+
+  // Si hay initialDate, forzamos la carga inicial
+  useEffect(() => {
+    if (initialDate) {
+      setSelectedDate(initialDate);
+    }
+  }, [initialDate]);
 
   const fetchSlots = async (date: string) => {
     setLoading(true);
@@ -58,7 +72,7 @@ export default function AppointmentPicker({ onSelect, selectedSlotId }: Appointm
         const defaultSlots: Slot[] = [];
         for (let hour = 8; hour < 20; hour += 2) {
           defaultSlots.push({
-            id: -(hour), // ID temporal negativo
+            id: -(hour),
             date,
             start_time: `${hour.toString().padStart(2, "0")}:00`,
             end_time: `${(hour + 2).toString().padStart(2, "0")}:00`,
@@ -86,7 +100,7 @@ export default function AppointmentPicker({ onSelect, selectedSlotId }: Appointm
   const formatTime = (time: string) => time.substring(0, 5);
 
   const handleSelectSlot = (slot: Slot) => {
-    if (occupiedSlotIds.has(slot.id)) return; // Evitar seleccionar ocupados
+    if (occupiedSlotIds.has(slot.id)) return;
     setInternalSelected(slot.id);
     onSelect(slot.id, slot.date, `${formatTime(slot.start_time)} - ${formatTime(slot.end_time)}`);
   };
@@ -130,7 +144,9 @@ export default function AppointmentPicker({ onSelect, selectedSlotId }: Appointm
                     }`}
                   >
                     {formatTime(slot.start_time)} - {formatTime(slot.end_time)}
-                    {isOccupied && <span className="block text-[10px] text-error/70 mt-0.5">Ocupado</span>}
+                    {isOccupied && (
+                      <span className="block text-[10px] text-error/70 mt-0.5">Ocupado</span>
+                    )}
                   </button>
                 );
               })}
