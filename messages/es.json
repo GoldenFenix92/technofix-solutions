@@ -97,6 +97,7 @@
     "bannerDesc": "Consigue el máximo rendimiento al mejor precio combinando hardware selecto en kits optimizados."
   },
   "checkout": {
+    "loading": "Cargando...",
     "title": "Checkout",
     "serviceType": "Tipo de servicio",
     "remote": "Servicio Remoto",
@@ -204,6 +205,16 @@
     "itemRemoved": "\"{name}\" eliminado del carrito",
     "cartCleared": "Carrito vaciado correctamente"
   },
+  "appointments": {
+    "loading": "Cargando...",
+    "title": "Mis Citas",
+    "noAppointments": "No tienes citas programadas.",
+    "goToProducts": "Ir a productos",
+    "cancel": "Cancelar cita",
+    "cancelled": "Cancelada",
+    "products": "Productos:",
+    "service": "Servicio #"
+  },
   "admin": {
     "sidebar": {
       "dashboard": "Dashboard",
@@ -217,7 +228,9 @@
       "userMenu": "Menú de usuario",
       "role": "Administrador",
       "logout": "Cerrar Sesión",
-      "backToStore": "Volver a la tienda"
+      "backToStore": "Volver a la tienda",
+      "payments": "Cobros",
+      "appointments": "Citas"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -226,7 +239,9 @@
         "products": "Productos",
         "coupons": "Cupones",
         "orders": "Órdenes",
-        "users": "Usuarios"
+        "users": "Usuarios",
+        "bundles": "Paquetes",
+        "appointments": "Citas del mes"
       }
     },
     "products": {
@@ -414,6 +429,20 @@
       "cancel": "Cancelar",
       "save": "Guardar",
       "saving": "Guardando..."
+    },
+    "appointments": {
+      "title": "Citas",
+      "selectDate": "Selecciona una fecha",
+      "timeSlots": "Horarios disponibles",
+      "hint": "Haz clic en un horario para activarlo/desactivarlo."
+    },
+    "payments": {
+      "title": "Sistema de Cobro",
+      "bankName": "Nombre del Banco",
+      "accountHolder": "Nombre del titular",
+      "interbankKey": "CLABE Interbancaria",
+      "minPercentage": "Porcentaje mínimo (%)",
+      "acceptCash": "Aceptar efectivo"
     }
   }
 }

@@ -4,7 +4,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useCallback } from "react";
-import { Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store } from "lucide-react";
+import {
+  Package,
+  Ticket,
+  ShoppingBag,
+  Users,
+  BarChart3,
+  Sun,
+  Moon,
+  Globe,
+  User,
+  LogOut,
+  Store,
+  Calendar,
+  DollarSign,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useTranslations, useLocale } from "next-intl";
@@ -16,6 +30,8 @@ const menuItems = [
   { href: "/admin/cupones", labelKey: "coupons", icon: Ticket },
   { href: "/admin/ordenes", labelKey: "orders", icon: ShoppingBag },
   { href: "/admin/usuarios", labelKey: "users", icon: Users },
+  { href: "/admin/citas", labelKey: "appointments", icon: Calendar },
+  { href: "/admin/cobros", labelKey: "payments", icon: DollarSign },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -34,20 +50,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push(`/${nextLocale}${cleanPath}`);
   };
 
-  // Función robusta para determinar si un enlace está activo
   const isActiveLink = useCallback(
     (itemHref: string) => {
-      // Quitamos el prefijo de locale para comparar rutas absolutas sin idioma
       const pathWithoutLocale = pathname.replace(`/${locale}`, "") || "/";
       const normalizedPath = pathWithoutLocale.replace(/\/$/, "");
       const normalizedHref = itemHref.replace(/\/$/, "");
 
       if (itemHref === "/admin") {
-        // El dashboard solo se activa si la ruta es exactamente /admin
         return normalizedPath === "/admin";
       }
 
-      // Para otras páginas, activo si coincide exactamente o si es una subruta
       return (
         normalizedPath === normalizedHref ||
         normalizedPath.startsWith(normalizedHref + "/")
@@ -61,7 +73,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="w-64 bg-bg-secondary border-r border-border-subtle p-6 flex flex-col gap-2">
         <Link href={`/${locale}/admin`} className="flex justify-center mb-6">
           <Image
-            src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
+            src={
+              theme === "dark"
+                ? "/images/logo-dark.svg"
+                : "/images/logo-light.svg"
+            }
             alt="TechnoFix Admin"
             width={160}
             height={40}
@@ -127,7 +143,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <button
                     onClick={async () => {
                       await signOut();
-                      window.location.href = `/${locale}`;
+                      window.location.href = "/";
                     }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-error hover:bg-error/10 transition-colors cursor-pointer text-left mt-1"
                   >

@@ -97,6 +97,7 @@
     "bannerDesc": "Get maximum performance at the best price by combining selected hardware in optimized kits."
   },
   "checkout": {
+    "loading": "Loading...",
     "title": "Checkout",
     "serviceType": "Service type",
     "remote": "Remote Service",
@@ -204,6 +205,16 @@
     "itemRemoved": "\"{name}\" removed from cart",
     "cartCleared": "Cart cleared successfully"
   },
+  "appointments": {
+    "loading": "Loading...",
+    "title": "My Appointments",
+    "noAppointments": "You have no appointments scheduled.",
+    "goToProducts": "Go to products",
+    "cancel": "Cancel appointment",
+    "cancelled": "Cancelled",
+    "products": "Products:",
+    "service": "Service #"
+  },
   "admin": {
     "sidebar": {
       "dashboard": "Dashboard",
@@ -217,7 +228,9 @@
       "userMenu": "User menu",
       "role": "Administrator",
       "logout": "Log Out",
-      "backToStore": "Back to Store"
+      "backToStore": "Back to Store",
+      "payments": "Payments",
+      "appointments": "Appointments"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -226,7 +239,9 @@
         "products": "Products",
         "coupons": "Coupons",
         "orders": "Orders",
-        "users": "Users"
+        "users": "Users",
+        "bundles": "Bundles",
+        "appointments": "Monthly Appointments"
       }
     },
     "products": {
@@ -414,6 +429,20 @@
       "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving..."
+    },
+    "appointments": {
+      "title": "Appointments",
+      "selectDate": "Select a date",
+      "timeSlots": "Available slots",
+      "hint": "Click a slot to enable/disable it."
+    },
+    "payments": {
+      "title": "Payment System",
+      "bankName": "Bank Name",
+      "accountHolder": "Account Holder",
+      "interbankKey": "Interbank Key",
+      "minPercentage": "Minimum percentage (%)",
+      "acceptCash": "Accept cash"
     }
   }
 }

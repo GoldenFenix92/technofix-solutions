@@ -1,0 +1,21 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createServiceClient } from "@/lib/supabase/service";
+
+export async function GET(request: NextRequest) {
+  const supabase = createServiceClient();
+  const { searchParams } = new URL(request.url);
+  const date = searchParams.get("date");
+  if (!date) return NextResponse.json({ error: "Fecha requerida" }, { status: 400 });
+
+  const { data: orders, error } = await supabase
+    .from("orders")
+    .select("appointment_slot_id")
+    .eq("appointment_date", date)
+    .not("status", "in", "('cancelled')")
+    .not("appointment_slot_id", "is", null);
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  const occupiedIds = orders.map((o: any) => o.appointment_slot_id);
+  return NextResponse.json(occupiedIds);
+}

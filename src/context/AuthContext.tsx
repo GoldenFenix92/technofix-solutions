@@ -10,6 +10,7 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   role: UserRole | null;
+  fullName: string | null;
   signingOut: boolean;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
   signUpWithEmail: (email: string, password: string, metadata?: { full_name: string; phone: string }) => Promise<{ error: any }>;
@@ -25,22 +26,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
+  const [fullName, setFullName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
-    // Obtener el rol desde la tabla profiles
-    const fetchRole = async (userId: string) => {
+    const fetchProfile = async (userId: string) => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, full_name")
         .eq("id", userId)
         .single();
 
       if (!error && data) {
         setRole(data.role as UserRole);
+        setFullName(data.full_name);
       } else {
-        setRole("customer"); // por defecto si falla
+        setRole("customer");
+        setFullName(null);
       }
     };
 
@@ -49,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        await fetchRole(session.user.id);
+        await fetchProfile(session.user.id);
       }
       setLoading(false);
     };
@@ -60,9 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
         if (session?.user) {
-          await fetchRole(session.user.id);
+          await fetchProfile(session.user.id);
         } else {
           setRole(null);
+          setFullName(null);
         }
         setLoading(false);
       }
@@ -82,13 +86,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: metadata,
-      }
+      options: { data: metadata }
     });
 
     if (!error && data?.user && metadata) {
-      // Intentar insertar el perfil en caso de que no haya trigger
       await supabase.from("profiles").upsert({
         id: data.user.id,
         full_name: metadata.full_name,
@@ -101,19 +102,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInWithGoogle = async () => {
-  await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${window.location.origin}/auth/callback` },
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
   };
 
   const signOut = async () => {
     setSigningOut(true);
     await supabase.auth.signOut();
-    // Limpieza inmediata del estado local
     setSession(null);
     setUser(null);
     setRole(null);
+    setFullName(null);
     setSigningOut(false);
   };
 
@@ -123,6 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         session,
         user,
         role,
+        fullName,
         signingOut,
         signInWithEmail,
         signUpWithEmail,
