@@ -93,18 +93,18 @@ export default function Navbar() {
 
           {/* Iconos (tablet y escritorio) */}
           <div className="hidden md:flex items-center gap-0.5 lg:gap-2">
-            <button onClick={switchLanguage} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
-              <Globe size={16} className="text-text-secondary" />
+            <button onClick={switchLanguage} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
+              <Globe size={20} className="text-text-secondary" />
               <span className="text-[10px] font-bold uppercase text-text-secondary hidden lg:inline">
                 {locale === "es" ? "EN" : "ES"}
               </span>
             </button>
-            <button onClick={toggleTheme} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
-              {theme === "dark" ? <Sun size={16} className="text-text-secondary" /> : <Moon size={16} className="text-text-secondary" />}
+            <button onClick={toggleTheme} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
+              {theme === "dark" ? <Sun size={20} className="text-text-secondary" /> : <Moon size={20} className="text-text-secondary" />}
             </button>
             <NotificationBell />
-            <button onClick={() => setShowCart(true)} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
-              <ShoppingCart size={16} className="text-text-secondary" />
+            <button onClick={() => setShowCart(true)} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
+              <ShoppingCart size={20} className="text-text-secondary" />
               {totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono shadow-neon-magenta">
                   {totalItems}
