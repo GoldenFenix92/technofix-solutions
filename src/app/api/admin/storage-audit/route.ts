@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import { createServiceClient } from "@/lib/supabase/service";
+
+export async function GET() {
+  const supabase = createServiceClient();
+
+  // 1. Listar archivos del bucket
+  const { data: files, error: listError } = await supabase.storage
+    .from("product-images")
+    .list();
+
+  if (listError) {
+    return NextResponse.json({ error: listError.message }, { status: 500 });
+  }
+
+  // 2. Obtener URLs en uso desde productos, bundles y profiles
+  const [productsRes, bundlesRes, profilesRes] = await Promise.all([
+    supabase.from("products").select("image_url"),
+    supabase.from("bundles").select("image_url"),
+    supabase.from("profiles").select("avatar_url"),
+  ]);
+
+  const usedUrls = new Set<string>();
+  [
+    ...(productsRes.data || []),
+    ...(bundlesRes.data || []),
+    ...(profilesRes.data || []),
+  ].forEach((row: any) => {
+    const url = row.image_url || row.avatar_url;
+    if (url) usedUrls.add(url);
+  });
+
+  // 3. Mapear archivos con estado
+  const bucketUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/`;
+  const audit = (files || []).map((file) => {
+    const publicUrl = bucketUrl + file.name;
+    return {
+      name: file.name,
+      url: publicUrl,
+      size_mb: ((file.metadata?.size ?? 0) / (1024 * 1024)).toFixed(2),
+      used: usedUrls.has(publicUrl),
+      created_at: file.created_at,
+    };
+  });
+
+  return NextResponse.json(audit);
+}
+
+export async function DELETE(request: Request) {
+  const supabase = createServiceClient();
+  const { fileNames } = await request.json();
+
+  if (!fileNames || !Array.isArray(fileNames)) {
+    return NextResponse.json({ error: "Se requiere lista de nombres de archivo" }, { status: 400 });
+  }
+
+  const { error } = await supabase.storage
+    .from("product-images")
+    .remove(fileNames);
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ success: true });
+}

@@ -292,7 +292,8 @@
       "backToStore": "Volver a la tienda",
       "payments": "Cobros",
       "appointments": "Citas",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "auditoria": "Auditoría"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -549,6 +550,23 @@
       "sentError": "Error al enviar",
       "titlePlaceholder": "Nuevo cupón disponible",
       "messagePlaceholder": "¡Aprovecha el 20% de descuento!"
+    },
+    "auditoria": {
+      "title": "Auditoría de Imágenes",
+      "refresh": "Actualizar",
+      "totalFiles": "Total de archivos",
+      "totalSize": "Tamaño total",
+      "orphanFiles": "Archivos huérfanos",
+      "image": "Imagen",
+      "name": "Nombre",
+      "size": "Tamaño",
+      "status": "Estado",
+      "used": "En uso",
+      "orphan": "Huérfano",
+      "deleteSelected": "Eliminar {count} archivos",
+      "deleteConfirm": "¿Estás seguro de eliminar estos archivos? Esta acción no se puede deshacer.",
+      "deleteSuccess": "Archivos eliminados correctamente",
+      "deleteError": "Error al eliminar archivos"
     }
   }
 }

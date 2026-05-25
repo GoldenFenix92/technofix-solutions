@@ -292,7 +292,8 @@
       "backToStore": "Back to Store",
       "payments": "Payments",
       "appointments": "Appointments",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "auditoria": "Audit"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -549,6 +550,23 @@
       "sentError": "Error sending",
       "titlePlaceholder": "New coupon available",
       "messagePlaceholder": "Take advantage of the 20% discount!"
+    },
+    "auditoria": {
+      "title": "Image Audit",
+      "refresh": "Refresh",
+      "totalFiles": "Total files",
+      "totalSize": "Total size",
+      "orphanFiles": "Orphan files",
+      "image": "Image",
+      "name": "Name",
+      "size": "Size",
+      "status": "Status",
+      "used": "In use",
+      "orphan": "Orphan",
+      "deleteSelected": "Delete {count} files",
+      "deleteConfirm": "Are you sure you want to delete these files? This action cannot be undone.",
+      "deleteSuccess": "Files deleted successfully",
+      "deleteError": "Error deleting files"
     }
   }
 }

@@ -9,6 +9,44 @@ interface ImageUploadProps {
   label: string;
 }
 
+// Redimensiona y convierte a WebP
+async function optimizeImage(file: File): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    img.onload = () => {
+      // Tamaño máximo 800x800
+      const maxDim = 800;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = (h / w) * maxDim;
+          w = maxDim;
+        } else {
+          w = (w / h) * maxDim;
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(img.src);
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("No se pudo convertir a WebP"));
+        },
+        "image/webp",
+        0.8 // calidad 80%
+      );
+    };
+    img.onerror = () => reject(new Error("Error al cargar la imagen"));
+  });
+}
+
 export default function ImageUpload({ value, onChange, label }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,8 +57,10 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
       setUploading(true);
       setError(null);
 
+      // Optimizar imagen antes de subir
+      const optimized = await optimizeImage(file);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", optimized, "image.webp");
 
       const res = await fetch("/api/admin/upload-image", {
         method: "POST",
@@ -49,8 +89,9 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
       setError("Solo se permiten archivos de imagen");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setError("La imagen debe pesar menos de 2 MB");
+    // Permitimos hasta 10 MB porque se comprimirá
+    if (file.size > 10 * 1024 * 1024) {
+      setError("La imagen debe pesar menos de 10 MB");
       return;
     }
 
@@ -70,8 +111,8 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
       setError("Solo se permiten archivos de imagen");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setError("La imagen debe pesar menos de 2 MB");
+    if (file.size > 10 * 1024 * 1024) {
+      setError("La imagen debe pesar menos de 10 MB");
       return;
     }
 
@@ -124,10 +165,10 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
           </div>
           <div className="text-center px-4">
             <p className="text-sm font-semibold text-text-primary">
-              {uploading ? "Subiendo archivo..." : "Haz clic para subir o arrastra la imagen"}
+              {uploading ? "Optimizando y subiendo..." : "Haz clic para subir o arrastra la imagen"}
             </p>
             <p className="text-xs text-text-secondary mt-1">
-              PNG, JPG, WEBP hasta 2MB — Dimensiones recomendadas: 800×800 px (formato 1:1)
+              Se redimensiona a 800×800 px y se convierte a WebP automáticamente
             </p>
           </div>
         </div>
