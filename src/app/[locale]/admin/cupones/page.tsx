@@ -64,10 +64,7 @@ export default function AdminCupones() {
   }, [fetchCoupons, fetchUsers]);
 
   const handleSave = async () => {
-    if (
-      !form.discount_type ||
-      !["percentage", "fixed"].includes(form.discount_type)
-    ) {
+    if (!form.discount_type || !["percentage", "fixed"].includes(form.discount_type)) {
       addToast(t("typeWarning"), "warning");
       return;
     }
@@ -76,19 +73,8 @@ export default function AdminCupones() {
     const url = "/api/admin/coupons";
     const method = editingCoupon ? "PUT" : "POST";
     const payload = editingCoupon
-      ? {
-          id: editingCoupon.id,
-          ...form,
-          valid_until: form.valid_until || null,
-          usage_limit: form.usage_limit || null,
-          user_id: form.user_id || null,
-        }
-      : {
-          ...form,
-          valid_until: form.valid_until || null,
-          usage_limit: form.usage_limit || null,
-          user_id: form.user_id || null,
-        };
+      ? { id: editingCoupon.id, ...form, valid_until: form.valid_until || null, usage_limit: form.usage_limit || null, user_id: form.user_id || null }
+      : { ...form, valid_until: form.valid_until || null, usage_limit: form.usage_limit || null, user_id: form.user_id || null };
 
     const res = await fetch(url, {
       method,
@@ -149,11 +135,7 @@ export default function AdminCupones() {
     setEditingCoupon(null);
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
@@ -167,14 +149,8 @@ export default function AdminCupones() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold font-mono text-text-primary">
-            {t("title")}
-          </h1>
-          <button
-            onClick={fetchCoupons}
-            className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer"
-            title={t("refresh")}
-          >
+          <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
+          <button onClick={fetchCoupons} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title={t("refresh")}>
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
@@ -187,9 +163,9 @@ export default function AdminCupones() {
         </button>
       </div>
 
-      {/* Tabla de cupones */}
-      <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden">
-        <table className="w-full text-sm">
+      {/* 👇 Este es el cambio clave: overflow-x-auto y min-w-0 para que el scroll funcione */}
+      <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden overflow-x-auto">
+        <table className="w-full text-sm min-w-[700px]">
           <thead>
             <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
               <th className="text-left p-3">{t("code")}</th>
@@ -211,48 +187,27 @@ export default function AdminCupones() {
               </tr>
             ) : (
               coupons.map((coupon) => (
-                <tr
-                  key={coupon.id}
-                  className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors"
-                >
-                  <td className="p-3 font-mono text-accent-mint font-bold">
-                    {coupon.code}
-                  </td>
+                <tr key={coupon.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
+                  <td className="p-3 font-mono text-accent-mint font-bold">{coupon.code}</td>
                   <td className="p-3 text-text-primary">
-                    {coupon.discount_type === "percentage"
-                      ? t("percentage")
-                      : t("fixed")}
+                    {coupon.discount_type === "percentage" ? t("percentage") : t("fixed")}
                   </td>
                   <td className="p-3 text-text-primary font-semibold">
-                    {coupon.discount_type === "percentage"
-                      ? `${coupon.discount_value}%`
-                      : `$${coupon.discount_value}`}
+                    {coupon.discount_type === "percentage" ? `${coupon.discount_value}%` : `$${coupon.discount_value}`}
                   </td>
-                  <td className="p-3 text-text-secondary">
-                    {formatDate(coupon.valid_from)}
-                  </td>
-                  <td className="p-3 text-text-secondary">
-                    {formatDate(coupon.valid_until)}
-                  </td>
+                  <td className="p-3 text-text-secondary">{formatDate(coupon.valid_from)}</td>
+                  <td className="p-3 text-text-secondary">{formatDate(coupon.valid_until)}</td>
                   <td className="p-3 text-text-primary">
                     {coupon.used_count}
                     {coupon.usage_limit ? ` / ${coupon.usage_limit}` : ""}
                   </td>
-                  <td className="p-3">
-                    <StatusBadge active={coupon.active} />
-                  </td>
+                  <td className="p-3"><StatusBadge active={coupon.active} /></td>
                   <td className="p-3">
                     <div className="flex gap-2">
-                      <button
-                        onClick={() => openForm(coupon)}
-                        className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
-                      >
+                      <button onClick={() => openForm(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                         <Edit size={16} className="text-accent-cyan" />
                       </button>
-                      <button
-                        onClick={() => setDeleteTarget(coupon)}
-                        className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
-                      >
+                      <button onClick={() => setDeleteTarget(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                         <Trash2 size={16} className="text-error" />
                       </button>
                     </div>
@@ -264,22 +219,10 @@ export default function AdminCupones() {
         </table>
       </div>
 
-      {/* Modal formulario */}
-      <Modal
-        isOpen={showForm}
-        onClose={closeForm}
-        title={editingCoupon ? t("editTitle") : t("newTitle")}
-        size="md"
-      >
+      {/* Modal formulario (ya es responsive) */}
+      <Modal isOpen={showForm} onClose={closeForm} title={editingCoupon ? t("editTitle") : t("newTitle")} size="md">
         <div className="space-y-4">
-          <FormField
-            label={t("code")}
-            name="code"
-            value={form.code}
-            onChange={handleChange}
-            required
-            placeholder={t("placeholderCode")}
-          />
+          <FormField label={t("code")} name="code" value={form.code} onChange={handleChange} required placeholder={t("placeholderCode")} />
           <div className="grid grid-cols-2 gap-4">
             <FormField
               label={t("typeField")}
@@ -292,47 +235,14 @@ export default function AdminCupones() {
                 { value: "fixed", label: t("fixed") },
               ]}
             />
-            <FormField
-              label={t("valueField")}
-              name="discount_value"
-              type="number"
-              value={form.discount_value}
-              onChange={handleChange}
-              required
-            />
+            <FormField label={t("valueField")} name="discount_value" type="number" value={form.discount_value} onChange={handleChange} required />
           </div>
-          <FormField
-            label={t("minOrder")}
-            name="min_order_amount"
-            type="number"
-            value={form.min_order_amount}
-            onChange={handleChange}
-          />
+          <FormField label={t("minOrder")} name="min_order_amount" type="number" value={form.min_order_amount} onChange={handleChange} />
           <div className="grid grid-cols-2 gap-4">
-            <FormField
-              label={t("validFromField")}
-              name="valid_from"
-              type="date"
-              value={form.valid_from}
-              onChange={handleChange}
-              required
-            />
-            <FormField
-              label={t("validUntilField")}
-              name="valid_until"
-              type="date"
-              value={form.valid_until}
-              onChange={handleChange}
-            />
+            <FormField label={t("validFromField")} name="valid_from" type="date" value={form.valid_from} onChange={handleChange} required />
+            <FormField label={t("validUntilField")} name="valid_until" type="date" value={form.valid_until} onChange={handleChange} />
           </div>
-          <FormField
-            label={t("usageLimit")}
-            name="usage_limit"
-            type="number"
-            value={form.usage_limit ?? ""}
-            onChange={handleChange}
-            placeholder={t("placeholderNoLimit")}
-          />
+          <FormField label={t("usageLimit")} name="usage_limit" type="number" value={form.usage_limit ?? ""} onChange={handleChange} placeholder={t("placeholderNoLimit")} />
           <FormField
             label="Usuario exclusivo (opcional)"
             name="user_id"
@@ -345,17 +255,10 @@ export default function AdminCupones() {
             ]}
           />
           <div className="flex justify-end gap-3 mt-6">
-            <button
-              onClick={closeForm}
-              className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer"
-            >
+            <button onClick={closeForm} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">
               {t("cancel")}
             </button>
-            <button
-              onClick={handleSave}
-              disabled={loading}
-              className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer"
-            >
+            <button onClick={handleSave} disabled={loading} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">
               {loading ? t("saving") : t("save")}
             </button>
           </div>

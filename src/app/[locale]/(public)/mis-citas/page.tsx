@@ -129,7 +129,7 @@ export default function MisCitasPage() {
           price: i.price_at_time,
         }));
         const msg = `
-🔔 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
+MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
 Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0]}
 Teléfono: ${updatedAddress.phone}
 Dirección: ${updatedAddress.address}, ${updatedAddress.city}, ${updatedAddress.state}, CP ${updatedAddress.zip}
@@ -153,10 +153,10 @@ Estado: ${updatedOrder.status}
 
   if (authLoading || simulatedLoading) {
   return (
-    <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
-      <Loader2 size={40} className="text-accent-mint animate-spin shadow-neon-mint" />
+    <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all">
+      <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
       <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-        {t("loading")} // "Cargando..." / "Loading..."
+        {t("loading")}
       </span>
     </div>
   );
