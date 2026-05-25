@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
-import { Shield, Globe, Home, CreditCard, Banknote } from "lucide-react";
+import { Shield, Globe, Home, CreditCard, Banknote, MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
@@ -63,6 +63,7 @@ export default function CheckoutPage() {
   const [numInt, setNumInt] = useState("");
   const [colonia, setColonia] = useState("");
   const [zip, setZip] = useState("");
+  const [comments, setComments] = useState(""); // NUEVO
   const [submitting, setSubmitting] = useState(false);
 
   const [appointmentSlotId, setAppointmentSlotId] = useState<number | null>(null);
@@ -107,6 +108,11 @@ export default function CheckoutPage() {
     if (value.length <= maxDigits) setPhone(value);
   };
 
+  const handleZipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, "");
+    setZip(value);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -136,6 +142,7 @@ export default function CheckoutPage() {
         country: selectedCountry.country,
         phone: `${countryCode}${phone}`,
         service_type: serviceType,
+        comments, // NUEVO
       },
       coupon_id: couponId || null,
       total: total,
@@ -162,6 +169,7 @@ export default function CheckoutPage() {
           fullName: user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Cliente",
           phone: `${countryCode}${phone}`,
           address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
+          comments,
         },
         appointmentDate,
         appointmentTime
@@ -259,6 +267,7 @@ export default function CheckoutPage() {
                   </span>
                   <input
                     type="tel"
+                    inputMode="numeric"
                     value={phone}
                     onChange={handlePhoneChange}
                     placeholder={`${maxDigits} ${t("digits")}`}
@@ -296,8 +305,9 @@ export default function CheckoutPage() {
                       <label className="block text-sm text-text-secondary mb-1">{t("extNumber")}</label>
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={numExt}
-                        onChange={(e) => setNumExt(e.target.value)}
+                        onChange={(e) => setNumExt(e.target.value.replace(/\D/g, ""))}
                         className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
                         required
                       />
@@ -306,8 +316,9 @@ export default function CheckoutPage() {
                       <label className="block text-sm text-text-secondary mb-1">{t("intNumber")}</label>
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={numInt}
-                        onChange={(e) => setNumInt(e.target.value)}
+                        onChange={(e) => setNumInt(e.target.value.replace(/\D/g, ""))}
                         className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
                       />
                     </div>
@@ -325,8 +336,9 @@ export default function CheckoutPage() {
                       <label className="block text-sm text-text-secondary mb-1">{t("zip")}</label>
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={zip}
-                        onChange={(e) => setZip(e.target.value)}
+                        onChange={handleZipChange}
                         className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
                         required
                       />
@@ -392,11 +404,29 @@ export default function CheckoutPage() {
                       Debes transferir al menos el {paymentSettings.min_percentage}%: $
                       {(total * paymentSettings.min_percentage / 100).toFixed(2)}
                     </p>
+                    <p className="text-text-secondary text-xs mt-1 italic">
+                      * El anticipo del {paymentSettings.min_percentage}% cubre la compra de materiales y asegura la prestación del servicio, garantizando calidad y cumplimiento.
+                    </p>
                   </div>
                 </>
               ) : (
                 <p className="text-text-secondary text-sm">Cargando configuración de pago...</p>
               )}
+            </div>
+
+            {/* Comentario */}
+            <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
+              <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
+                <MessageSquare size={20} className="text-accent-cyan" />
+                {t("comments")}
+              </h2>
+              <textarea
+                value={comments}
+                onChange={(e) => setComments(e.target.value)}
+                placeholder={t("commentsPlaceholder")}
+                rows={3}
+                className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint resize-none"
+              />
             </div>
           </div>
 

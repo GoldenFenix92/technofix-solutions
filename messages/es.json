@@ -124,7 +124,9 @@
     "emptyCart": "El carrito está vacío",
     "phoneDigits": "El teléfono debe tener {digits} dígitos",
     "orderSuccess": "¡Pedido realizado con éxito!",
-    "orderError": "Error al procesar el pedido"
+    "orderError": "Error al procesar el pedido",
+    "comments": "Comentario",
+    "commentsPlaceholder": "Escriba su comentario adicional..."
   },
   "profile": {
     "title": "Perfil de Seguridad",

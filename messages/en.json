@@ -124,7 +124,9 @@
     "emptyCart": "Your cart is empty",
     "phoneDigits": "Phone must have {digits} digits",
     "orderSuccess": "Order placed successfully!",
-    "orderError": "Error processing order"
+    "orderError": "Error processing order",
+    "comments": "Comments",
+    "commentsPlaceholder": "Write your additional comments..."
   },
   "profile": {
     "title": "Security Profile",
