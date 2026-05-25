@@ -1,0 +1,260 @@
+-- ============================================================
+-- TECHNOFIX SOLUTIONS – ESQUEMA COMPLETO DE BASE DE DATOS
+-- ============================================================
+
+-- Extensión para UUIDs
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- ============================================================
+-- 1. PERFILES (vinculado a auth.users)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID REFERENCES auth.users(id) PRIMARY KEY,
+  full_name TEXT,
+  avatar_url TEXT,
+  phone TEXT,
+  role TEXT DEFAULT 'customer' CHECK (role IN ('customer', 'admin')),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Perfil propio" ON public.profiles
+  FOR SELECT USING (auth.uid() = id);
+
+CREATE POLICY "Actualizar perfil propio" ON public.profiles
+  FOR UPDATE USING (auth.uid() = id);
+
+-- Trigger para crear perfil automáticamente al registrarse
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, full_name, avatar_url)
+  VALUES (NEW.id, NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'avatar_url');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- ============================================================
+-- 2. CATEGORÍAS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.categories (
+  id SERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name_es TEXT NOT NULL,
+  name_en TEXT NOT NULL
+);
+
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Cualquiera puede ver categorías" ON public.categories
+  FOR SELECT USING (true);
+
+-- ============================================================
+-- 3. PRODUCTOS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.products (
+  id SERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name_es TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  description_es TEXT,
+  description_en TEXT,
+  price NUMERIC(10,2) NOT NULL,
+  original_price NUMERIC(10,2),
+  stock INTEGER DEFAULT 0,
+  image_url TEXT,
+  category_id INTEGER REFERENCES public.categories(id),
+  active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Productos visibles para todos" ON public.products
+  FOR SELECT USING (active = true);
+
+-- ============================================================
+-- 4. CUPONES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.coupons (
+  id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  discount_type TEXT CHECK (discount_type IN ('percentage', 'fixed')) NOT NULL,
+  discount_value NUMERIC(10,2) NOT NULL,
+  min_order_amount NUMERIC(10,2) DEFAULT 0,
+  valid_from TIMESTAMPTZ DEFAULT now(),
+  valid_until TIMESTAMPTZ,
+  usage_limit INTEGER,
+  used_count INTEGER DEFAULT 0,
+  active BOOLEAN DEFAULT true,
+  user_id UUID REFERENCES auth.users(id),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Cupones visibles" ON public.coupons
+  FOR SELECT USING (active = true AND (valid_until IS NULL OR valid_until > now()));
+
+-- ============================================================
+-- 5. PAQUETES (BUNDLES)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.bundles (
+  id SERIAL PRIMARY KEY,
+  name_es TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  description_es TEXT,
+  description_en TEXT,
+  price NUMERIC(10,2) NOT NULL,
+  original_price NUMERIC(10,2),
+  image_url TEXT,
+  active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.bundles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Paquetes visibles" ON public.bundles
+  FOR SELECT USING (active = true);
+
+-- ============================================================
+-- 6. ITEMS DE PAQUETES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.bundle_items (
+  id SERIAL PRIMARY KEY,
+  bundle_id INTEGER REFERENCES public.bundles(id) ON DELETE CASCADE,
+  product_id INTEGER REFERENCES public.products(id),
+  quantity INTEGER DEFAULT 1
+);
+
+ALTER TABLE public.bundle_items ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Items de paquete visibles" ON public.bundle_items
+  FOR SELECT USING (true);
+
+-- ============================================================
+-- 7. ÓRDENES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.orders (
+  id SERIAL PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) NOT NULL,
+  status TEXT DEFAULT 'pending',
+  total NUMERIC(10,2) NOT NULL,
+  coupon_id INTEGER REFERENCES public.coupons(id),
+  shipping_address JSONB,
+  appointment_slot_id INTEGER,
+  appointment_date DATE,
+  appointment_time TEXT,
+  payment_method TEXT DEFAULT 'transfer',
+  hidden_by_user BOOLEAN DEFAULT false,
+  hidden_by_admin BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Órdenes propias" ON public.orders
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- ============================================================
+-- 8. ITEMS DE ÓRDENES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.order_items (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER REFERENCES public.orders(id) ON DELETE CASCADE,
+  product_id INTEGER REFERENCES public.products(id),
+  quantity INTEGER NOT NULL,
+  price_at_time NUMERIC(10,2) NOT NULL
+);
+
+ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Items de orden propia" ON public.order_items
+  FOR SELECT USING (
+    order_id IN (SELECT id FROM public.orders WHERE user_id = auth.uid())
+  );
+
+-- ============================================================
+-- 9. SLOTS DE CITAS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.appointment_slots (
+  id SERIAL PRIMARY KEY,
+  date DATE NOT NULL,
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  is_active BOOLEAN DEFAULT true,
+  source TEXT DEFAULT 'manual',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(date, start_time)
+);
+
+ALTER TABLE public.appointment_slots ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Cualquiera puede ver slots activos" ON public.appointment_slots
+  FOR SELECT USING (is_active = true);
+
+-- ============================================================
+-- 10. CONFIGURACIÓN DE PAGOS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.payment_settings (
+  id SERIAL PRIMARY KEY,
+  bank_name TEXT DEFAULT '',
+  account_holder TEXT DEFAULT '',
+  interbank_key TEXT DEFAULT '',
+  min_percentage NUMERIC(5,2) DEFAULT 50,
+  accept_cash BOOLEAN DEFAULT false,
+  accept_mercadopago BOOLEAN DEFAULT false,
+  accept_paypal BOOLEAN DEFAULT false
+);
+
+ALTER TABLE public.payment_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Cualquiera puede ver configuración de pagos" ON public.payment_settings
+  FOR SELECT USING (true);
+
+-- ============================================================
+-- 11. NOTIFICACIONES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.notifications (
+  id SERIAL PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) NULL,
+  type TEXT DEFAULT 'general',
+  title_es TEXT NOT NULL,
+  title_en TEXT NOT NULL,
+  body_es TEXT NOT NULL,
+  body_en TEXT NOT NULL,
+  link TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Ver notificaciones propias o generales" ON public.notifications
+  FOR SELECT USING (
+    auth.uid() = user_id OR user_id IS NULL
+  );
+
+-- ============================================================
+-- 12. LECTURAS DE NOTIFICACIONES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.notification_reads (
+  user_id UUID REFERENCES auth.users(id) NOT NULL,
+  notification_id INTEGER REFERENCES public.notifications(id) NOT NULL,
+  read_at TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (user_id, notification_id)
+);
+
+ALTER TABLE public.notification_reads ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Usuarios ven sus lecturas" ON public.notification_reads
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Usuarios insertan sus lecturas" ON public.notification_reads
+  FOR INSERT WITH CHECK (auth.uid() = user_id);

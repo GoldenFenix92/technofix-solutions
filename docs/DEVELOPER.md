@@ -1,0 +1,436 @@
+# 🛠️ Guía de Desarrollo Detallada – TechnoFix Solutions
+
+---
+
+## 🧭 1. Visión General del Sistema
+
+**TechnoFix Solutions** es una plataforma de comercio electrónico premium con temática y estética cyberpunk. La arquitectura está diseñada sobre la base de **Next.js 16 (App Router)**, utilizando **TypeScript** para un tipado estricto, **Tailwind CSS v4** para el diseño responsivo y efectos visuales de neón/glassmorphism, y **Supabase** como backend unificado (Base de datos PostgreSQL, Autenticación y Almacenamiento).
+
+### Características Clave de la Arquitectura
+* **Enrutamiento por Idioma (i18n):** Implementación dinámica usando `next-intl` con prefijo `"as-needed"`.
+* **Renderizado Híbrido (SSR + CSR):** Páginas optimizadas para SEO en el servidor con interactividad enriquecida en el cliente.
+* **Seguridad por RLS:** Políticas de Row Level Security directamente en la base de datos de Supabase.
+* **Middleware Unificado:** Interceptación centralizada de peticiones para validaciones de rol, sesión e idioma.
+
+---
+
+## 📦 2. Stack Tecnológico & Dependencias
+
+El proyecto se compone de las siguientes tecnologías core:
+
+| Componente | Tecnología | Propósito / Configuración |
+| :--- | :--- | :--- |
+| **Framework Web** | Next.js 16.2.6 | App Router, Turbopack, SSR, API Routes, Sitemaps |
+| **Lenguaje** | TypeScript 5 | Tipado estricto, interfaces compartidas |
+| **Motor de Estilos** | Tailwind CSS v4.3.0 | Estilos base, variables CSS, utilidades de glow neón |
+| **Procesador CSS** | PostCSS 8 + Autoprefixer | Prefijos automáticos y procesamiento CSS moderno |
+| **Base de Datos** | Supabase PostgreSQL | Gestión relacional, RLS, triggers en PL/pgSQL |
+| **Autenticación** | Supabase Auth | Flujo de contraseñas y Google OAuth unificado |
+| **Almacenamiento** | Supabase Storage | Bucket público `product-images` para assets |
+| **Estado Global** | Zustand 5.0.13 | Gestión de carrito, persistencia local (localStorage) |
+| **Localización** | next-intl 4.12.0 | Traducciones estructuradas por archivo JSON |
+| **Icons** | Lucide React 1.16.0 | Conjunto consistente de íconos vectoriales |
+
+---
+
+## 📁 3. Estructura de Carpetas Explicada
+
+El repositorio sigue la convención estándar de Next.js App Router con código fuente contenido dentro del directorio `src/`:
+
+```plaintext
+src/
+├── app/
+│   ├── [locale]/           # Páginas localizadas por idioma
+│   │   ├── (public)/       # Vistas de la tienda (catálogo, cupones, citas, checkout)
+│   │   │   ├── page.tsx    # Landing page principal
+│   │   │   ├── productos/  # Páginas de detalle y catálogo de productos
+│   │   │   └── paquetes/   # Páginas de paquetes promocionales (bundles)
+│   │   ├── admin/          # Panel de control de administración
+│   │   │   └── layout.tsx  # Layout con barra lateral administrativa
+│   │   ├── perfil/         # Vista del perfil de usuario
+│   │   └── layout.tsx      # Configuración del proveedor de idiomas y temas
+│   ├── api/                # Endpoints de backend (API Routes de Next.js)
+│   │   ├── admin/          # Rutas API de administración (protegidas)
+│   │   ├── appointments/   # Manejo de citas públicas
+│   │   ├── coupons/        # Validación y aplicación de cupones
+│   │   ├── notifications/  # Consulta y estado de alertas de usuario
+│   │   └── orders/         # Creación y consulta de pedidos
+│   ├── auth/               # Endpoint callback para Google OAuth
+│   ├── globals.css         # Configuración del sistema de diseño y temas
+│   ├── robots.ts           # Configuración dinámica para indexación de buscadores
+│   └── sitemap.ts          # Generador de sitemap dinámico para productos y paquetes
+├── components/             # Componentes UI reutilizables
+│   ├── admin/              # Componentes especializados para CRUD y tablas del admin
+│   ├── AuthModal.tsx       # Modal de inicio de sesión / registro
+│   ├── CartOffcanvas.tsx   # Panel lateral deslizante del carrito de compras
+│   └── PortraitGuard.tsx   # Bloqueador de orientación para pantallas móviles
+├── context/                # Proveedores de contexto de React (React Context API)
+│   ├── AuthContext.tsx     # Estado de sesión de Supabase y roles de usuario
+│   ├── ThemeContext.tsx    # Estado y cookies del tema (claro/oscuro)
+│   └── ToastContext.tsx    # Sistema de notificaciones emergentes (Toasts)
+├── i18n/                   # Configuración interna del traductor (next-intl)
+├── lib/                    # Utilidades comunes y clientes de terceros
+│   ├── supabase/           # Instancias de Supabase (Client, Server, Service)
+│   ├── api-auth.ts         # Helpers de validación de administrador en API
+│   ├── rate-limit.ts       # Limitador de peticiones en memoria para la API
+│   └── notifications.ts    # Generación de tickets de WhatsApp e emails
+├── store/                  # Estado centralizado con Zustand
+│   └── cartStore.ts        # Manejo de productos en carrito y cupones
+└── proxy.ts                # Middleware de Next.js para i18n y RLS
+```
+
+---
+
+## 🗄️ 4. Esquema de Base de Datos (Supabase)
+
+El esquema relacional de la base de datos se describe en [schema.sql](file:///g:/Proyectos/web-technofix-solutions/supabase/schema.sql). La base de datos cuenta con seguridad **Row Level Security (RLS)** activada por defecto en todas las tablas transaccionales.
+
+```mermaid
+erDiagram
+    users ||--o| profiles : "has profile"
+    profiles ||--o{ orders : "places"
+    categories ||--o{ products : "categorizes"
+    products ||--o{ bundle_items : "contained in"
+    bundles ||--o{ bundle_items : "groups"
+    orders ||--o{ order_items : "contains"
+    products ||--o{ order_items : "referenced in"
+    coupons ||--o{ orders : "applies to"
+    users ||--o{ notification_reads : "reads"
+    notifications ||--o{ notification_reads : "tracked in"
+```
+
+### Detalle de Tablas
+
+#### 1. `profiles`
+Almacena la información de perfil asociada a los usuarios de Supabase Auth.
+* `id` (UUID, PK): Referencia a `auth.users(id)`.
+* `full_name` (TEXT): Nombre completo.
+* `avatar_url` (TEXT): Enlace a la imagen de perfil.
+* `phone` (TEXT): Teléfono de contacto.
+* `role` (TEXT): Rol de usuario (`customer` o `admin`).
+* **RLS:** El usuario puede leer y modificar únicamente su propio perfil (`auth.uid() = id`).
+* **Trigger automático:** La función `handle_new_user()` inserta un perfil en esta tabla inmediatamente después de que un usuario se registra a través de Supabase Auth.
+
+#### 2. `categories`
+Categorías de productos disponibles.
+* `id` (SERIAL, PK): Identificador único.
+* `slug` (TEXT, UNIQUE): URL amigable de la categoría.
+* `name_es` / `name_en` (TEXT): Traducción del nombre.
+* **RLS:** Lectura pública habilitada (`true`).
+
+#### 3. `products`
+Catálogo de productos de tecnología.
+* `id` (SERIAL, PK).
+* `slug` (TEXT, UNIQUE).
+* `name_es` / `name_en` (TEXT).
+* `description_es` / `description_en` (TEXT).
+* `price` (NUMERIC): Precio actual de venta.
+* `original_price` (NUMERIC): Precio anterior (tachado para ofertas).
+* `stock` (INTEGER): Unidades disponibles.
+* `image_url` (TEXT): Enlace público de la imagen del producto.
+* `category_id` (INTEGER, FK): Referencia a `categories(id)`.
+* `active` (BOOLEAN): Estado de visibilidad (soft-delete).
+* **RLS:** Lectura abierta a todo el público siempre que `active = true`.
+
+#### 4. `coupons`
+Cupones de descuento aplicables a compras.
+* `id` (SERIAL, PK).
+* `code` (TEXT, UNIQUE): Código en mayúsculas (ej: `CYBERFIX`).
+* `discount_type` (TEXT): Tipo de descuento (`percentage` o `fixed`).
+* `discount_value` (NUMERIC): Porcentaje o monto fijo de descuento.
+* `min_order_amount` (NUMERIC): Compra mínima requerida.
+* `usage_limit` / `used_count` (INTEGER): Límites de uso.
+* `user_id` (UUID, FK, Opcional): Cupón asignado exclusivamente a un usuario.
+* `active` (BOOLEAN): Estado del cupón.
+* **RLS:** Lectura pública para cupones activos cuya fecha de expiración no haya pasado.
+
+#### 5. `bundles`
+Paquetes promocionales compuestos por varios productos con descuento acumulado.
+* `id` (SERIAL, PK).
+* `name_es` / `name_en` (TEXT).
+* `slug` (TEXT, UNIQUE).
+* `price` (NUMERIC): Precio del paquete completo.
+* `original_price` (NUMERIC): Sumatoria de precios individuales sin oferta.
+* `image_url` (TEXT).
+* `active` (BOOLEAN).
+* **RLS:** Lectura pública para paquetes activos.
+
+#### 6. `bundle_items`
+Relación de productos contenidos dentro de cada paquete.
+* `id` (SERIAL, PK).
+* `bundle_id` (INTEGER, FK): Referencia a `bundles(id)` con eliminación en cascada.
+* `product_id` (INTEGER, FK): Referencia a `products(id)`.
+* `quantity` (INTEGER): Unidades del producto incluidas en el paquete.
+
+#### 7. `orders`
+Pedidos realizados por los usuarios.
+* `id` (SERIAL, PK).
+* `user_id` (UUID, FK): Referencia a `profiles(id)`.
+* `status` (TEXT): Estado del pedido (`pending`, `processing`, `shipped`, `delivered`, `cancelled`).
+* `total` (NUMERIC): Monto total de cobro.
+* `coupon_id` (INTEGER, FK): Cupón aplicado en el pedido.
+* `shipping_address` (JSONB): Datos de envío (nombre, dirección, teléfono).
+* `appointment_slot_id` (INTEGER): ID del slot de cita reservado.
+* `appointment_date` (DATE) / `appointment_time` (TEXT): Información de fecha y hora de cita.
+* `payment_method` (TEXT): Método de pago (`transfer` o `cash`).
+* **RLS:** El usuario autenticado solo puede leer sus propias órdenes (`auth.uid() = user_id`).
+
+#### 8. `order_items`
+Detalle de artículos comprados en una orden.
+* `id` (SERIAL, PK).
+* `order_id` (INTEGER, FK): Referencia a `orders(id)` con eliminación en cascada.
+* `product_id` (INTEGER, FK).
+* `quantity` (INTEGER).
+* `price_at_time` (NUMERIC): Precio histórico del producto al momento de comprar.
+* **RLS:** Lectura permitida si la orden asociada pertenece al usuario autenticado.
+
+#### 9. `appointment_slots`
+Disponibilidad de horarios para programar citas de soporte técnico o entregas.
+* `id` (SERIAL, PK).
+* `date` (DATE): Fecha del slot.
+* `start_time` / `end_time` (TIME): Horario de inicio y fin.
+* `is_active` (BOOLEAN): Estado del slot.
+* `source` (TEXT): Fuente de creación (`manual` o `automatic`).
+* **RLS:** Lectura pública para slots activos.
+
+#### 10. `notifications`
+Alertas generadas por el sistema.
+* `id` (SERIAL, PK).
+* `user_id` (UUID, FK, Opcional): Usuario de destino. Si es NULL, la notificación es global.
+* `type` (TEXT): Tipo de notificación (`general`, `order`, `promotion`).
+* `title_es` / `title_en` / `body_es` / `body_en` (TEXT): Textos localizados.
+* `link` (TEXT): Enlace de redirección.
+* **RLS:** Lectura permitida solo si la notificación es para el usuario autenticado o es global.
+
+#### 11. `notification_reads`
+Registro de lectura de notificaciones por usuario.
+* `user_id` (UUID, PK): Referencia a `profiles(id)`.
+* `notification_id` (INTEGER, PK): Referencia a `notifications(id)`.
+* `read_at` (TIMESTAMPTZ).
+* **RLS:** Inserción y lectura permitida solo para el usuario propietario.
+
+---
+
+## 📡 5. Catálogo de Endpoints de la API
+
+Las API de Next.js interactúan con Supabase mediante el rol de cliente correspondiente. A continuación, se detallan los endpoints definidos en el directorio `src/app/api/`:
+
+### Endpoints Públicos / Clientes
+
+#### `POST /api/coupons/validate`
+Valida si un cupón de descuento es aplicable al carrito actual.
+* **Body:**
+  ```json
+  {
+    "code": "CYBER20",
+    "cartTotal": 150.00
+  }
+  ```
+* **Comportamiento:**
+  1. Verifica la existencia del cupón (en mayúsculas) y que esté activo.
+  2. Valida la fecha de vigencia (`valid_until`) y límites de uso (`usage_limit`).
+  3. Verifica si el monto mínimo de compra (`min_order_amount`) se cumple.
+  4. Valida si el cupón está asignado a un usuario específico (`user_id`).
+* **Response (Válido):**
+  ```json
+  {
+    "valid": true,
+    "discount": 30.00,
+    "discountType": "percentage",
+    "couponId": 12
+  }
+  ```
+
+#### `GET /api/appointments/occupied`
+Obtiene los slots de cita ocupados para una fecha específica para bloquearlos en el selector visual.
+* **Query Params:** `?date=2026-05-25`
+* **Response:**
+  ```json
+  [2, 5, 8] // IDs de appointment_slots ya reservados y no cancelados
+  ```
+
+#### `POST /api/orders`
+Crea un nuevo pedido de compra en el sistema. Requiere sesión de usuario iniciada.
+* **Headers:** Requiere cookie de sesión válida.
+* **Body:**
+  ```json
+  {
+    "items": [
+      { "product_id": 1, "quantity": 2, "price": 45.00 }
+    ],
+    "total": 90.00,
+    "coupon_id": null,
+    "shipping_address": {
+      "fullName": "Kusanagi Motoko",
+      "phone": "555-0199",
+      "address": "Neo Tokyo Sector 9"
+    },
+    "appointment_slot_id": 3,
+    "appointment_date": "2026-05-28",
+    "appointment_time": "10:00 - 11:00",
+    "payment_method": "transfer"
+  }
+  ```
+* **Comportamiento:**
+  1. Valida los datos y la sesión mediante `supabase.auth.getUser()`.
+  2. Inserta el registro en la tabla `orders` usando el cliente administrativo (`service_role`) para omitir restricciones RLS durante la creación del flujo de venta.
+  3. Inserta los correspondientes items en la tabla `order_items`. En caso de fallo en este punto, realiza un rollback eliminando la orden creada para evitar inconsistencias.
+  4. Si existe `coupon_id`, incrementa el campo `used_count` en la tabla `coupons`.
+* **Response:** `201 Created` con el objeto del pedido insertado.
+
+#### `GET /api/notifications`
+Obtiene las notificaciones pendientes de leer del usuario actual.
+* **Response:** Lista con las notificaciones no leídas correspondientes al usuario actual o notificaciones generales.
+
+#### `PATCH /api/notifications`
+Marca una notificación específica o todas las notificaciones como leídas.
+* **Body:** `{ "id": 5 }` (si se omite `id`, se marcan todas como leídas).
+
+---
+
+### Endpoints de Administración (`/api/admin/`)
+*Todos los endpoints bajo este directorio están protegidos por middleware y por el helper `verifyAdminAccess` (requieren sesión y rol `admin`). Cuentan con un limitador de frecuencia (`rate-limit.ts`) de hasta 20 o 30 peticiones por minuto.*
+
+#### `GET /api/admin/dashboard`
+Obtiene contadores consolidados para las métricas del panel.
+* **Response:**
+  ```json
+  {
+    "products": 45,
+    "coupons": 5,
+    "orders": 120,
+    "users": 350,
+    "bundles": 8,
+    "appointments": 14 // Citas en el mes actual
+  }
+  ```
+
+#### `GET | POST | PUT | DELETE /api/admin/products`
+Administra el inventario de productos.
+* **GET:** Devuelve la lista completa de productos incluyendo el nombre de su categoría asociada.
+* **POST:** Inserta un nuevo producto.
+* **PUT:** Modifica un producto existente.
+* **DELETE:** Desactiva un producto marcándolo como `active = false` (soft-delete).
+
+#### `GET | POST | PUT | DELETE /api/admin/appointments`
+Manejo de la agenda de citas.
+* **GET:** Consulta los slots filtrados por mes/año o rango de fechas.
+* **POST:** Inserta slots de citas de forma masiva para un conjunto de fechas.
+* **PUT:** Actualiza el estado activo (`is_active`) de un slot.
+* **DELETE:** Elimina permanentemente un slot de la agenda.
+
+#### `POST /api/admin/upload-image`
+Procesa y sube imágenes de productos a Supabase Storage.
+* **Body:** `FormData` conteniendo el archivo bajo la clave `file`.
+* **Comportamiento:**
+  1. Extrae el archivo y genera un nombre aleatorio UUID para prevenir colisiones.
+  2. Crea el bucket público `product-images` si no existe.
+  3. Convierte el archivo a un buffer e invoca `.upload()`.
+  4. Obtiene y retorna el enlace público absoluto a través de `getPublicUrl()`.
+* **Response:**
+  ```json
+  { "url": "https://xxxxx.supabase.co/storage/v1/object/public/product-images/uuid.jpg" }
+  ```
+
+---
+
+## 🔒 6. Seguridad & Control de Acceso
+
+La seguridad de TechnoFix se divide en capas para salvaguardar los datos en el cliente, la API y la base de datos:
+
+### 1. Middleware Unificado (`src/proxy.ts`)
+El middleware intercepta cada petición antes de renderizar la página o ejecutar redirecciones de traducción:
+1. Valida si la ruta solicitada coincide con un listado de rutas protegidas (`/perfil`, `/checkout`, `/admin`).
+2. Si el usuario no tiene sesión activa, lo redirige al formulario de `/login` adjuntando la ruta original en el parámetro query `?redirect=...`.
+3. Si el usuario intenta entrar a `/admin` o derivados, verifica en la tabla `profiles` si el rol es igual a `"admin"`. Si no lo es, se redirige a la raíz `/` de forma silenciosa.
+
+### 2. Validación en API (`src/lib/api-auth.ts`)
+Para evitar que clientes maliciosos consulten directamente las API Routes simulando cabeceras, los endpoints sensibles ejecutan la función `verifyAdminAccess(request)`. 
+Esta función extrae las cookies seguras de la petición y realiza la llamada `supabase.auth.getUser()`. Si el token del lado del servidor es válido, se lee el perfil del usuario para validar el rol administrativo.
+
+### 3. Clientes de Supabase y Control de RLS
+Contamos con tres clientes de conexión diferenciados bajo `src/lib/supabase/`:
+
+* **`client.ts` (Browser Client):** Utilizado únicamente en componentes de React ejecutados en el cliente (`"use client"`). Se conecta con las credenciales públicas y respeta las políticas RLS.
+* **`server.ts` (Server Client):** Ejecutado en Server Components y Server Actions de Next.js. Lee y escribe cookies de sesión automáticamente para autorizar llamadas a Supabase respetando RLS.
+* **`service.ts` (Service Client):** Inicializado con la clave secreta `SUPABASE_SERVICE_ROLE_KEY`. **Bypassea por completo las políticas RLS**. Se usa exclusivamente en API de Next.js para ejecutar acciones en nombre del sistema (como crear pedidos, actualizar contadores de uso de cupones, consultar perfiles sin sesión, o inicializar buckets de almacenamiento). *Nunca se debe importar ni utilizar este cliente en componentes de cliente o archivos del navegador.*
+
+---
+
+## 🎨 7. Sistema de Diseño (Tailwind CSS v4)
+
+La aplicación implementa un diseño cyberpunk inmersivo mediante variables CSS reactivas al tema oscuro y claro definidas en [globals.css](file:///g:/Proyectos/web-technofix-solutions/src/app/globals.css).
+
+### Colores de Neon del Sistema
+* **Verde Menta Cyber (`--accent-mint`):** `#00F5A0` (Oscuro) \| `#00A878` (Claro)
+* **Cyan Tecno (`--accent-cyan`):** `#06B6D4` (Oscuro) \| `#0E7490` (Claro)
+* **Magenta Glam (`--accent-magenta`):** `#D946EF` (Oscuro) \| `#C026D3` (Claro)
+
+### Utilidades de Sombreado de Neón
+Están disponibles en Tailwind mediante directivas `@utility`:
+* `animate-pulse-glow`: Animación infinita de pulsaciones neón.
+* `filter-glow-mint` / `filter-glow-magenta`: Aplica sombras de neón suaves a textos y logotipos vectoriales.
+* `shadow-neon-mint` / `shadow-neon-magenta`: Sombras extendidas aplicadas a contenedores y botones interactivos.
+
+---
+
+## 🛒 8. Estado Global: Zustand Store
+
+El estado del carrito de compras y cupones se administra en [cartStore.ts](file:///g:/Proyectos/web-technofix-solutions/src/store/cartStore.ts) empleando el middleware `persist` para mantener el estado sincronizado con el almacenamiento local del navegador (`localStorage`).
+
+### Estructura del Carrito
+* **`items`**: Colección de objetos `CartItem` (que contienen ID de producto, cantidad, precio histórico, imagen, slug y la bandera `isBundle` para distinguir productos de paquetes de descuento).
+* **`discount`**: Monto acumulado de descuento actual restado al subtotal.
+* **`couponCode`** / **`couponId`**: Registro del cupón activo.
+
+### Métodos Principales:
+* `addItem(product)`: Agrega o incrementa la cantidad de un artículo. Compara tanto el ID del producto como la bandera `isBundle` para evitar agrupar accidentalmente artículos sueltos con paquetes promocionales.
+* `removeItem(productId, isBundle)`: Elimina un elemento específico del carrito.
+* `updateQuantity(productId, quantity, isBundle)`: Modifica la cantidad de compra. Si la cantidad baja a `0`, invoca automáticamente `removeItem`.
+* `applyCoupon(code, discount, type, couponId)`: Almacena el descuento calculado por la API y recalcula el monto final a pagar.
+
+---
+
+## 🌐 9. Internacionalización (next-intl)
+
+El proyecto cuenta con soporte bilingüe completo (español/inglés).
+
+* **Enrutamiento:** Controlado por [routing.ts](file:///g:/Proyectos/web-technofix-solutions/src/i18n/routing.ts). Utiliza el esquema de idioma opcional (`localePrefix: "as-needed"`). Si la URL no contiene idioma, se asume español por defecto (`es`), mientras que para inglés las rutas se prefijan con `/en`.
+* **Carga de Traducciones:** Realizada dinámicamente en [request.ts](file:///g:/Proyectos/web-technofix-solutions/src/i18n/request.ts). Lee los archivos JSON correspondientes desde el directorio `/messages`.
+* **Componentes:** Se utiliza `useTranslations` para traducir textos de forma reactiva y `useLocale` para identificar el idioma seleccionado actualmente en componentes de cliente.
+
+---
+
+## 🚀 10. Despliegue en Vercel & SEO
+
+### Generación Dinámica de Sitemap (`sitemap.ts`)
+Para asegurar un SEO impecable, la plataforma cuenta con una API dinámica de sitemap. La función consulta los productos y paquetes activos en Supabase usando el cliente de servicio para generar un listado xml completo con las URL bilingües de cada elemento de forma automática:
+* `/es/productos/[slug]`
+* `/en/productos/[slug]`
+* `/es/paquetes/[slug]`
+* `/en/paquetes/[slug]`
+
+### Despliegue
+Al desplegar en Vercel, recuerda configurar obligatoriamente las siguientes variables de entorno:
+1. `NEXT_PUBLIC_SUPABASE_URL`: Endpoint de tu instancia en Supabase.
+2. `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Clave anónima para consultas del cliente.
+3. `SUPABASE_SERVICE_ROLE_KEY`: Clave administrativa para bypass de RLS en API.
+4. `NEXT_PUBLIC_SITE_URL`: Dominio de producción (ej: `https://technofix.vercel.app`), necesario para inicializar enlaces en el generador de `robots.ts` y `sitemap.ts`.
+
+---
+
+## 📝 11. Convenciones y Buenas Prácticas de Código
+
+Para mantener la base de código limpia y libre de fallos durante el desarrollo, respeta siempre las siguientes convenciones:
+
+1. **Uso de "use client":** Solo declara componentes de cliente si necesitas usar hooks de estado de React (`useState`, `useEffect`), interactuar con Zustand, consumir contextos de temas/toasts o manejar eventos interactivos del navegador.
+2. **Imports Absolutos:** Utiliza siempre el alias `@/` mapeado al directorio `/src` (ej: `import { useAuth } from "@/context/AuthContext"`). Nunca utilices paths relativos complejos (`../../components/...`).
+3. **Control de RLS en Supabase:** Al modificar la estructura de base de datos en `supabase/schema.sql`, asegúrate de habilitar RLS en cada tabla y definir políticas adecuadas para clientes y administradores.
+4. **Validaciones en API:** Valida la presencia de parámetros obligatorios y el tipo de dato recibido de peticiones de usuario.
+5. **Commits Limpios:** Sigue la convención de commits descriptivos en español sobre tus cambios de código.
+
+---
+
+<div align="center">
+  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong></sub>
+</div>
