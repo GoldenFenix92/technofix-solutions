@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import { Sun, Moon, Globe, ShoppingCart, User, Menu, X } from "lucide-react";
@@ -19,13 +19,25 @@ export default function Navbar() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showCart, setShowCart] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const { getTotalItems } = useCartStore();
   const totalItems = mounted ? getTotalItems() : 0;
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -53,85 +65,108 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-bg-secondary/80 border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-1 md:gap-2">
           {/* Logo */}
           <Link href="/" className="flex items-center shrink-0">
             <Image
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt={t("brand")}
-              width={130}
-              height={36}
-              className="h-9 w-auto"
+              width={110}
+              height={30}
+              className="h-7 w-auto md:h-8"
               priority
             />
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex gap-6 text-sm font-medium">
+          {/* Navegación (tablet y escritorio) */}
+          <nav className="hidden md:flex gap-3 lg:gap-6 text-sm font-medium items-center">
             {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-accent-mint transition-colors">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="hover:text-accent-mint transition-colors whitespace-nowrap"
+              >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          {/* Desktop Icons */}
-          <div className="hidden md:flex items-center gap-2">
-            <button onClick={switchLanguage} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
-              <Globe size={18} className="text-text-secondary" />
-              <span className="text-xs font-bold uppercase text-text-secondary">
+          {/* Iconos (tablet y escritorio) */}
+          <div className="hidden md:flex items-center gap-0.5 lg:gap-2">
+            <button onClick={switchLanguage} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
+              <Globe size={16} className="text-text-secondary" />
+              <span className="text-[10px] font-bold uppercase text-text-secondary hidden lg:inline">
                 {locale === "es" ? "EN" : "ES"}
               </span>
             </button>
-            <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
-              {theme === "dark" ? <Sun size={18} className="text-text-secondary" /> : <Moon size={18} className="text-text-secondary" />}
+            <button onClick={toggleTheme} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
+              {theme === "dark" ? <Sun size={16} className="text-text-secondary" /> : <Moon size={16} className="text-text-secondary" />}
             </button>
             <NotificationBell />
-            <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
-              <ShoppingCart size={18} className="text-text-secondary" />
+            <button onClick={() => setShowCart(true)} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
+              <ShoppingCart size={16} className="text-text-secondary" />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono shadow-neon-magenta">
+                <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono shadow-neon-magenta">
                   {totalItems}
                 </span>
               )}
             </button>
+
+            {/* Menú de usuario con clic */}
             {user ? (
-              <div className="relative group">
-                <button className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-2">
-                  <User size={18} className="text-text-secondary" />
-                  <span className="text-sm font-medium text-text-primary truncate max-w-[120px]">
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-2"
+                >
+                  <User size={16} className="text-text-secondary" />
+                  <span className="text-sm font-medium text-text-primary truncate max-w-[80px] hidden lg:inline">
                     {displayName}
                   </span>
                 </button>
-                <div className="absolute right-0 mt-2 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                  <div className="p-2">
-                    <p className="px-3 py-2 text-sm text-text-secondary">{user.email}</p>
-                    <Link href="/perfil" className="block px-3 py-2 text-sm hover:bg-bg-secondary rounded-lg transition-colors">
-                      {t("profile")}
-                    </Link>
-                    {role === "admin" && (
-                      <Link href="/admin" className="block px-3 py-2 text-sm text-accent-mint hover:bg-bg-secondary rounded-lg transition-colors font-medium">
-                        {t("admin")}
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
+                    <div className="p-2">
+                      <p className="px-3 py-2 text-sm text-text-secondary">{user.email}</p>
+                      <Link
+                        href="/perfil"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block px-3 py-2 text-sm hover:bg-bg-secondary rounded-lg transition-colors"
+                      >
+                        {t("profile")}
                       </Link>
-                    )}
-                    <button
-                      onClick={async () => { await signOut(); router.push("/"); }}
-                      disabled={signingOut}
-                      className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {signingOut ? t("signingOut") : t("signOut")}
-                    </button>
+                      {role === "admin" && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-3 py-2 text-sm text-accent-mint hover:bg-bg-secondary rounded-lg transition-colors font-medium"
+                        >
+                          {t("admin")}
+                        </Link>
+                      )}
+                      <button
+                        onClick={async () => {
+                          setUserMenuOpen(false);
+                          await signOut();
+                          router.push("/");
+                        }}
+                        disabled={signingOut}
+                        className="w-full text-left px-3 py-2 text-sm text-error hover:bg-bg-secondary rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {signingOut ? t("signingOut") : t("signOut")}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             ) : (
-              <button onClick={() => setShowAuthModal(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
-                <User size={18} className="text-text-secondary" />
+              <button onClick={() => setShowAuthModal(true)} className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
+                <User size={16} className="text-text-secondary" />
               </button>
             )}
           </div>
 
-          {/* Mobile Icons + Hamburger */}
+          {/* Móvil: hamburguesa + carrito */}
           <div className="flex md:hidden items-center gap-1">
             <NotificationBell />
             <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
@@ -152,7 +187,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Menú móvil */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border-subtle bg-bg-secondary/95 backdrop-blur-lg">
             <div className="px-4 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
@@ -168,8 +203,6 @@ export default function Navbar() {
                   </Link>
                 ))}
               </nav>
-
-              {/* Enlaces de usuario en móvil */}
               {user && (
                 <div className="border-t border-border-subtle pt-3 space-y-1">
                   <Link
@@ -197,24 +230,18 @@ export default function Navbar() {
                   </button>
                 </div>
               )}
-
               <div className="border-t border-border-subtle pt-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <button onClick={switchLanguage} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
                     <Globe size={18} className="text-text-secondary" />
-                    <span className="text-xs font-bold uppercase text-text-secondary">
-                      {locale === "es" ? "EN" : "ES"}
-                    </span>
+                    <span className="text-xs font-bold uppercase text-text-secondary">{locale === "es" ? "EN" : "ES"}</span>
                   </button>
                   <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
                     {theme === "dark" ? <Sun size={18} className="text-text-secondary" /> : <Moon size={18} className="text-text-secondary" />}
                   </button>
                 </div>
                 {!user && (
-                  <button
-                    onClick={() => { setShowAuthModal(true); setMobileMenuOpen(false); }}
-                    className="text-sm text-accent-mint font-medium"
-                  >
+                  <button onClick={() => { setShowAuthModal(true); setMobileMenuOpen(false); }} className="text-sm text-accent-mint font-medium">
                     Iniciar sesión
                   </button>
                 )}

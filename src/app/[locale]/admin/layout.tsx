@@ -61,9 +61,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         />
       )}
 
-      {/* Sidebar fijo */}
+      {/* Sidebar fijo: w-64 en mobile cuando abierto, w-56 en md, w-64 en lg */}
       <aside
-        className={`w-64 bg-bg-secondary border-r border-border-subtle flex flex-col fixed md:relative inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out ${
+        className={`w-64 md:w-56 lg:w-64 bg-bg-secondary border-r border-border-subtle flex flex-col fixed md:relative inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0 md:flex`}
       >
@@ -73,7 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Image
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt="TechnoFix Admin"
-              width={160}
+              width={140}
               height={40}
               className="h-10 w-auto"
               priority
@@ -99,7 +99,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   }`}
                 >
                   <item.icon size={18} />
-                  {t(item.labelKey)}
+                  <span className="truncate">{t(item.labelKey)}</span>
                 </Link>
               );
             })}
@@ -159,7 +159,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="flex items-center justify-center gap-2 w-full px-4 py-2 bg-accent-mint/10 text-accent-mint border border-accent-mint/20 hover:border-accent-mint hover:bg-accent-mint hover:text-bg-primary hover:shadow-neon-mint transition-all rounded-xl font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
           >
             <Store size={14} />
-            {t("backToStore")}
+            <span className="truncate">{t("backToStore")}</span>
           </Link>
         </div>
       </aside>
@@ -177,7 +177,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <h1 className="text-lg font-bold font-mono text-text-primary">Admin</h1>
           <div className="w-8" />
         </div>
-        <main className="flex-1 p-4 md:p-8 bg-bg-primary overflow-y-auto">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-bg-primary overflow-y-auto">
           {children}
         </main>
       </div>
