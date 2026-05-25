@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 import "../globals.css";
+import PortraitGuard from "@/components/PortraitGuard";
 
 export const metadata: Metadata = {
   title: "TechnoFix Solutions - Tech Store",
@@ -49,6 +50,7 @@ export default async function RootLayout({
             </AuthProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
+        <PortraitGuard />
       </body>
     </html>
   );
