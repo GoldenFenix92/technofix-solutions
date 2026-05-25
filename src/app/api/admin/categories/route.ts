@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const authError = await verifyAdminAccess(request);
+    if (authError) return authError;
+
     const supabase = createServiceClient();
     const { data, error } = await supabase
       .from("categories")
@@ -18,6 +22,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const authError = await verifyAdminAccess(request);
+    if (authError) return authError;
+
     const supabase = createServiceClient();
     const body = await request.json();
     const { name_es, name_en, slug } = body;

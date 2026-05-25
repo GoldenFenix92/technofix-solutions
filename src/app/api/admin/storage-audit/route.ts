@@ -1,7 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
 
   // 1. Listar archivos del bucket
@@ -46,7 +50,10 @@ export async function GET() {
   return NextResponse.json(audit);
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { fileNames } = await request.json();
 

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
 
   const { data: profiles, error } = await supabase
@@ -11,8 +15,8 @@ export async function GET() {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers();
-  if (authError) return NextResponse.json({ error: authError.message }, { status: 500 });
+  const { data: authUsers, error: listError } = await supabase.auth.admin.listUsers();
+  if (listError) return NextResponse.json({ error: listError.message }, { status: 500 });
 
   const usersWithEmail = profiles.map((profile) => {
     const authUser = authUsers.users.find((u) => u.id === profile.id);
@@ -27,6 +31,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { email, password, full_name, phone, role } = await request.json();
 
@@ -35,14 +42,16 @@ export async function POST(request: NextRequest) {
   }
 
   // Crear usuario en auth.users
-  const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
+  const { data: authUser, error: createError } = await supabase.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
     user_metadata: { full_name, phone },
   });
 
-  if (authError) return NextResponse.json({ error: authError.message }, { status: 500 });
+  if (createError || !authUser?.user) {
+    return NextResponse.json({ error: createError?.message || "Error al crear el usuario en Auth" }, { status: 500 });
+  }
 
   // Actualizar el perfil con datos adicionales y rol
   const { error: profileError } = await supabase
@@ -56,6 +65,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { id, full_name, phone, role } = await request.json();
 
@@ -74,6 +86,9 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { id } = await request.json();
 

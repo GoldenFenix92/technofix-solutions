@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("coupons")
@@ -13,6 +17,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const body = await request.json();
   const { data, error } = await supabase.from("coupons").insert(body).select().single();
@@ -21,6 +28,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const body = await request.json();
   const { id, ...fields } = body;
@@ -35,6 +45,9 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const { id } = await request.json();
   const supabase = createServiceClient();
   const { error } = await supabase.from("coupons").update({ active: false }).eq("id", id);

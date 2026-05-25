@@ -90,6 +90,15 @@ export async function PUT(request: NextRequest) {
 
 // POST: crear una nueva orden desde el checkout (usuario autenticado)
 export async function POST(request: NextRequest) {
+  const rateLimit = checkRateLimit(
+    request.headers.get("x-forwarded-for") || "unknown",
+    5, // máximo 5 pedidos por minuto por IP para evitar spam
+    60000
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Demasiados pedidos en poco tiempo. Intenta más tarde." }, { status: 429 });
+  }
+
   // Obtener sesión del usuario usando el cliente normal (cookies)
   const normalClient = await createClient();
   const { data: { user }, error: authError } = await normalClient.auth.getUser();

@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
+  const rateLimit = checkRateLimit(
+    request.headers.get("x-forwarded-for") || "unknown",
+    15, // máximo 15 validaciones por minuto por IP
+    60000
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Demasiados intentos. Por favor espera un minuto." }, { status: 429 });
+  }
+
   const supabase = createServiceClient();
   const userSupabase = await createClient();
   const { data: { user } } = await userSupabase.auth.getUser();
