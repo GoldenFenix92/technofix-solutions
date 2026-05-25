@@ -27,7 +27,8 @@
     "noMatchesDesc": "We couldn't find any components matching your search.",
     "loadingCatalog": "Loading catalog...",
     "loadingCoupons": "Loading coupons...",
-    "loadingPromos": "Analyzing offers..."
+    "loadingPromos": "Analyzing offers...",
+    "misCitas": "My Appointments"
   },
   "auth": {
     "loginTitle": "Login",
@@ -237,7 +238,43 @@
     "saveDataPrompt": "Do you want to save this {field} to your profile?",
     "yes": "Yes",
     "no": "No",
-    "profileUpdated": "Profile updated"
+    "profileUpdated": "Profile updated",
+    "orderNotFound": "Order not found",
+    "backToAppointments": "Back to My Appointments",
+    "clientData": "Client data",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "paymentMethod": "Payment method",
+    "status": "Status",
+    "orderDate": "Order date",
+    "shippingAddress": "Shipping address",
+    "appointment": "Scheduled appointment",
+    "subtotal": "Subtotal",
+    "couponApplied": "Coupon applied",
+    "total": "Total",
+    "cash": "Cash",
+    "transfer": "Transfer",
+    "editAddress": "Address",
+    "editCity": "City",
+    "editState": "State",
+    "editZip": "ZIP Code",
+    "quantity": "Quantity:"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "noNotifications": "No notifications",
+    "markRead": "Mark read",
+    "goToLink": "Go to link",
+    "sendTest": "Send test notification",
+    "sendTestDesc": "Send a test notification to all users. It will appear in the Navbar bell.",
+    "titleField": "Title",
+    "messageField": "Message",
+    "sending": "Sending...",
+    "send": "Send test notification",
+    "sentSuccess": "Notification sent to all users",
+    "sentError": "Error sending"
   },
   "admin": {
     "sidebar": {
@@ -430,7 +467,19 @@
       "quantity": "Quantity:",
       "subtotal": "Subtotal",
       "statusUpdated": "Status updated successfully",
-      "statusError": "Error updating status"
+      "statusError": "Error updating status",
+      "editTitle": "Edit order #",
+      "appointmentDate": "Appointment date",
+      "appointmentTime": "Appointment time",
+      "address": "Address",
+      "city": "City",
+      "state": "State",
+      "zip": "ZIP Code",
+      "cancel": "Cancel",
+      "saveChanges": "Save changes",
+      "saving": "Saving...",
+      "orderUpdated": "Order updated",
+      "orderUpdateError": "Error saving"
     },
     "users": {
       "title": "Users",
@@ -488,6 +537,18 @@
       "interbankKey": "Interbank Key",
       "minPercentage": "Minimum percentage (%)",
       "acceptCash": "Accept cash"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "sendTestDesc": "Send a test notification to all users. It will appear in the Navbar bell.",
+      "titleField": "Title",
+      "messageField": "Message",
+      "sending": "Sending...",
+      "send": "Send test notification",
+      "sentSuccess": "Notification sent to all users",
+      "sentError": "Error sending",
+      "titlePlaceholder": "New coupon available",
+      "messagePlaceholder": "Take advantage of the 20% discount!"
     }
   }
 }

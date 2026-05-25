@@ -27,7 +27,8 @@
     "noMatchesDesc": "No encontramos componentes que coincidan con tu búsqueda.",
     "loadingCatalog": "Cargando catálogo...",
     "loadingCoupons": "Cargando cupones...",
-    "loadingPromos": "Analizando ofertas..."
+    "loadingPromos": "Analizando ofertas...",
+    "misCitas": "Mis Citas"
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -237,7 +238,43 @@
     "saveDataPrompt": "¿Deseas guardar este {field} en tu perfil?",
     "yes": "Sí",
     "no": "No",
-    "profileUpdated": "Perfil actualizado"
+    "profileUpdated": "Perfil actualizado",
+    "orderNotFound": "Orden no encontrada",
+    "backToAppointments": "Volver a Mis Citas",
+    "clientData": "Datos del cliente",
+    "name": "Nombre",
+    "email": "Email",
+    "phone": "Teléfono",
+    "paymentMethod": "Método de pago",
+    "status": "Estado",
+    "orderDate": "Fecha de pedido",
+    "shippingAddress": "Dirección de envío",
+    "appointment": "Cita programada",
+    "subtotal": "Subtotal",
+    "couponApplied": "Cupón aplicado",
+    "total": "Total",
+    "cash": "Efectivo",
+    "transfer": "Transferencia",
+    "editAddress": "Dirección",
+    "editCity": "Ciudad",
+    "editState": "Estado",
+    "editZip": "Código Postal",
+    "quantity": "Cantidad:"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todas leídas",
+    "noNotifications": "Sin notificaciones",
+    "markRead": "Marcar leída",
+    "goToLink": "Ir al enlace",
+    "sendTest": "Enviar notificación de prueba",
+    "sendTestDesc": "Envía una notificación de prueba a todos los usuarios. Aparecerá en la campana del Navbar.",
+    "titleField": "Título",
+    "messageField": "Mensaje",
+    "sending": "Enviando...",
+    "send": "Enviar notificación de prueba",
+    "sentSuccess": "Notificación enviada a todos los usuarios",
+    "sentError": "Error al enviar"
   },
   "admin": {
     "sidebar": {
@@ -430,7 +467,19 @@
       "quantity": "Cantidad:",
       "subtotal": "Subtotal",
       "statusUpdated": "Estado actualizado correctamente",
-      "statusError": "Error al actualizar el estado"
+      "statusError": "Error al actualizar el estado",
+      "editTitle": "Editar orden #",
+      "appointmentDate": "Fecha cita",
+      "appointmentTime": "Hora cita",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "state": "Estado",
+      "zip": "Código Postal",
+      "cancel": "Cancelar",
+      "saveChanges": "Guardar cambios",
+      "saving": "Guardando...",
+      "orderUpdated": "Orden actualizada",
+      "orderUpdateError": "Error al guardar"
     },
     "users": {
       "title": "Usuarios",
@@ -488,6 +537,18 @@
       "interbankKey": "CLABE Interbancaria",
       "minPercentage": "Porcentaje mínimo (%)",
       "acceptCash": "Aceptar efectivo"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "sendTestDesc": "Envía una notificación de prueba a todos los usuarios. Aparecerá en la campana del Navbar.",
+      "titleField": "Título",
+      "messageField": "Mensaje",
+      "sending": "Enviando...",
+      "send": "Enviar notificación de prueba",
+      "sentSuccess": "Notificación enviada a todos los usuarios",
+      "sentError": "Error al enviar",
+      "titlePlaceholder": "Nuevo cupón disponible",
+      "messagePlaceholder": "¡Aprovecha el 20% de descuento!"
     }
   }
 }

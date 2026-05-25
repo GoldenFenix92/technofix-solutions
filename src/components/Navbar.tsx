@@ -43,7 +43,7 @@ export default function Navbar() {
     { href: "/cupones", label: t("coupons") },
     { href: "/promociones", label: t("promos") },
     { href: "/paquetes", label: t("bundles") },
-    { href: "/mis-citas", label: "Mis Citas" },
+    { href: "/mis-citas", label: t("misCitas") },
   ];
 
   const displayName = fullName || (user?.email ? user.email.split("@")[0] : "");

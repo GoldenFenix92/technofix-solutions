@@ -49,7 +49,6 @@ export default function AdminOrdenes() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Modales
   const [viewModal, setViewModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [editStatus, setEditStatus] = useState("");
@@ -146,9 +145,9 @@ export default function AdminOrdenes() {
       });
       if (!res.ok) {
         const err = await res.json();
-        addToast(err.error || "Error al guardar", "error");
+        addToast(err.error || t("orderUpdateError"), "error");
       } else {
-        addToast("Orden actualizada", "success");
+        addToast(t("orderUpdated"), "success");
         fetchOrders();
         closeModals();
       }
@@ -274,8 +273,8 @@ export default function AdminOrdenes() {
         </div>
       </div>
 
-      {/* Modal de visualización (solo lectura) */}
-      <Modal isOpen={viewModal} onClose={closeModals} title={`Orden #${selectedOrder?.id}`} size="lg">
+      {/* Modal de visualización */}
+      <Modal isOpen={viewModal} onClose={closeModals} title={`${t("detailTitle")}${selectedOrder?.id}`} size="lg">
         {selectedOrder && (
           <div className="space-y-6">
             <div className="bg-bg-primary rounded-xl p-4">
@@ -323,25 +322,25 @@ export default function AdminOrdenes() {
       </Modal>
 
       {/* Modal de edición */}
-      <Modal isOpen={editModal} onClose={closeModals} title={`Editar orden #${selectedOrder?.id}`} size="lg">
+      <Modal isOpen={editModal} onClose={closeModals} title={`${t("editTitle")}${selectedOrder?.id}`} size="lg">
         {selectedOrder && (
           <div className="space-y-4">
-            <FormField label="Estado" name="status" type="select" value={editStatus}
+            <FormField label={t("status")} name="status" type="select" value={editStatus}
               onChange={(e) => setEditStatus(e.target.value)}
               options={["pending","processing","shipped","delivered","cancelled"].map(s => ({ value: s, label: t(s as any) || s }))} />
             <div className="grid grid-cols-2 gap-4">
-              <FormField label="Fecha cita" name="appointment_date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-              <FormField label="Hora cita" name="appointment_time" value={editTime} onChange={(e) => setEditTime(e.target.value)} />
+              <FormField label={t("appointmentDate")} name="appointment_date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+              <FormField label={t("appointmentTime")} name="appointment_time" value={editTime} onChange={(e) => setEditTime(e.target.value)} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField label="Teléfono" name="phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
-              <FormField label="Dirección" name="address" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
-              <FormField label="Ciudad" name="city" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
-              <FormField label="Estado" name="state" value={editState} onChange={(e) => setEditState(e.target.value)} />
-              <FormField label="Código Postal" name="zip" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
+              <FormField label={t("phone")} name="phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+              <FormField label={t("address")} name="address" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
+              <FormField label={t("city")} name="city" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
+              <FormField label={t("state")} name="state" value={editState} onChange={(e) => setEditState(e.target.value)} />
+              <FormField label={t("zip")} name="zip" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
             </div>
             <div>
-              <h3 className="font-semibold text-text-primary mb-2">Productos</h3>
+              <h3 className="font-semibold text-text-primary mb-2">{t("products")}</h3>
               <div className="space-y-2">
                 {editItems.map((item, idx) => (
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
@@ -349,7 +348,7 @@ export default function AdminOrdenes() {
                     <div className="flex-1">
                       <p className="text-sm text-text-primary">{item.products?.name_es}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-text-secondary">Cantidad:</span>
+                        <span className="text-xs text-text-secondary">{t("quantity")}</span>
                         <input type="number" min="1" value={item.quantity}
                           onChange={(e) => {
                             const newItems = [...editItems];
@@ -366,8 +365,8 @@ export default function AdminOrdenes() {
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={closeModals} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold">Cancelar</button>
-              <button onClick={handleSaveEdit} disabled={saving} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm">{saving ? "Guardando..." : "Guardar cambios"}</button>
+              <button onClick={closeModals} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold">{t("cancel")}</button>
+              <button onClick={handleSaveEdit} disabled={saving} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm">{saving ? t("saving") : t("saveChanges")}</button>
             </div>
           </div>
         )}
