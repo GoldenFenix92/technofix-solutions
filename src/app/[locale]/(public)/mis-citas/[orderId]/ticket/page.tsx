@@ -23,6 +23,7 @@ export default function TicketPage() {
 
   const [order, setOrder] = useState<any>(null);
   const [items, setItems] = useState<any[]>([]);
+  const [clientProfile, setClientProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const [showReschedule, setShowReschedule] = useState(false);
@@ -59,13 +60,26 @@ export default function TicketPage() {
         return;
       }
 
+      // Obtener items
       const { data: itemsData } = await supabase
         .from("order_items")
         .select("*, products(name_es, image_url)")
         .eq("order_id", orderData.id);
 
+      // Obtener perfil del cliente (el verdadero comprador)
+      const { data: profileData } = await supabase
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("id", orderData.user_id)
+      .single();
+
       setOrder(orderData);
       setItems(itemsData || []);
+      setClientProfile({
+        full_name: profileData?.full_name || user.email?.split("@")[0] || "N/A",
+        email: user.email || "N/A",
+        phone: profileData?.phone || orderData.shipping_address?.phone || "N/A",
+      });
       setLoading(false);
     };
     fetchOrder();
@@ -127,7 +141,7 @@ export default function TicketPage() {
         }));
         const msg = `
 🔔 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
-Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0]}
+Cliente: ${clientProfile?.full_name || clientProfile?.email || "Cliente"}
 Teléfono: ${addr.phone}
 Dirección: ${addr.address}, ${addr.city}, ${addr.state}, CP ${addr.zip}
 Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
@@ -194,8 +208,8 @@ Estado: ${updatedOrder.status}
               <User size={18} className="text-accent-mint" /> {t("clientData")}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div><p className="text-text-secondary">{t("name")}</p><p className="text-text-primary">{user?.user_metadata?.full_name || "N/A"}</p></div>
-              <div><p className="text-text-secondary">{t("email")}</p><p className="text-text-primary">{user?.email || "N/A"}</p></div>
+              <div><p className="text-text-secondary">{t("name")}</p><p className="text-text-primary">{clientProfile?.full_name || "N/A"}</p></div>
+              <div><p className="text-text-secondary">{t("email")}</p><p className="text-text-primary">{clientProfile?.email || "N/A"}</p></div>
               <div><p className="text-text-secondary">{t("phone")}</p><p className="text-text-primary">{shippingAddress.phone || "N/A"}</p></div>
               <div>
                 <p className="text-text-secondary">{t("paymentMethod")}</p>
