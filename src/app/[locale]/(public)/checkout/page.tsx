@@ -238,14 +238,14 @@ export default function CheckoutPage() {
               <h2 className="text-lg font-semibold text-text-primary mb-4">
                 {t("contactPhone")}
               </h2>
-              <div className="flex gap-3">
+              <div className="flex flex-col lg:flex-row gap-3">
                 <select
                   value={countryCode}
                   onChange={(e) => {
                     setCountryCode(e.target.value);
                     setPhone("");
                   }}
-                  className="bg-bg-primary border border-border-subtle rounded-xl px-3 py-3 text-text-primary outline-none focus:border-accent-mint cursor-pointer"
+                  className="w-full lg:w-auto bg-bg-primary border border-border-subtle rounded-xl px-3 py-3 text-text-primary outline-none focus:border-accent-mint cursor-pointer"
                 >
                   {countryCodes.map((c) => (
                     <option key={c.code} value={c.code}>
