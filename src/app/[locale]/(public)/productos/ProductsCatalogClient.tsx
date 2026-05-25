@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import ProductCard from "@/components/ProductCard";
@@ -39,19 +39,11 @@ export default function ProductsCatalogClient({
   const tc = useTranslations("productCatalog");
   const locale = useLocale();
 
-  const [products] = useState<Product[]>(initialProducts);
-  const [categories] = useState<Category[]>(initialCategories);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc">("newest");
-  const [simulatedLoading, setSimulatedLoading] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setSimulatedLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const filteredProducts = products
+  const filteredProducts = initialProducts
     .filter((product) => {
       const matchesSearch =
         product.name_es.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -67,22 +59,11 @@ export default function ProductsCatalogClient({
       return b.id - a.id;
     });
 
-  if (simulatedLoading) {
-    return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all duration-1000">
-        <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
-        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          {t("loadingCatalog")}
-        </span>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8 transition-all duration-1000">
+    <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Banner */}
-        <div className="relative rounded-3xl overflow-hidden bg-bg-secondary/40 backdrop-blur-md border border-border-subtle p-8 md:p-12 shadow-lg flex flex-col justify-center min-h-[220px] transition-all duration-1000">
+        <div className="relative rounded-3xl overflow-hidden bg-bg-secondary/40 backdrop-blur-md border border-border-subtle p-8 md:p-12 shadow-lg flex flex-col justify-center min-h-[220px]">
           <div className="absolute top-0 right-0 w-64 h-64 bg-accent-mint/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent-magenta/10 rounded-full blur-3xl pointer-events-none" />
           <h1 className="text-3xl md:text-5xl font-extrabold font-sans text-text-primary tracking-tight mb-2">
@@ -94,7 +75,7 @@ export default function ProductsCatalogClient({
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-bg-secondary/20 p-4 rounded-2xl border border-border-subtle/55 transition-all duration-1000">
+        <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-bg-secondary/20 p-4 rounded-2xl border border-border-subtle/55">
           <div className="relative grow max-w-md">
             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-text-secondary">
               <Search size={18} />
@@ -133,7 +114,7 @@ export default function ProductsCatalogClient({
           >
             {t("all")}
           </button>
-          {categories.map((cat) => {
+          {initialCategories.map((cat) => {
             const isPaquetes =
               cat.name_es.toLowerCase() === "paquetes" ||
               cat.name_en.toLowerCase() === "packages";

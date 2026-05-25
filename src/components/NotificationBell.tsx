@@ -65,13 +65,6 @@ export default function NotificationBell() {
     setExpandedId(expandedId === id ? null : id);
   };
 
-  const handleOverlayClick = () => {
-    setOpen(false);
-    if (expandedId) {
-      markAsRead(expandedId);
-    }
-  };
-
   if (!user) return null;
 
   return (
@@ -90,8 +83,16 @@ export default function NotificationBell() {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={handleOverlayClick} />
-          <div className="absolute right-0 mt-2 w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
+          {/* Overlay invisible solo para cerrar (sin bloquear otros toques) */}
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => {
+              setOpen(false);
+              if (expandedId) markAsRead(expandedId);
+            }}
+          />
+          <div className="absolute right-0 md:right-0 left-auto md:left-auto mt-2 w-72 md:w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in"
+               style={{ right: 0, left: "auto" }}>
             <div className="p-3 border-b border-border-subtle flex items-center justify-between">
               <h3 className="font-semibold text-text-primary text-sm">{t("title")}</h3>
               {unreadCount > 0 && (
@@ -100,7 +101,7 @@ export default function NotificationBell() {
                 </button>
               )}
             </div>
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-64 md:max-h-80 overflow-y-auto">
               {notifications.length === 0 ? (
                 <p className="text-text-secondary text-sm text-center py-4">{t("noNotifications")}</p>
               ) : (

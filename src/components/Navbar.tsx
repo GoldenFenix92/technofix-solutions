@@ -31,12 +31,14 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const switchLanguage = () => {
     const newLocale = locale === "es" ? "en" : "es";
     router.replace(pathname, { locale: newLocale });
   };
-
-  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const navLinks = [
     { href: "/productos", label: t("products") },
@@ -53,19 +55,19 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-bg-secondary/80 border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex items-center shrink-0">
             <Image
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt={t("brand")}
-              width={140}
-              height={40}
-              className="h-10 w-auto"
+              width={130}
+              height={36}
+              className="h-9 w-auto"
               priority
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex gap-8 text-sm font-medium">
+          <nav className="hidden md:flex gap-6 text-sm font-medium">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className="hover:text-accent-mint transition-colors">
                 {link.label}
@@ -74,19 +76,19 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop Icons */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2">
             <button onClick={switchLanguage} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
-              <Globe size={20} className="text-text-secondary" />
+              <Globe size={18} className="text-text-secondary" />
               <span className="text-xs font-bold uppercase text-text-secondary">
                 {locale === "es" ? "EN" : "ES"}
               </span>
             </button>
             <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
-              {theme === "dark" ? <Sun size={20} className="text-text-secondary" /> : <Moon size={20} className="text-text-secondary" />}
+              {theme === "dark" ? <Sun size={18} className="text-text-secondary" /> : <Moon size={18} className="text-text-secondary" />}
             </button>
             <NotificationBell />
-            <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative cursor-pointer">
-              <ShoppingCart size={20} className="text-text-secondary" />
+            <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
+              <ShoppingCart size={18} className="text-text-secondary" />
               {totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono shadow-neon-magenta">
                   {totalItems}
@@ -96,7 +98,7 @@ export default function Navbar() {
             {user ? (
               <div className="relative group">
                 <button className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-2">
-                  <User size={20} className="text-text-secondary" />
+                  <User size={18} className="text-text-secondary" />
                   <span className="text-sm font-medium text-text-primary truncate max-w-[120px]">
                     {displayName}
                   </span>
@@ -124,15 +126,15 @@ export default function Navbar() {
               </div>
             ) : (
               <button onClick={() => setShowAuthModal(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
-                <User size={20} className="text-text-secondary" />
+                <User size={18} className="text-text-secondary" />
               </button>
             )}
           </div>
 
           {/* Mobile Icons + Hamburger */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex md:hidden items-center gap-1">
             <NotificationBell />
-            <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative cursor-pointer">
+            <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
               {totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono">
@@ -140,48 +142,79 @@ export default function Navbar() {
                 </span>
               )}
             </button>
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors cursor-pointer" aria-label="Menú">
-              {mobileMenuOpen ? <X size={24} className="text-text-secondary" /> : <Menu size={24} className="text-text-secondary" />}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-lg hover:bg-bg-elevated transition-colors"
+              aria-label="Menú"
+            >
+              {mobileMenuOpen ? <X size={22} className="text-text-secondary" /> : <Menu size={22} className="text-text-secondary" />}
             </button>
           </div>
         </div>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border-subtle bg-bg-secondary/95 backdrop-blur-lg animate-slide-in">
-            <div className="px-4 py-4 space-y-4">
-              <nav className="flex flex-col gap-2">
+          <div className="md:hidden border-t border-border-subtle bg-bg-secondary/95 backdrop-blur-lg">
+            <div className="px-4 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
+              <nav className="flex flex-col gap-1">
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={closeMobileMenu}
-                    className="px-3 py-2 rounded-lg text-sm font-medium text-text-primary hover:bg-bg-elevated transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-text-primary hover:bg-bg-elevated transition-colors"
                   >
                     {link.label}
                   </Link>
                 ))}
               </nav>
 
+              {/* Enlaces de usuario en móvil */}
+              {user && (
+                <div className="border-t border-border-subtle pt-3 space-y-1">
+                  <Link
+                    href="/perfil"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm text-text-primary hover:bg-bg-elevated transition-colors"
+                  >
+                    {t("profile")}
+                  </Link>
+                  {role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block px-3 py-2 rounded-lg text-sm text-accent-mint font-medium hover:bg-bg-elevated transition-colors"
+                    >
+                      {t("admin")}
+                    </Link>
+                  )}
+                  <button
+                    onClick={async () => { await signOut(); setMobileMenuOpen(false); router.push("/"); }}
+                    disabled={signingOut}
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm text-error hover:bg-bg-elevated transition-colors"
+                  >
+                    {signingOut ? t("signingOut") : t("signOut")}
+                  </button>
+                </div>
+              )}
+
               <div className="border-t border-border-subtle pt-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <button onClick={switchLanguage} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
                     <Globe size={18} className="text-text-secondary" />
-                    <span className="text-xs font-bold uppercase text-text-secondary">{locale === "es" ? "EN" : "ES"}</span>
+                    <span className="text-xs font-bold uppercase text-text-secondary">
+                      {locale === "es" ? "EN" : "ES"}
+                    </span>
                   </button>
                   <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
                     {theme === "dark" ? <Sun size={18} className="text-text-secondary" /> : <Moon size={18} className="text-text-secondary" />}
                   </button>
                 </div>
-                {user ? (
-                  <div className="flex items-center gap-2">
-                    <Link href="/perfil" onClick={closeMobileMenu} className="text-sm text-text-primary hover:text-accent-mint transition-colors">{t("profile")}</Link>
-                    <button onClick={async () => { await signOut(); closeMobileMenu(); router.push("/"); }} disabled={signingOut} className="text-sm text-error hover:text-red-400 transition-colors">
-                      {signingOut ? t("signingOut") : t("signOut")}
-                    </button>
-                  </div>
-                ) : (
-                  <button onClick={() => { setShowAuthModal(true); closeMobileMenu(); }} className="text-sm text-accent-mint font-medium">
+                {!user && (
+                  <button
+                    onClick={() => { setShowAuthModal(true); setMobileMenuOpen(false); }}
+                    className="text-sm text-accent-mint font-medium"
+                  >
                     Iniciar sesión
                   </button>
                 )}

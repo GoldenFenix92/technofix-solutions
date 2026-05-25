@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 import "../globals.css";
+import MobileDebugPanel from "@/components/MobileDebugPanel";
 
 export const metadata: Metadata = {
   title: "TechnoFix Solutions - Tech Store",
@@ -49,6 +50,7 @@ export default async function RootLayout({
             </AuthProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
+        <MobileDebugPanel />
       </body>
     </html>
   );
