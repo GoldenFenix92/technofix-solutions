@@ -8,7 +8,7 @@ import { useToast } from "@/context/ToastContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { Calendar, Clock, Eye, Edit3, Trash2 } from "lucide-react";
+import { Calendar, Clock, Eye, Edit3, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getWhatsAppLink } from "@/lib/notifications";
@@ -152,15 +152,15 @@ Estado: ${updatedOrder.status}
   const isFinal = (status: string) => ["delivered", "cancelled"].includes(status);
 
   if (authLoading || simulatedLoading) {
-    return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all">
-        <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
-        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          {t("loading")}
-        </span>
-      </div>
-    );
-  }
+  return (
+    <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
+      <Loader2 size={40} className="text-accent-mint animate-spin shadow-neon-mint" />
+      <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
+        {t("loading")} // "Cargando..." / "Loading..."
+      </span>
+    </div>
+  );
+}
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">

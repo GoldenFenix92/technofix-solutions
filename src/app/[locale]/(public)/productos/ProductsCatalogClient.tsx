@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import ProductCard from "@/components/ProductCard";
-import { Search, SlidersHorizontal, ArrowUpDown } from "lucide-react";
+import { Search, SlidersHorizontal, ArrowUpDown, Loader2 } from "lucide-react";
 
 interface Product {
   id: number;
@@ -42,6 +42,12 @@ export default function ProductsCatalogClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc">("newest");
+  const [simulatedLoading, setSimulatedLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSimulatedLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredProducts = initialProducts
     .filter((product) => {
@@ -59,6 +65,17 @@ export default function ProductsCatalogClient({
       return b.id - a.id;
     });
 
+  if (simulatedLoading) {
+    return (
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
+        <Loader2 size={40} className="text-accent-mint animate-spin shadow-neon-mint" />
+        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
+          {t("loadingCatalog")}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-10">
@@ -69,9 +86,7 @@ export default function ProductsCatalogClient({
           <h1 className="text-3xl md:text-5xl font-extrabold font-sans text-text-primary tracking-tight mb-2">
             {tc("bannerTitle")} <span className="text-accent-mint font-mono text-glow">{tc("bannerTitle")}</span>
           </h1>
-          <p className="text-text-secondary text-sm md:text-lg max-w-xl">
-            {tc("bannerDesc")}
-          </p>
+          <p className="text-text-secondary text-sm md:text-lg max-w-xl">{tc("bannerDesc")}</p>
         </div>
 
         {/* Filters */}
@@ -116,8 +131,7 @@ export default function ProductsCatalogClient({
           </button>
           {initialCategories.map((cat) => {
             const isPaquetes =
-              cat.name_es.toLowerCase() === "paquetes" ||
-              cat.name_en.toLowerCase() === "packages";
+              cat.name_es.toLowerCase() === "paquetes" || cat.name_en.toLowerCase() === "packages";
             if (isPaquetes) {
               return (
                 <Link

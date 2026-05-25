@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import CouponCard from "@/components/CouponCard";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 interface Coupon {
   id: number;
@@ -19,6 +19,23 @@ interface Coupon {
 export default function CuponesClient({ initialCoupons }: { initialCoupons: Coupon[] }) {
   const t = useTranslations("coupon");
   const tc = useTranslations("common");
+  const [simulatedLoading, setSimulatedLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSimulatedLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (simulatedLoading) {
+    return (
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
+        <Loader2 size={40} className="text-accent-cyan animate-spin shadow-neon-mint" />
+        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
+          {tc("loadingCoupons")}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
@@ -30,9 +47,7 @@ export default function CuponesClient({ initialCoupons }: { initialCoupons: Coup
           <h1 className="text-3xl md:text-5xl font-extrabold font-sans text-text-primary tracking-tight mb-2">
             {t("bannerTitle")} <span className="text-accent-cyan font-mono text-glow">{t("bannerTitle")}</span>
           </h1>
-          <p className="text-text-secondary text-sm md:text-lg max-w-xl">
-            {t("bannerDesc")}
-          </p>
+          <p className="text-text-secondary text-sm md:text-lg max-w-xl">{t("bannerDesc")}</p>
         </div>
 
         {/* Coupon Grid */}
