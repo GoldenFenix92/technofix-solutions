@@ -16,7 +16,9 @@
 
 - 🎨 Diseño cyberpunk con modo claro/oscuro
 - 🌐 Internacionalización completa (español/inglés)
-- 🛒 Carrito de compras con cupones de descuento
+- 📦 **Variaciones de Productos**: Múltiples variaciones bilingües con asignación de precios absolutos independientes y opción de precio base estándar.
+- 🏷️ **Tags de Detalle Administrables**: Etiquetas inferiores de envío, garantía y devolución personalizables individualmente por producto y paquete desde el administrador.
+- 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
 - 📅 Sistema de citas con calendario interactivo
 - 💳 Múltiples métodos de pago (transferencia, efectivo)
 - 📱 Totalmente responsive (móvil, tablet, escritorio)

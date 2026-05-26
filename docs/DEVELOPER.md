@@ -133,12 +133,17 @@ Catálogo de productos de tecnología.
 * `slug` (TEXT, UNIQUE).
 * `name_es` / `name_en` (TEXT).
 * `description_es` / `description_en` (TEXT).
-* `price` (NUMERIC): Precio actual de venta.
+* `price` (NUMERIC): Precio base de venta (aplica cuando no se selecciona variante).
 * `original_price` (NUMERIC): Precio anterior (tachado para ofertas).
 * `stock` (INTEGER): Unidades disponibles.
 * `image_url` (TEXT): Enlace público de la imagen del producto.
 * `category_id` (INTEGER, FK): Referencia a `categories(id)`.
 * `active` (BOOLEAN): Estado de visibilidad (soft-delete).
+* `has_variations` (BOOLEAN): Indica si el producto tiene variaciones de precio habilitadas. Cuando es `true`, el botón "Añadir al carrito" del catálogo redirige al detalle del producto para que el usuario seleccione una variante.
+* `variations` (JSONB): Array de objetos con la estructura `{ id, name_es, name_en, price_modifier }`. El campo `price_modifier` representa el **precio absoluto** de la variante (no un incremento sobre el precio base). Ejemplo: `[{"id": "abc123", "name_es": "5 GB", "name_en": "5 GB", "price_modifier": 299.00}]`.
+* `tag_shipping_es` / `tag_shipping_en` (TEXT): Etiqueta personalizada de envío mostrada en el detalle del producto. Si está vacía, se usa el valor por defecto del diccionario de traducción.
+* `tag_warranty_es` / `tag_warranty_en` (TEXT): Etiqueta personalizada de garantía con fallback al valor estándar.
+* `tag_return_es` / `tag_return_en` (TEXT): Etiqueta personalizada de devolución con fallback al valor estándar.
 * **RLS:** Lectura abierta a todo el público siempre que `active = true`.
 
 #### 4. `coupons`
@@ -162,6 +167,9 @@ Paquetes promocionales compuestos por varios productos con descuento acumulado.
 * `original_price` (NUMERIC): Sumatoria de precios individuales sin oferta.
 * `image_url` (TEXT).
 * `active` (BOOLEAN).
+* `tag_label_1_es` / `tag_label_1_en` (TEXT): Primera etiqueta personalizada del detalle del paquete (fallback: "Mejor Precio" / "Best Price").
+* `tag_label_2_es` / `tag_label_2_en` (TEXT): Segunda etiqueta personalizada (fallback: "Calidad Premium" / "Premium Quality").
+* `tag_label_3_es` / `tag_label_3_en` (TEXT): Tercera etiqueta personalizada (fallback: "Combo Exclusivo" / "Exclusive Combo").
 * **RLS:** Lectura pública para paquetes activos.
 
 #### 6. `bundle_items`
@@ -191,6 +199,7 @@ Detalle de artículos comprados en una orden.
 * `product_id` (INTEGER, FK).
 * `quantity` (INTEGER).
 * `price_at_time` (NUMERIC): Precio histórico del producto al momento de comprar.
+* `selected_variation` (JSONB, Nullable): Copia del objeto de variación seleccionada al momento de la compra (`{ id, name_es, name_en, price_modifier }`). Preserva la integridad histórica del precio incluso si la variante del producto es modificada o eliminada posteriormente. Es `NULL` cuando el producto se compró al precio base estándar.
 * **RLS:** Lectura permitida si la orden asociada pertenece al usuario autenticado.
 
 #### 9. `appointment_slots`
@@ -436,14 +445,20 @@ Están disponibles en Tailwind mediante directivas `@utility`:
 El estado del carrito de compras y cupones se administra en [cartStore.ts](file:///g:/Proyectos/web-technofix-solutions/src/store/cartStore.ts) empleando el middleware `persist` para mantener el estado sincronizado con el almacenamiento local del navegador (`localStorage`).
 
 ### Estructura del Carrito
-* **`items`**: Colección de objetos `CartItem` (que contienen ID de producto, cantidad, precio histórico, imagen, slug y la bandera `isBundle` para distinguir productos de paquetes de descuento).
+* **`items`**: Colección de objetos `CartItem` que contienen: ID de producto, cantidad, precio (absoluto), imagen, slug, la bandera `isBundle` para distinguir productos de paquetes, y opcionalmente `selectedVariation` con la variante elegida.
 * **`discount`**: Monto acumulado de descuento actual restado al subtotal.
 * **`couponCode`** / **`couponId`**: Registro del cupón activo.
 
+### Identificación Única de Ítems (Variaciones)
+El carrito identifica cada ítem de forma única mediante la combinación de tres claves: `product_id`, `isBundle` y `selectedVariation?.id`. Esto permite que **el mismo producto con diferentes variaciones coexista como ítems independientes** en el carrito. Por ejemplo, un servicio de respaldo con variante "5 GB" y otro con variante "10 GB" se muestran y gestionan por separado.
+
+### Cálculo del Precio por Variante
+Cuando un producto tiene variaciones habilitadas (`has_variations: true`), el precio almacenado en el carrito es el **precio absoluto de la variante** (`price_modifier`), **no** una suma sobre el precio base. Si el usuario selecciona la opción "Estándar (Base)", se utiliza el `price` original del producto. Esta lógica se implementa en `AddToCartSection` y `ProductDetailClient`.
+
 ### Métodos Principales:
-* `addItem(product)`: Agrega o incrementa la cantidad de un artículo. Compara tanto el ID del producto como la bandera `isBundle` para evitar agrupar accidentalmente artículos sueltos con paquetes promocionales.
-* `removeItem(productId, isBundle)`: Elimina un elemento específico del carrito.
-* `updateQuantity(productId, quantity, isBundle)`: Modifica la cantidad de compra. Si la cantidad baja a `0`, invoca automáticamente `removeItem`.
+* `addItem(product)`: Agrega o incrementa la cantidad de un artículo. Compara el ID del producto, la bandera `isBundle` y el `selectedVariation?.id` para determinar si el ítem ya existe en el carrito.
+* `removeItem(productId, isBundle, selectedVariationId)`: Elimina un elemento específico del carrito identificado por su combinación única de claves.
+* `updateQuantity(productId, quantity, isBundle, selectedVariationId)`: Modifica la cantidad de compra. Si la cantidad baja a `0`, invoca automáticamente `removeItem`.
 * `applyCoupon(code, discount, type, couponId)`: Almacena el descuento calculado por la API y recalcula el monto final a pagar.
 
 ---
