@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
@@ -31,6 +31,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
   const router = useRouter();
+
+  // Guardar el usuario en un ref para evitar ciclos de render y dependencias circulares en useEffect
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
 
   useEffect(() => {
     let active = true;
@@ -94,7 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: authListener } = supabase.auth.onAuthStateChange(
       async (event, currentSession) => {
         try {
-          const prevUser = user;
+          const prevUser = userRef.current;
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
           
@@ -126,7 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       active = false;
       authListener.subscription.unsubscribe();
     };
-  }, [supabase, user, router]);
+  }, [supabase, router]);
 
   const signInWithEmail = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
