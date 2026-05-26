@@ -299,7 +299,8 @@
       "generate": "Generar script",
       "preview": "Vista previa",
       "copy": "Copiar",
-      "download": "Descargar"
+      "download": "Descargar",
+      "selectAll": "Seleccionar todas"
     },
     "sidebar": {
       "dashboard": "Dashboard",

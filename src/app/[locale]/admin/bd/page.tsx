@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
-import { Database, Play, Download, FileCode, AlertTriangle, Copy, Eye } from "lucide-react";
+import { Database, Play, Download, FileCode, AlertTriangle, Copy, Eye, CheckSquare } from "lucide-react";
 
 interface TableMeta {
   name: string;
@@ -20,7 +20,7 @@ export default function AdminBD() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [tables, setTables] = useState<TableMeta[]>([]);
-  const [selectedTable, setSelectedTable] = useState("");
+  const [selectedTables, setSelectedTables] = useState<Set<string>>(new Set());
   const [exportType, setExportType] = useState<"ddl" | "dml">("ddl");
   const [exporting, setExporting] = useState(false);
   const [previewScript, setPreviewScript] = useState("");
@@ -61,8 +61,26 @@ export default function AdminBD() {
     setLoading(false);
   };
 
+  const toggleTable = (tableName: string) => {
+    const next = new Set(selectedTables);
+    if (next.has(tableName)) {
+      next.delete(tableName);
+    } else {
+      next.add(tableName);
+    }
+    setSelectedTables(next);
+  };
+
+  const selectAll = () => {
+    if (selectedTables.size === tables.length) {
+      setSelectedTables(new Set());
+    } else {
+      setSelectedTables(new Set(tables.map((tbl) => tbl.name)));
+    }
+  };
+
   const handleExport = async () => {
-    if (!selectedTable) return;
+    if (selectedTables.size === 0) return;
     setExporting(true);
     setPreviewScript("");
     setShowPreview(false);
@@ -70,7 +88,10 @@ export default function AdminBD() {
       const res = await fetch("/api/admin/database/export", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ table: selectedTable, type: exportType }),
+        body: JSON.stringify({
+          tables: [...selectedTables],
+          type: exportType,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -92,7 +113,7 @@ export default function AdminBD() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${selectedTable}_${exportType}.sql`;
+    a.download = `export_${exportType}.sql`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -130,28 +151,45 @@ export default function AdminBD() {
         <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
       </div>
 
-      {/* Sección de exportación */}
+      {/* Sección de exportación con checkboxes */}
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4 mb-8">
         <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
-          <FileCode size={20} className="text-accent-cyan" />
+          <CheckSquare size={20} className="text-accent-cyan" />
           {t("exportTitle")}
         </h2>
-        <div className="flex flex-wrap items-end gap-4">
-          <div>
-            <label className="block text-xs text-text-secondary mb-1">{t("table")}</label>
-            <select
-              value={selectedTable}
-              onChange={(e) => setSelectedTable(e.target.value)}
-              className="bg-bg-primary border border-border-subtle rounded-xl px-3 py-2 text-text-primary text-sm outline-none focus:border-accent-mint"
+
+        {/* Checkbox "Seleccionar todas" */}
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={tables.length > 0 && selectedTables.size === tables.length}
+            onChange={selectAll}
+            className="rounded accent-accent-mint"
+          />
+          <span className="text-sm text-text-primary font-medium">{t("selectAll")}</span>
+        </div>
+
+        {/* Lista de tablas con checkboxes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-60 overflow-y-auto pr-2">
+          {tables.map((tbl) => (
+            <label
+              key={tbl.name}
+              className="flex items-center gap-2 cursor-pointer hover:bg-bg-primary/50 rounded-lg p-2 transition-colors"
             >
-              <option value="">{t("selectTable")}</option>
-              {tables.map((tbl) => (
-                <option key={tbl.name} value={tbl.name}>
-                  {tbl.name} ({tbl.size})
-                </option>
-              ))}
-            </select>
-          </div>
+              <input
+                type="checkbox"
+                checked={selectedTables.has(tbl.name)}
+                onChange={() => toggleTable(tbl.name)}
+                className="rounded accent-accent-mint"
+              />
+              <span className="text-sm text-text-primary">{tbl.name}</span>
+              <span className="text-xs text-text-secondary">({tbl.size})</span>
+            </label>
+          ))}
+        </div>
+
+        {/* Selección de tipo y botón exportar */}
+        <div className="flex flex-wrap items-end gap-4">
           <div>
             <label className="block text-xs text-text-secondary mb-1">{t("type")}</label>
             <select
@@ -165,7 +203,7 @@ export default function AdminBD() {
           </div>
           <button
             onClick={handleExport}
-            disabled={exporting || !selectedTable}
+            disabled={exporting || selectedTables.size === 0}
             className="px-4 py-2 bg-accent-cyan text-white rounded-xl hover:shadow-neon-mint transition-all disabled:opacity-50 flex items-center gap-2"
           >
             <Eye size={16} />
@@ -202,7 +240,7 @@ export default function AdminBD() {
         )}
       </div>
 
-      {/* Consultas SQL */}
+      {/* Consultas SQL (sin cambios) */}
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
         <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
           <Play size={20} className="text-accent-mint" />
