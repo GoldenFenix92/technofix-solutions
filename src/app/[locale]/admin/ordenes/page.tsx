@@ -16,6 +16,12 @@ interface OrderItem {
     name_es: string;
     image_url?: string;
   };
+  selected_variation?: {
+    id: string;
+    name_es: string;
+    name_en: string;
+    price_modifier: number;
+  } | null;
 }
 
 interface Order {
@@ -239,7 +245,7 @@ export default function AdminOrdenes() {
                         {order.profiles?.phone && <p className="text-text-secondary text-xs">{order.profiles.phone}</p>}
                       </div>
                     </td>
-                    <td className="p-3 text-text-primary font-medium">${order.total.toFixed(2)}</td>
+                    <td className="p-3 text-text-primary font-medium">${order.total.toFixed(2)} MXN</td>
                     <td className="p-3">
                       {order.coupons ? <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span> : <span className="text-text-secondary">—</span>}
                     </td>
@@ -302,19 +308,24 @@ export default function AdminOrdenes() {
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
                     <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png") : item.products.image_url} alt={item.products?.name_es} className="w-12 h-12 object-cover rounded-lg" />
                     <div className="flex-1">
-                      <p className="text-text-primary text-sm">{item.products?.name_es}</p>
-                      <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × ${item.price_at_time}</p>
+                      <p className="text-text-primary text-sm font-semibold">{item.products?.name_es}</p>
+                      {item.selected_variation && (
+                        <p className="text-[11px] text-accent-cyan font-semibold">
+                          Var: {item.selected_variation.name_es} ({item.selected_variation.name_en})
+                        </p>
+                      )}
+                      <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × ${item.price_at_time} MXN</p>
                     </div>
-                    <p className="font-medium text-text-primary">${(item.quantity * item.price_at_time).toFixed(2)}</p>
+                    <p className="font-medium text-text-primary">${(item.quantity * item.price_at_time).toFixed(2)} MXN</p>
                   </div>
                 ))}
               </div>
             </div>
             <div className="bg-bg-primary rounded-xl p-4">
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between text-text-secondary"><span>{t("subtotal")}</span><span>${selectedOrder.total.toFixed(2)}</span></div>
-                {selectedOrder.coupons && <div className="flex justify-between text-accent-cyan"><span>{t("coupon")}: {selectedOrder.coupons.code}</span><span>{selectedOrder.coupons.discount_type === "percentage" ? `${selectedOrder.coupons.discount_value}%` : `$${selectedOrder.coupons.discount_value}`}</span></div>}
-                <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle"><span>{t("total")}</span><span className="text-accent-mint">${selectedOrder.total.toFixed(2)}</span></div>
+                <div className="flex justify-between text-text-secondary"><span>{t("subtotal")}</span><span>${selectedOrder.total.toFixed(2)} MXN</span></div>
+                {selectedOrder.coupons && <div className="flex justify-between text-accent-cyan"><span>{t("coupon")}: {selectedOrder.coupons.code}</span><span>{selectedOrder.coupons.discount_type === "percentage" ? `${selectedOrder.coupons.discount_value}%` : `$${selectedOrder.coupons.discount_value} MXN`}</span></div>}
+                <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle"><span>{t("total")}</span><span className="text-accent-mint">${selectedOrder.total.toFixed(2)} MXN</span></div>
               </div>
             </div>
           </div>

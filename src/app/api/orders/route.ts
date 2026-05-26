@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
         order.coupon_id
           ? supabase.from("coupons").select("code, discount_type, discount_value").eq("id", order.coupon_id).single()
           : Promise.resolve({ data: null }),
-        supabase.from("order_items").select("id, quantity, price_at_time, products(name_es, image_url)").eq("order_id", order.id),
+        supabase.from("order_items").select("id, quantity, price_at_time, selected_variation, products(name_es, image_url)").eq("order_id", order.id),
       ]);
       return {
         ...order,
@@ -146,6 +146,7 @@ export async function POST(request: NextRequest) {
     product_id: item.product_id,
     quantity: item.quantity,
     price_at_time: item.price,
+    selected_variation: item.selectedVariation || null,
   }));
 
   const { error: itemsError } = await serviceClient.from("order_items").insert(orderItems);

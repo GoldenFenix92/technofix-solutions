@@ -430,7 +430,13 @@
       "saveError": "Error saving product",
       "deleteError": "Error deactivating product",
       "categoryCreated": "Category created successfully",
-      "categoryError": "Error creating category"
+      "categoryError": "Error creating category",
+      "hasVariations": "Has variations?",
+      "variationsLabel": "Product Variations",
+      "addVariation": "+ Add variation",
+      "variationNameEs": "Name (ES)",
+      "variationNameEn": "Name (EN)",
+      "priceModifier": "Price modifier (MXN)"
     },
     "coupons": {
       "title": "Coupons",

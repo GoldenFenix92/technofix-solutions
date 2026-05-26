@@ -1,11 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useTheme } from "@/context/ThemeContext";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X } from "lucide-react";
 import AddToCartSection from "@/components/AddToCartSection";
+
+interface Variation {
+  id: string;
+  name_es: string;
+  name_en: string;
+  price_modifier: number;
+}
 
 interface Product {
   id: number;
@@ -19,12 +27,20 @@ interface Product {
   stock: number;
   image_url?: string | null;
   categories?: { name_es: string } | null;
+  has_variations: boolean;
+  variations: Variation[];
 }
 
 export default function ProductDetailClient({ product }: { product: Product }) {
   const t = useTranslations("product");
   const locale = useLocale();
   const { theme } = useTheme();
+
+  const [selectedVariation, setSelectedVariation] = useState<Variation | null>(
+    product.has_variations && product.variations?.length > 0 ? product.variations[0] : null
+  );
+
+  const currentPrice = product.price + (selectedVariation?.price_modifier || 0);
 
   let hasDiscount = false;
   let discountPercent = 0;
@@ -117,11 +133,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </div>
               <div className="flex items-baseline gap-3 py-2">
                 <span className="text-3xl font-extrabold text-text-primary font-mono tracking-tight">
-                  ${product.price}
+                  ${currentPrice.toFixed(2)} <span className="text-sm font-semibold text-text-secondary">MXN</span>
                 </span>
                 {hasDiscount && (
                   <span className="text-lg text-text-secondary line-through font-mono">
-                    ${product.original_price!.toFixed(2)}
+                    ${product.original_price!.toFixed(2)} <span className="text-xs">MXN</span>
                   </span>
                 )}
               </div>
@@ -148,8 +164,36 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 </p>
               </div>
             </div>
+            {product.has_variations && product.variations && product.variations.length > 0 && (
+              <div className="space-y-3 pt-4 border-t border-border-subtle/50">
+                <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
+                  {locale === "en" ? "Select variation:" : "Selecciona una variación:"}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {product.variations.map((v) => {
+                    const diff = v.price_modifier;
+                    const diffText = diff > 0 ? `(+$${diff} MXN)` : diff < 0 ? `(-$${Math.abs(diff)} MXN)` : "";
+                    const name = locale === "en" ? v.name_en : v.name_es;
+                    const isSelected = selectedVariation?.id === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        onClick={() => setSelectedVariation(v)}
+                        className={`px-3 py-2 rounded-xl text-xs font-semibold border-2 transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-accent-mint bg-accent-mint/10 text-accent-mint shadow-[0_0_10px_var(--accent-mint-glow)]"
+                            : "border-border-subtle text-text-secondary hover:border-accent-cyan hover:text-text-primary"
+                        }`}
+                      >
+                        {name} {diffText}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <div className="pt-6 border-t border-border-subtle/50">
-              <AddToCartSection product={product} />
+              <AddToCartSection product={product} selectedVariation={selectedVariation || undefined} />
             </div>
             <div className="grid grid-cols-3 gap-2 text-center pt-6">
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">

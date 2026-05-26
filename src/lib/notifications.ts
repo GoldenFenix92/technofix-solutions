@@ -1,7 +1,8 @@
 export function generateTicketText(order: any, items: any[], shippingAddress: any, appointmentDate?: string, appointmentTime?: string) {
-  const itemsText = items.map((item: any) =>
-    `${item.quantity}x ${item.name} - $${(item.quantity * item.price).toFixed(2)}`
-  ).join("\n");
+  const itemsText = items.map((item: any) => {
+    const varText = item.selectedVariation ? ` [Var: ${item.selectedVariation.name_es}]` : "";
+    return `${item.quantity}x ${item.name}${varText} - $${(item.quantity * item.price).toFixed(2)} MXN`;
+  }).join("\n");
 
   return `
 🧾 TECHNOFIX SOLUTIONS - NUEVO PEDIDO
@@ -14,7 +15,7 @@ Cita: ${appointmentDate ? new Date(appointmentDate + "T00:00:00").toLocaleDateSt
 -----------------------------------------------
 ${itemsText}
 -----------------------------------------------
-Total: $${order.total?.toFixed(2) || "N/A"}
+Total: $${order.total?.toFixed(2) || "N/A"} MXN
 ${order.coupon_id ? "Cupón aplicado" : ""}
 Estado: pendiente
 Gracias por tu compra. TechnoFix Solutions.
@@ -22,9 +23,12 @@ Gracias por tu compra. TechnoFix Solutions.
 }
 
 export function generateTicketTextFromOrder(order: any, items: any[], shippingAddress: any) {
-  const itemsText = items.map((item: any) =>
-    `${item.quantity}x ${item.name} - $${(item.quantity * item.price).toFixed(2)}`
-  ).join("\n");
+  const itemsText = items.map((item: any) => {
+    const selectedVar = item.selected_variation || item.selectedVariation;
+    const varText = selectedVar ? ` [Var: ${selectedVar.name_es}]` : "";
+    const name = item.products?.name_es || item.name;
+    return `${item.quantity}x ${name}${varText} - $${(item.quantity * item.price_at_time || item.quantity * item.price).toFixed(2)} MXN`;
+  }).join("\n");
 
   return `
 🧾 TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
@@ -38,7 +42,7 @@ Método de pago: ${order.payment_method || "Transferencia"}
 -----------------------------------------------
 ${itemsText}
 -----------------------------------------------
-Total: $${order.total.toFixed(2)}
+Total: $${order.total.toFixed(2)} MXN
 ${order.coupons ? `Cupón aplicado: ${order.coupons.code}` : ""}
 Estado: ${order.status}
 Gracias por tu compra. TechnoFix Solutions.

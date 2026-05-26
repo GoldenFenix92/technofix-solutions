@@ -12,6 +12,13 @@ import { Plus, Edit, Trash2, Tag, Search, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 
+interface Variation {
+  id: string;
+  name_es: string;
+  name_en: string;
+  price_modifier: number;
+}
+
 interface Product {
   id: number;
   name_es: string;
@@ -26,6 +33,8 @@ interface Product {
   category_id?: number;
   categories?: { name_es: string };
   active: boolean;
+  has_variations: boolean;
+  variations: Variation[];
 }
 
 interface Category {
@@ -46,6 +55,8 @@ const emptyProduct = {
   stock: 0,
   image_url: "",
   category_id: "" as string | number | undefined,
+  has_variations: false,
+  variations: [] as Variation[],
 };
 
 export default function AdminProductos() {
@@ -155,12 +166,43 @@ export default function AdminProductos() {
         stock: product.stock,
         image_url: product.image_url || "",
         category_id: product.category_id ?? "",
+        has_variations: product.has_variations ?? false,
+        variations: product.variations ?? [],
       });
     } else {
       setEditingProduct(null);
       setForm(emptyProduct);
     }
     setShowForm(true);
+  };
+
+  const addVariationItem = () => {
+    const newVar: Variation = {
+      id: Math.random().toString(36).substr(2, 9),
+      name_es: "",
+      name_en: "",
+      price_modifier: 0
+    };
+    setForm((prev) => ({
+      ...prev,
+      variations: [...(prev.variations || []), newVar]
+    }));
+  };
+
+  const removeVariationItem = (id: string) => {
+    setForm((prev) => ({
+      ...prev,
+      variations: (prev.variations || []).filter((v) => v.id !== id)
+    }));
+  };
+
+  const updateVariationItem = (id: string, field: keyof Variation, value: any) => {
+    setForm((prev) => ({
+      ...prev,
+      variations: (prev.variations || []).map((v) =>
+        v.id === id ? { ...v, [field]: value } : v
+      )
+    }));
   };
 
   const closeForm = () => {
@@ -326,8 +368,93 @@ export default function AdminProductos() {
               onChange={handleChange}
               options={[{ value: "", label: t("noCategory") }, ...categories.map((cat) => ({ value: String(cat.id), label: cat.name_es }))]}
             />
-            <div className="flex flex-col gap-1.5" />
+            <div className="flex items-center gap-2 pt-6">
+              <input
+                type="checkbox"
+                id="has_variations"
+                name="has_variations"
+                checked={form.has_variations}
+                onChange={(e) => setForm((prev) => ({ ...prev, has_variations: e.target.checked }))}
+                className="w-4 h-4 rounded border-border-subtle bg-bg-primary text-accent-mint focus:ring-accent-mint cursor-pointer"
+              />
+              <label htmlFor="has_variations" className="text-sm font-semibold text-text-primary cursor-pointer select-none">
+                {t("hasVariations") || "¿Tiene variaciones?"}
+              </label>
+            </div>
           </div>
+          
+          {form.has_variations && (
+            <div className="border border-border-subtle rounded-xl p-4 bg-bg-primary/30 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
+                  {t("variationsLabel") || "Variaciones"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={addVariationItem}
+                  className="px-3 py-1.5 bg-bg-secondary border border-border-subtle text-accent-mint text-xs font-semibold rounded-lg hover:border-accent-mint transition-colors cursor-pointer"
+                >
+                  {t("addVariation") || "+ Agregar"}
+                </button>
+              </div>
+              
+              {(form.variations || []).length === 0 ? (
+                <p className="text-xs text-text-secondary italic">No se han agregado variaciones aún.</p>
+              ) : (
+                <div className="space-y-3">
+                  {(form.variations || []).map((v) => (
+                    <div key={v.id} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end bg-bg-secondary/45 p-3 rounded-lg border border-border-subtle/50">
+                      <div className="sm:col-span-1">
+                        <label className="block text-[10px] text-text-secondary uppercase tracking-wider mb-1 font-semibold">
+                          {t("variationNameEs") || "Nombre (ES)"}
+                        </label>
+                        <input
+                          type="text"
+                          value={v.name_es}
+                          onChange={(e) => updateVariationItem(v.id, "name_es", e.target.value)}
+                          className="w-full bg-bg-primary border border-border-subtle rounded-lg px-2.5 py-1.5 text-xs text-text-primary focus:border-accent-mint focus:outline-none"
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-1">
+                        <label className="block text-[10px] text-text-secondary uppercase tracking-wider mb-1 font-semibold">
+                          {t("variationNameEn") || "Nombre (EN)"}
+                        </label>
+                        <input
+                          type="text"
+                          value={v.name_en}
+                          onChange={(e) => updateVariationItem(v.id, "name_en", e.target.value)}
+                          className="w-full bg-bg-primary border border-border-subtle rounded-lg px-2.5 py-1.5 text-xs text-text-primary focus:border-accent-mint focus:outline-none"
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-1">
+                        <label className="block text-[10px] text-text-secondary uppercase tracking-wider mb-1 font-semibold">
+                          {t("priceModifier") || "Ajuste de precio"}
+                        </label>
+                        <input
+                          type="number"
+                          value={v.price_modifier}
+                          onChange={(e) => updateVariationItem(v.id, "price_modifier", Number(e.target.value))}
+                          className="w-full bg-bg-primary border border-border-subtle rounded-lg px-2.5 py-1.5 text-xs text-text-primary focus:border-accent-mint focus:outline-none font-mono"
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-1 flex justify-end sm:justify-start">
+                        <button
+                          type="button"
+                          onClick={() => removeVariationItem(v.id)}
+                          className="px-2.5 py-1.5 bg-error/10 hover:bg-error/20 text-error rounded-lg text-xs font-semibold transition-colors cursor-pointer w-full sm:w-auto"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />

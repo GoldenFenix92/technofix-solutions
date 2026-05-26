@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 interface CartOffcanvasProps {
   isOpen: boolean;
@@ -18,6 +18,7 @@ interface CartOffcanvasProps {
 export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
   const t = useTranslations("cartOffcanvas");
   const cTrans = useTranslations("checkout");
+  const locale = useLocale();
   const {
     items,
     removeItem,
@@ -96,8 +97,8 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
     addToast(t("couponRemoved"), "info");
   };
 
-  const handleRemoveItem = (productId: number, productName: string, isBundle?: boolean) => {
-    removeItem(productId, isBundle);
+  const handleRemoveItem = (productId: number, productName: string, isBundle?: boolean, selectedVariationId?: string) => {
+    removeItem(productId, isBundle, selectedVariationId);
     addToast(t("itemRemoved", { name: productName }), "info");
   };
 
@@ -173,7 +174,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
           <div className="flex-1 space-y-4 overflow-y-auto pr-1">
             {items.map((item) => (
               <div
-                key={`${item.product_id}-${item.isBundle ? "bundle" : "product"}`}
+                key={`${item.product_id}-${item.isBundle ? "bundle" : "product"}-${item.selectedVariation?.id || "none"}`}
                 className="flex gap-3 bg-bg-secondary/40 backdrop-blur-md p-3 rounded-xl border border-border-subtle hover:border-border-neon/20 transition-all duration-300"
               >
                 <div className="relative w-16 h-16 shrink-0 bg-bg-primary rounded-lg overflow-hidden border border-border-subtle">
@@ -195,17 +196,22 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                   <Link
                     href={item.isBundle ? "/paquetes" : `/productos/${item.slug}`}
                     onClick={onClose}
-                    className="font-semibold text-text-primary hover:text-accent-mint text-sm line-clamp-1 transition-colors"
+                    className="font-semibold text-text-primary hover:text-accent-mint text-sm line-clamp-1 transition-colors block"
                   >
                     {item.name}
                   </Link>
+                  {item.selectedVariation && (
+                    <span className="block text-[10px] text-text-secondary mt-0.5 uppercase tracking-wider font-semibold">
+                      Var: {locale === "en" ? item.selectedVariation.name_en : item.selectedVariation.name_es}
+                    </span>
+                  )}
                   <p className="text-accent-mint font-semibold font-mono text-xs mt-0.5">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    ${(item.price * item.quantity).toFixed(2)} MXN
                   </p>
                   <div className="flex items-center gap-2 mt-2">
                     <div className="flex items-center border border-border-subtle rounded bg-bg-primary/50">
                       <button
-                        onClick={() => updateQuantity(item.product_id, item.quantity - 1, item.isBundle)}
+                        onClick={() => updateQuantity(item.product_id, item.quantity - 1, item.isBundle, item.selectedVariation?.id)}
                         className="p-1 text-text-secondary hover:text-text-primary hover:bg-bg-secondary rounded-l transition-colors cursor-pointer"
                       >
                         <Minus size={12} />
@@ -214,14 +220,14 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.product_id, item.quantity + 1, item.isBundle)}
+                        onClick={() => updateQuantity(item.product_id, item.quantity + 1, item.isBundle, item.selectedVariation?.id)}
                         className="p-1 text-text-secondary hover:text-text-primary hover:bg-bg-secondary rounded-r transition-colors cursor-pointer"
                       >
                         <Plus size={12} />
                       </button>
                     </div>
                     <button
-                      onClick={() => handleRemoveItem(item.product_id, item.name, item.isBundle)}
+                      onClick={() => handleRemoveItem(item.product_id, item.name, item.isBundle, item.selectedVariation?.id)}
                       className="ml-auto p-1.5 text-error hover:bg-error/10 rounded-lg transition-colors cursor-pointer"
                       title={t("removeItemTitle")}
                     >
@@ -239,7 +245,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
             <div className="space-y-1.5 font-mono text-xs">
               <div className="flex justify-between text-text-secondary">
                 <span>{cTrans("subtotal")}</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>${subtotal.toFixed(2)} MXN</span>
               </div>
               {couponCode && (
                 <div className="flex justify-between text-accent-cyan items-center">
@@ -250,7 +256,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span>-${discount.toFixed(2)}</span>
+                    <span>-${discount.toFixed(2)} MXN</span>
                     <button
                       onClick={handleRemoveCoupon}
                       className="text-error hover:underline text-[10px] uppercase font-bold tracking-wider cursor-pointer"
@@ -262,7 +268,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
               )}
               <div className="flex justify-between text-base font-bold text-text-primary border-t border-border-subtle/30 pt-2 mt-2">
                 <span>{cTrans("total")}</span>
-                <span className="text-accent-mint">${total.toFixed(2)}</span>
+                <span className="text-accent-mint">${total.toFixed(2)} MXN</span>
               </div>
             </div>
 

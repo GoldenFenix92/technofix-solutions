@@ -15,9 +15,15 @@ interface AddToCartSectionProps {
     stock: number;
     image_url?: string | null;
   };
+  selectedVariation?: {
+    id: string;
+    name_es: string;
+    name_en: string;
+    price_modifier: number;
+  };
 }
 
-export default function AddToCartSection({ product }: AddToCartSectionProps) {
+export default function AddToCartSection({ product, selectedVariation }: AddToCartSectionProps) {
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCartStore();
   const { addToast } = useToast();
@@ -37,18 +43,23 @@ export default function AddToCartSection({ product }: AddToCartSectionProps) {
 
   const handleAddToCart = () => {
     if (product.stock <= 0) return;
+    const itemPrice = product.price + (selectedVariation?.price_modifier || 0);
     addItem({
       product_id: product.id,
       slug: product.slug,
       name: product.name_es,
-      price: product.price,
+      price: itemPrice,
       quantity,
       image_url: product.image_url || undefined,
+      selectedVariation,
     });
+    const displayName = selectedVariation
+      ? `${product.name_es} (${selectedVariation.name_es})`
+      : product.name_es;
     addToast(
       quantity > 1
-        ? `Se agregaron ${quantity} unidades de "${product.name_es}" al carrito`
-        : `"${product.name_es}" agregado al carrito`,
+        ? `Se agregaron ${quantity} unidades de "${displayName}" al carrito`
+        : `"${displayName}" agregado al carrito`,
       "success"
     );
   };

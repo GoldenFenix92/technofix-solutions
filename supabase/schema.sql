@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS public.products (
   image_url TEXT,
   category_id INTEGER REFERENCES public.categories(id),
   active BOOLEAN DEFAULT true,
+  has_variations BOOLEAN DEFAULT false NOT NULL,
+  variations JSONB DEFAULT '[]'::jsonb NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -171,7 +173,8 @@ CREATE TABLE IF NOT EXISTS public.order_items (
   order_id INTEGER REFERENCES public.orders(id) ON DELETE CASCADE,
   product_id INTEGER REFERENCES public.products(id),
   quantity INTEGER NOT NULL,
-  price_at_time NUMERIC(10,2) NOT NULL
+  price_at_time NUMERIC(10,2) NOT NULL,
+  selected_variation JSONB DEFAULT NULL
 );
 
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;

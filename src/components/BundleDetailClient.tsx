@@ -108,11 +108,11 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
               </h1>
               <div className="flex items-baseline gap-3 py-2">
                 <span className="text-3xl font-extrabold text-text-primary font-mono">
-                  ${bundle.price.toFixed(2)}
+                  ${bundle.price.toFixed(2)} <span className="text-sm font-semibold text-text-secondary">MXN</span>
                 </span>
                 {hasDiscount && (
                   <span className="text-lg text-text-secondary line-through font-mono">
-                    ${bundle.original_price!.toFixed(2)}
+                    ${bundle.original_price!.toFixed(2)} <span className="text-xs">MXN</span>
                   </span>
                 )}
               </div>
@@ -141,11 +141,11 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
                           {item.products?.name_es || `Producto #${item.product_id}`}
                         </p>
                         <p className="text-xs text-text-secondary">
-                          {t("quantity")} {item.quantity} × ${item.products?.price || "—"}
+                          {t("quantity")} {item.quantity} × ${item.products?.price || "—"} MXN
                         </p>
                       </div>
                       <div className="text-sm font-mono font-bold text-accent-mint">
-                        ${((item.products?.price || 0) * item.quantity).toFixed(2)}
+                        ${((item.products?.price || 0) * item.quantity).toFixed(2)} MXN
                       </div>
                     </div>
                   ))}

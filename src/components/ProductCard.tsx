@@ -92,8 +92,8 @@ export default function ProductCard({ product }: ProductCardProps) {
         </h3>
         <div className="mt-auto flex items-end justify-between">
           <div className="flex flex-col">
-            {hasDiscount && <span className="text-xs text-text-secondary line-through mb-0.5">${product.original_price}</span>}
-            <span className="text-lg font-bold text-text-primary font-mono leading-none">${product.price}</span>
+            {hasDiscount && <span className="text-xs text-text-secondary line-through mb-0.5">${product.original_price} MXN</span>}
+            <span className="text-lg font-bold text-text-primary font-mono leading-none">${product.price} MXN</span>
           </div>
           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
             product.stock > 0 ? "bg-accent-mint/10 text-accent-mint border-accent-mint/20" : "bg-error/10 text-error border-error/20"

@@ -7,7 +7,7 @@ import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { Shield, Globe, Home, CreditCard, Banknote, MessageSquare } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/client";
@@ -46,6 +46,7 @@ const countryCodes = [
 
 export default function CheckoutPage() {
   const t = useTranslations("checkout");
+  const locale = useLocale();
   const { user, loading: authLoading } = useAuth();
   const { items, getTotal, discount, couponCode, couponId, clearCart } = useCartStore();
   const { addToast } = useToast();
@@ -133,6 +134,7 @@ export default function CheckoutPage() {
         product_id: item.product_id,
         quantity: item.quantity,
         price: item.price,
+        selectedVariation: item.selectedVariation || null,
       })),
       shipping_address: {
         address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
@@ -439,7 +441,7 @@ export default function CheckoutPage() {
 
               <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2 scrollbar-thin">
                 {items.map((item) => (
-                  <div key={item.product_id} className="flex items-center gap-3">
+                  <div key={`${item.product_id}-${item.selectedVariation?.id || "none"}`} className="flex items-center gap-3">
                     <img
                       src={
                         !item.image_url ||
@@ -455,12 +457,17 @@ export default function CheckoutPage() {
                     />
                     <div className="flex-1">
                       <p className="text-sm text-text-primary line-clamp-1 font-semibold">{item.name}</p>
+                      {item.selectedVariation && (
+                        <p className="text-[10px] text-text-secondary font-semibold uppercase tracking-wider">
+                          Var: {locale === "en" ? item.selectedVariation.name_en : item.selectedVariation.name_es}
+                        </p>
+                      )}
                       <p className="text-xs text-text-secondary">
-                        {item.quantity} × ${item.price.toFixed(2)}
+                        {item.quantity} × ${item.price.toFixed(2)} MXN
                       </p>
                     </div>
                     <p className="text-sm font-bold font-mono text-accent-mint">
-                      ${(item.quantity * item.price).toFixed(2)}
+                      ${(item.quantity * item.price).toFixed(2)} MXN
                     </p>
                   </div>
                 ))}
@@ -470,18 +477,18 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-sm text-text-secondary font-mono">
                   <span>{t("subtotal")}</span>
                   <span>
-                    ${items.reduce((sum, i) => sum + i.quantity * i.price, 0).toFixed(2)}
+                    ${items.reduce((sum, i) => sum + i.quantity * i.price, 0).toFixed(2)} MXN
                   </span>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-sm text-accent-cyan font-mono font-bold">
                     <span>{t("discount")} {couponCode && `(${couponCode})`}</span>
-                    <span>-${discount.toFixed(2)}</span>
+                    <span>-${discount.toFixed(2)} MXN</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-lg text-text-primary pt-3 mt-3 border-t border-border-subtle/50 font-mono">
                   <span>{t("total")}</span>
-                  <span className="text-accent-mint text-xl drop-shadow-[0_0_5px_var(--accent-mint-glow)]">${total.toFixed(2)}</span>
+                  <span className="text-accent-mint text-xl drop-shadow-[0_0_5px_var(--accent-mint-glow)]">${total.toFixed(2)} MXN</span>
                 </div>
               </div>
 
