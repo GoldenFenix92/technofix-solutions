@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
+  // Rate limiting: 30 peticiones por minuto
+  const rateLimit = checkRateLimit(
+    request.headers.get("x-forwarded-for") || "unknown",
+    30,
+    60000
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+  }
+
   const supabase = createServiceClient();
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date");

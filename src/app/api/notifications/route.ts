@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Rate limiting: 20 peticiones por minuto
+  const rateLimit = checkRateLimit(
+    request.headers.get("x-forwarded-for") || "unknown",
+    20,
+    60000
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+  }
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
@@ -41,14 +52,12 @@ export async function PATCH(request: NextRequest) {
   const { id } = body;
 
   if (id) {
-    // Marcar una notificación como leída
     await supabase.from("notification_reads").upsert({
       user_id: user.id,
       notification_id: id,
       read_at: new Date().toISOString(),
     });
   } else {
-    // Marcar todas como leídas
     const { data: allNotifications } = await supabase
       .from("notifications")
       .select("id")

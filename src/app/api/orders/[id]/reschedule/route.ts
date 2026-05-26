@@ -1,21 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Rate limiting: 10 peticiones por minuto
+  const rateLimit = checkRateLimit(
+    request.headers.get("x-forwarded-for") || "unknown",
+    10,
+    60000
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+  }
+
   const { id } = await params;
   const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
   if (authError || !user) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
   const orderId = parseInt(id);
-  const body = await request.json();
-  const { date, time, slot_id, phone, address, city, state, zip } = body;
+  const { date, time, slot_id, phone, address, city, state, zip } = await request.json();
 
   // Verificar propiedad de la orden
   const { data: order, error: orderError } = await supabase
@@ -30,7 +43,10 @@ export async function PUT(
 
   // Solo permitir cambios en estados activos
   if (!["pending", "processing", "shipped"].includes(order.status)) {
-    return NextResponse.json({ error: "No se puede modificar una cita finalizada" }, { status: 400 });
+    return NextResponse.json(
+      { error: "No se puede modificar una cita finalizada" },
+      { status: 400 }
+    );
   }
 
   // Construir nuevo shipping_address
