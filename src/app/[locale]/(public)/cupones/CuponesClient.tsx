@@ -29,7 +29,7 @@ export default function CuponesClient({ initialCoupons }: { initialCoupons: Coup
   if (simulatedLoading) {
     return (
       <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 size={40} className="text-accent-cyan animate-spin shadow-neon-mint" />
+        <div className="w-10 h-10 border-3 border-accent-cyan border-t-transparent rounded-full animate-spin shadow-neon-mint" />
         <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
           {tc("loadingCoupons")}
         </span>
