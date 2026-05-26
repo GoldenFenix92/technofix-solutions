@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import crypto from "crypto";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const { key } = await request.json();
   if (!key) return NextResponse.json({ valid: false }, { status: 400 });
 

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { tables, type } = await request.json();
 
@@ -11,6 +15,11 @@ export async function POST(request: NextRequest) {
 
   if (type !== "ddl" && type !== "dml") {
     return NextResponse.json({ error: "Tipo inválido" }, { status: 400 });
+  }
+
+  // Validar nombres de tablas para prevenir inyección SQL
+  if (!tables.every((table) => typeof table === "string" && /^[a-zA-Z0-9_]+$/.test(table))) {
+    return NextResponse.json({ error: "Nombres de tabla no permitidos" }, { status: 400 });
   }
 
   let fullScript = "";

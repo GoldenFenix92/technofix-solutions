@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const { password } = await request.json();
   const masterPassword = process.env.MASTER_ADMIN_PASSWORD;
-
-  console.log("[verify-master-password] Contraseña recibida:", password);
-  console.log("[verify-master-password] Contraseña esperada:", masterPassword);
-  console.log("[verify-master-password] ¿Coinciden?:", password === masterPassword);
 
   if (!masterPassword) {
     // Si no hay contraseña maestra configurada, se permite el acceso

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   console.log("📥 POST /api/admin/notifications recibido");
 
   const supabase = createServiceClient();

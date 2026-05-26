@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
 // Orden de tablas para TRUNCATE (no es crítico porque usamos CASCADE)
 const ALL_TABLES = [
@@ -82,6 +83,9 @@ INSERT INTO public.bundle_items (bundle_id, product_id, quantity) VALUES
 `;
 
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { action, tables } = await request.json();
 

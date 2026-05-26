@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import crypto from "crypto";
+import { verifyAdminAccess } from "@/lib/api-auth";
 
 // GET: listar claves activas (sin mostrar el hash)
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("admin_keys")
@@ -17,6 +21,9 @@ export async function GET() {
 
 // POST: generar nueva clave (devuelve la clave en texto plano una sola vez)
 export async function POST(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { expiresIn } = await request.json(); // expiresIn en minutos (opcional)
 
@@ -50,6 +57,9 @@ export async function POST(request: NextRequest) {
 
 // DELETE: revocar (desactivar) una clave por ID
 export async function DELETE(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
   const supabase = createServiceClient();
   const { id } = await request.json();
   if (!id) return NextResponse.json({ error: "ID requerido" }, { status: 400 });
