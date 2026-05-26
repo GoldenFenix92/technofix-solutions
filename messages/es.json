@@ -279,6 +279,28 @@
     "sentError": "Error al enviar"
   },
   "admin": {
+    "database": {
+      "title": "Base de Datos",
+      "readOnlyWarning": "Por seguridad, solo se permiten consultas de lectura (SELECT).",
+      "placeholder": "SELECT * FROM products LIMIT 10;",
+      "execute": "Ejecutar consulta",
+      "executing": "Ejecutando...",
+      "resultCount": "{count} filas encontradas",
+      "exportTitle": "Exportar tabla",
+      "table": "Tabla",
+      "selectTable": "Selecciona una tabla",
+      "type": "Tipo",
+      "ddl": "Estructura (DDL)",
+      "dml": "Datos (INSERT)",
+      "export": "Descargar",
+      "exporting": "Descargando...",
+      "queryTitle": "Consultas SQL",
+      "downloadCSV": "Descargar CSV",
+      "generate": "Generar script",
+      "preview": "Vista previa",
+      "copy": "Copiar",
+      "download": "Descargar"
+    },
     "sidebar": {
       "dashboard": "Dashboard",
       "products": "Productos",
@@ -295,7 +317,8 @@
       "payments": "Cobros",
       "appointments": "Citas",
       "notifications": "Notificaciones",
-      "auditoria": "Auditoría"
+      "auditoria": "Auditoría",
+      "database": "Base de Datos"
     },
     "dashboard": {
       "title": "Dashboard",

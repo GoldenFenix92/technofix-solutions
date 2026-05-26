@@ -279,6 +279,28 @@
     "sentError": "Error sending"
   },
   "admin": {
+    "database": {
+      "title": "Database",
+      "readOnlyWarning": "For security, only read queries are allowed (SELECT).",
+      "placeholder": "SELECT * FROM products LIMIT 10;",
+      "execute": "Execute query",
+      "executing": "Executing...",
+      "resultCount": "{count} rows found",
+      "exportTitle": "Export table",
+      "table": "Table",
+      "selectTable": "Select a table",
+      "type": "Type",
+      "ddl": "Structure (DDL)",
+      "dml": "Data (INSERT)",
+      "export": "Download",
+      "exporting": "Downloading...",
+      "queryTitle": "SQL Queries",
+      "downloadCSV": "Download CSV",
+      "generate": "Generate script",
+      "preview": "Preview",
+      "copy": "Copy",
+      "download": "Download"
+    },
     "sidebar": {
       "dashboard": "Dashboard",
       "products": "Products",
@@ -295,7 +317,8 @@
       "payments": "Payments",
       "appointments": "Appointments",
       "notifications": "Notifications",
-      "auditoria": "Audit"
+      "auditoria": "Audit",
+      "database": "Database"
     },
     "dashboard": {
       "title": "Dashboard",

@@ -7,6 +7,7 @@ import { useState, useCallback } from "react";
 import {
   Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store, Calendar, DollarSign, Bell, Menu, X,
   HardDrive,
+  Database,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -23,6 +24,7 @@ const menuItems = [
   { href: "/admin/cobros", labelKey: "payments", icon: DollarSign },
   { href: "/admin/notificaciones", labelKey: "notifications", icon: Bell },
   { href: "/admin/auditoria", labelKey: "auditoria", icon: HardDrive },
+  { href: "/admin/bd", labelKey: "database", icon: Database },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
