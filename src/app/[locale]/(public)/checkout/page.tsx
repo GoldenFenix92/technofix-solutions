@@ -56,6 +56,7 @@ export default function CheckoutPage() {
 
   const total = getTotal();
 
+  const [mounted, setMounted] = useState(false);
   const [serviceType, setServiceType] = useState<"remote" | "local">("remote");
   const [countryCode, setCountryCode] = useState("+52");
   const [phone, setPhone] = useState("");
@@ -66,6 +67,10 @@ export default function CheckoutPage() {
   const [zip, setZip] = useState("");
   const [comments, setComments] = useState(""); // NUEVO
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [appointmentSlotId, setAppointmentSlotId] = useState<number | null>(null);
   const [appointmentDate, setAppointmentDate] = useState("");
@@ -188,7 +193,7 @@ export default function CheckoutPage() {
     setSubmitting(false);
   };
 
-  if (authLoading) {
+  if (authLoading || !mounted) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center">
         <p className="text-text-secondary">{t("loading")}</p>
