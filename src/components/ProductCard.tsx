@@ -45,6 +45,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const categoriesList = product.product_categories && product.product_categories.length > 0
     ? product.product_categories.map((pc) => {
         const cat = pc.categories;
+        if (!cat) return locale === "en" ? "General" : "General";
         return locale === "en" ? cat.name_en || cat.name_es : cat.name_es;
       })
     : product.categories
