@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
-import { ShoppingCart, Package as PackageIcon, ArrowLeft, Layers, Eye } from "lucide-react";
+import { ShoppingCart, Package as PackageIcon, ArrowLeft, Layers, Eye, Tag } from "lucide-react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 
@@ -31,6 +31,7 @@ interface Bundle {
   image_url?: string;
   active: boolean;
   items: BundleItem[];
+  bundle_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }>;
 }
 
 export default function PaquetesPage() {
@@ -41,16 +42,29 @@ export default function PaquetesPage() {
   const { addItem } = useCartStore();
   const { theme } = useTheme();
   const [bundles, setBundles] = useState<Bundle[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
     let cancelled = false;
-    const fetchBundles = async () => {
+    const fetchData = async () => {
       try {
+        // Cargar categorías
+        const { data: cats } = await supabase
+          .from("categories")
+          .select("*")
+          .order("id", { ascending: true });
+        
+        if (cats && !cancelled) {
+          setCategories(cats);
+        }
+
+        // Cargar paquetes con sus categorías
         const { data: bundlesData, error: bundlesError } = await supabase
           .from("bundles")
-          .select("*")
+          .select("*, bundle_categories(category_id, categories(name_es, name_en))")
           .eq("active", true);
 
         if (bundlesError || !bundlesData) {
@@ -96,11 +110,20 @@ export default function PaquetesPage() {
     };
 
     setLoading(true);
-    fetchBundles();
+    fetchData();
     return () => {
       cancelled = true;
     };
   }, [supabase]);
+
+  const filteredBundles = useMemo(() => {
+    return bundles.filter((bundle) => {
+      const matchesCategory =
+        selectedCategory === null ||
+        bundle.bundle_categories?.some((bc) => bc.category_id === selectedCategory);
+      return matchesCategory;
+    });
+  }, [bundles, selectedCategory]);
 
   const handleAddBundleToCart = (bundle: Bundle) => {
     addItem({
@@ -154,7 +177,36 @@ export default function PaquetesPage() {
           </div>
         </div>
 
-        {bundles.length === 0 ? (
+        {/* Category Filters */}
+        <div className="flex items-center gap-3 overflow-x-auto py-4 px-3 -mx-3 scrollbar-none">
+          <button
+            onClick={() => setSelectedCategory(null)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer whitespace-nowrap ${
+              selectedCategory === null
+                ? "bg-accent-mint text-bg-primary border-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-105"
+                : "bg-bg-secondary border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-neon"
+            }`}
+          >
+            {t("all")}
+          </button>
+          {categories.map((cat) => {
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer whitespace-nowrap ${
+                  selectedCategory === cat.id
+                    ? "bg-accent-mint text-bg-primary border-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-105"
+                    : "bg-bg-secondary border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-neon"
+                }`}
+              >
+                {locale === "en" ? cat.name_en : cat.name_es}
+              </button>
+            );
+          })}
+        </div>
+
+        {filteredBundles.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border-subtle rounded-3xl bg-bg-secondary/10">
             <PackageIcon size={48} className="text-text-secondary/40 mb-4" />
             <h3 className="text-lg font-bold text-text-primary mb-1">{tb("notFound")}</h3>
@@ -162,7 +214,7 @@ export default function PaquetesPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {bundles.map((bundle) => {
+            {filteredBundles.map((bundle) => {
               const hasDiscount =
                 bundle.original_price && bundle.original_price > bundle.price;
               const discountPercent = hasDiscount
@@ -218,6 +270,18 @@ export default function PaquetesPage() {
 
                   <div className="flex-1 p-6 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
+                      <div className="flex flex-wrap gap-1.5 items-center mb-1 text-[9px] font-bold text-text-secondary uppercase tracking-wider">
+                        <Tag size={10} className="text-accent-mint shrink-0" />
+                        {bundle.bundle_categories && bundle.bundle_categories.length > 0 ? (
+                          bundle.bundle_categories.map((bc, idx) => (
+                            <span key={idx} className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">
+                              {locale === "en" ? bc.categories.name_en || bc.categories.name_es : bc.categories.name_es}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">{tb("bundleTag")}</span>
+                        )}
+                      </div>
                       <h3 className="font-extrabold text-text-primary text-lg font-mono line-clamp-1 group-hover:text-accent-mint transition-colors">
                         {bundle.name_es}
                       </h3>

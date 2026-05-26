@@ -88,6 +88,28 @@ CREATE POLICY "Productos visibles para todos" ON public.products
   FOR SELECT USING (active = true);
 
 -- ============================================================
+-- 3b. CATEGORÍAS DE PRODUCTOS (Relación Muchos a Muchos)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.product_categories (
+  product_id INTEGER REFERENCES public.products(id) ON DELETE CASCADE,
+  category_id INTEGER REFERENCES public.categories(id) ON DELETE CASCADE,
+  PRIMARY KEY (product_id, category_id)
+);
+
+ALTER TABLE public.product_categories ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Lectura pública de product_categories" ON public.product_categories
+  FOR SELECT USING (true);
+
+CREATE POLICY "Escritura solo admin en product_categories" ON public.product_categories
+  FOR ALL TO authenticated USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
+    )
+  );
+
+-- ============================================================
 -- 4. CUPONES
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.coupons (
@@ -137,6 +159,28 @@ ALTER TABLE public.bundles ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Paquetes visibles" ON public.bundles
   FOR SELECT USING (active = true);
+
+-- ============================================================
+-- 5b. CATEGORÍAS DE PAQUETES (Relación Muchos a Muchos)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.bundle_categories (
+  bundle_id INTEGER REFERENCES public.bundles(id) ON DELETE CASCADE,
+  category_id INTEGER REFERENCES public.categories(id) ON DELETE CASCADE,
+  PRIMARY KEY (bundle_id, category_id)
+);
+
+ALTER TABLE public.bundle_categories ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Lectura pública de bundle_categories" ON public.bundle_categories
+  FOR SELECT USING (true);
+
+CREATE POLICY "Escritura solo admin en bundle_categories" ON public.bundle_categories
+  FOR ALL TO authenticated USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
+    )
+  );
 
 -- ============================================================
 -- 6. ITEMS DE PAQUETES

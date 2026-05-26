@@ -30,6 +30,8 @@ interface Bundle {
   image_url?: string;
   active: boolean;
   items: BundleItem[];
+  category_ids?: number[];
+  bundle_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }>;
   tag_label_1_es?: string;
   tag_label_1_en?: string;
   tag_label_2_es?: string;
@@ -48,6 +50,7 @@ const emptyBundle = {
   original_price: 0,
   image_url: "",
   items: [] as BundleItem[],
+  category_ids: [] as number[],
   tag_label_1_es: "",
   tag_label_1_en: "",
   tag_label_2_es: "",
@@ -62,12 +65,21 @@ export default function AdminPaquetes() {
   const { theme } = useTheme();
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingBundle, setEditingBundle] = useState<Bundle | null>(null);
   const [form, setForm] = useState(emptyBundle);
   const [deleteTarget, setDeleteTarget] = useState<Bundle | null>(null);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const fetchCategories = useCallback(async () => {
+    const res = await fetch("/api/admin/categories");
+    if (res.ok) {
+      const data = await res.json();
+      setCategories(data);
+    }
+  }, []);
 
   const fetchBundles = useCallback(async () => {
     const res = await fetch("/api/admin/bundles");
@@ -88,7 +100,8 @@ export default function AdminPaquetes() {
   useEffect(() => {
     fetchBundles();
     fetchProducts();
-  }, [fetchBundles, fetchProducts]);
+    fetchCategories();
+  }, [fetchBundles, fetchProducts, fetchCategories]);
 
   const handleSave = async () => {
     if (!form.name_es || !form.name_en) {
@@ -115,6 +128,7 @@ export default function AdminPaquetes() {
       price: Number(form.price),
       original_price: form.original_price ? Number(form.original_price) : undefined,
       image_url: form.image_url || null,
+      category_ids: form.category_ids,
       ...(editingBundle ? { id: editingBundle.id } : {}),
     };
 
@@ -165,6 +179,7 @@ export default function AdminPaquetes() {
         original_price: bundle.original_price || 0,
         image_url: bundle.image_url || "",
         items: bundle.items.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+        category_ids: bundle.bundle_categories?.map((bc) => bc.category_id) ?? [],
         tag_label_1_es: bundle.tag_label_1_es || "",
         tag_label_1_en: bundle.tag_label_1_en || "",
         tag_label_2_es: bundle.tag_label_2_es || "",
@@ -228,7 +243,7 @@ export default function AdminPaquetes() {
             <p className="text-text-secondary text-sm">{t("subtitle")}</p>
           </div>
           <button
-            onClick={() => { fetchBundles(); fetchProducts(); }}
+            onClick={() => { fetchBundles(); fetchProducts(); fetchCategories(); }}
             className="p-2 mt-1 md:mt-0 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer"
             title={t("refresh")}
           >
@@ -295,7 +310,14 @@ export default function AdminPaquetes() {
                     </td>
                     <td className="p-3">
                       <div className="font-semibold text-text-primary">{bundle.name_es}</div>
-                      <div className="text-xs text-text-secondary font-mono">{bundle.slug}</div>
+                      <div className="text-xs text-text-secondary font-mono mb-1">{bundle.slug}</div>
+                      <div className="flex flex-wrap gap-1">
+                        {bundle.bundle_categories?.map((bc) => (
+                          <span key={bc.category_id} className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider bg-bg-primary border border-border-subtle rounded-md text-text-secondary">
+                            {bc.categories?.name_es}
+                          </span>
+                        ))}
+                      </div>
                     </td>
                     <td className="p-3 text-text-secondary">
                       <ul className="list-disc pl-4 space-y-0.5 text-xs">
@@ -337,6 +359,43 @@ export default function AdminPaquetes() {
             <FormField label={t("priceField")} name="price" type="number" value={form.price} onChange={handleChange} required />
             <FormField label={t("originalPrice")} name="original_price" type="number" value={form.original_price || ""} onChange={handleChange} placeholder={t("placeholderPrice")} />
           </div>
+          
+          {/* Categorías del Paquete (Multi-selección premium) */}
+          <div className="space-y-2">
+            <label className="text-xs font-extrabold text-text-secondary uppercase tracking-wider">
+              {t("categoryField") || "Categorías del Paquete"}
+            </label>
+            <div className="flex flex-wrap gap-2 p-3 bg-bg-secondary border border-border-subtle rounded-xl min-h-[50px] items-center">
+              {categories.map((cat) => {
+                const isSelected = form.category_ids.includes(cat.id);
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setForm((prev) => {
+                        const ids = prev.category_ids.includes(cat.id)
+                          ? prev.category_ids.filter((id) => id !== cat.id)
+                          : [...prev.category_ids, cat.id];
+                        return { ...prev, category_ids: ids };
+                      });
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-1 ${
+                      isSelected
+                        ? "bg-accent-mint/15 border-accent-mint text-accent-mint shadow-neon-mint/20"
+                        : "bg-bg-primary border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-neon"
+                    }`}
+                  >
+                    {cat.name_es}
+                  </button>
+                );
+              })}
+              {categories.length === 0 && (
+                <span className="text-xs text-text-secondary/40 font-mono">Cargando categorías...</span>
+              )}
+            </div>
+          </div>
+
           <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
           <div className="border border-border-subtle/50 p-4 rounded-xl space-y-3 bg-bg-primary/20">
             <div className="flex items-center justify-between">

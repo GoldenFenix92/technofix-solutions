@@ -31,7 +31,8 @@ interface Product {
   stock: number;
   image_url?: string;
   category_id?: number;
-  categories?: { name_es: string };
+  categories?: { name_es: string; name_en: string } | null;
+  product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }>;
   active: boolean;
   has_variations: boolean;
   variations: Variation[];
@@ -60,7 +61,7 @@ const emptyProduct = {
   original_price: 0,
   stock: 0,
   image_url: "",
-  category_id: "" as string | number | undefined,
+  category_ids: [] as number[],
   has_variations: false,
   variations: [] as Variation[],
   tag_shipping_es: "",
@@ -125,7 +126,7 @@ export default function AdminProductos() {
       price: Number(form.price),
       original_price: form.original_price ? Number(form.original_price) : undefined,
       stock: Number(form.stock),
-      category_id: form.category_id ? Number(form.category_id) : null,
+      category_ids: form.category_ids,
       image_url: form.image_url || null,
       ...(editingProduct ? { id: editingProduct.id } : {}),
     };
@@ -177,7 +178,7 @@ export default function AdminProductos() {
         original_price: product.original_price || 0,
         stock: product.stock,
         image_url: product.image_url || "",
-        category_id: product.category_id ?? "",
+        category_ids: product.product_categories?.map((pc) => pc.category_id) ?? (product.category_id ? [product.category_id] : []),
         has_variations: product.has_variations ?? false,
         variations: product.variations ?? [],
         tag_shipping_es: product.tag_shipping_es || "",
@@ -343,7 +344,19 @@ export default function AdminProductos() {
                       <div className="font-semibold text-text-primary">{product.name_es}</div>
                       <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
                     </td>
-                    <td className="p-3 text-text-secondary font-medium">{product.categories?.name_es || "—"}</td>
+                    <td className="p-3 text-text-secondary font-medium">
+                      <div className="flex flex-wrap gap-1 max-w-[150px]">
+                        {product.product_categories && product.product_categories.length > 0 ? (
+                          product.product_categories.map((pc) => (
+                            <span key={pc.category_id} className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-bg-primary border border-border-subtle rounded-md text-text-secondary">
+                              {pc.categories?.name_es}
+                            </span>
+                          ))
+                        ) : (
+                          <span>{product.categories?.name_es || "—"}</span>
+                        )}
+                      </div>
+                    </td>
                     <td className="p-3 text-text-primary font-bold">${product.price}</td>
                     <td className="p-3 text-text-primary font-semibold">{product.stock} u.</td>
                     <td className="p-3"><StatusBadge active={product.active} /></td>
@@ -378,14 +391,40 @@ export default function AdminProductos() {
             <FormField label={t("stockField")} name="stock" type="number" value={form.stock} onChange={handleChange} required />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              label={t("categoryField")}
-              name="category_id"
-              type="select"
-              value={form.category_id ? String(form.category_id) : ""}
-              onChange={handleChange}
-              options={[{ value: "", label: t("noCategory") }, ...categories.map((cat) => ({ value: String(cat.id), label: cat.name_es }))]}
-            />
+            <div className="space-y-2">
+              <label className="text-xs font-extrabold text-text-secondary uppercase tracking-wider">
+                {t("categoryField") || "Categorías"}
+              </label>
+              <div className="flex flex-wrap gap-2 p-3 bg-bg-secondary border border-border-subtle rounded-xl min-h-[50px] items-center">
+                {categories.map((cat) => {
+                  const isSelected = form.category_ids.includes(cat.id);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setForm((prev) => {
+                          const ids = prev.category_ids.includes(cat.id)
+                            ? prev.category_ids.filter((id) => id !== cat.id)
+                            : [...prev.category_ids, cat.id];
+                          return { ...prev, category_ids: ids };
+                        });
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer select-none flex items-center gap-1 ${
+                        isSelected
+                          ? "bg-accent-mint/15 border-accent-mint text-accent-mint shadow-neon-mint/20"
+                          : "bg-bg-primary border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-neon"
+                      }`}
+                    >
+                      {cat.name_es}
+                    </button>
+                  );
+                })}
+                {categories.length === 0 && (
+                  <span className="text-xs text-text-secondary/40 font-mono">Cargando categorías...</span>
+                )}
+              </div>
+            </div>
             <div className="flex items-center gap-2 pt-6">
               <input
                 type="checkbox"

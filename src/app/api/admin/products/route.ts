@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const supabase = createServiceClient();
     const { data, error } = await supabase
       .from("products")
-      .select("*, categories(name_es)")
+      .select("*, product_categories(category_id, categories(name_es, name_en))")
       .order("created_at", { ascending: false });
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -27,8 +27,25 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServiceClient();
     const body = await request.json();
-    const { data, error } = await supabase.from("products").insert(body).select().single();
+    const { category_ids, ...productData } = body;
+
+    // Guardar fallback de la primera categoría para mantener compatibilidad total
+    const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
+    productData.category_id = fallbackCategoryId;
+
+    const { data, error } = await supabase.from("products").insert(productData).select().single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Sincronizar categorías en la tabla puente
+    if (category_ids && Array.isArray(category_ids) && category_ids.length > 0) {
+      const productCategories = category_ids.map((catId: number) => ({
+        product_id: data.id,
+        category_id: catId
+      }));
+      const { error: syncError } = await supabase.from("product_categories").insert(productCategories);
+      if (syncError) console.error("Error sincronizando categorías del producto:", syncError);
+    }
+
     return NextResponse.json(data, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -43,16 +60,37 @@ export async function PUT(request: NextRequest) {
     const supabase = createServiceClient();
     const body = await request.json();
     const id = body.id;
-    const fields = { ...body };
-    delete fields.id;
-    delete fields.categories;
+    const { category_ids, ...productData } = body;
+    delete productData.id;
+    delete productData.categories;
+    delete productData.product_categories;
+
+    // Guardar fallback de la primera categoría para mantener compatibilidad total
+    const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
+    productData.category_id = fallbackCategoryId;
+
     const { data, error } = await supabase
       .from("products")
-      .update(fields)
+      .update(productData)
       .eq("id", id)
       .select()
       .single();
+
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Sincronizar categorías en la tabla puente
+    if (category_ids && Array.isArray(category_ids)) {
+      await supabase.from("product_categories").delete().eq("product_id", id);
+      if (category_ids.length > 0) {
+        const productCategories = category_ids.map((catId: number) => ({
+          product_id: id,
+          category_id: catId
+        }));
+        const { error: syncError } = await supabase.from("product_categories").insert(productCategories);
+        if (syncError) console.error("Error sincronizando categorías del producto:", syncError);
+      }
+    }
+
     return NextResponse.json(data);
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

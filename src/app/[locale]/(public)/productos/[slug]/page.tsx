@@ -14,7 +14,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const supabase = createServiceClient();
   const { data: product, error } = await supabase
     .from("products")
-    .select("*, categories(name_es, name_en)")
+    .select("*, categories!category_id(name_es, name_en), product_categories(category_id, categories(name_es, name_en))")
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();

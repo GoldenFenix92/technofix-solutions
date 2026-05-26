@@ -26,7 +26,7 @@ export default async function PromocionesPage() {
 
   const { data, error } = await supabase
     .from("products")
-    .select("*, categories(name_es, name_en)")
+    .select("*, categories!category_id(name_es, name_en)")
     .eq("active", true)
     .not("original_price", "is", null);
 

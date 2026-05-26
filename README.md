@@ -18,6 +18,7 @@
 - 🌐 Internacionalización completa (español/inglés)
 - 📦 **Variaciones de Productos**: Múltiples variaciones bilingües con asignación de precios absolutos independientes y opción de precio base estándar.
 - 🏷️ **Tags de Detalle Administrables**: Etiquetas inferiores de envío, garantía y devolución personalizables individualmente por producto y paquete desde el administrador.
+- 📂 **Multi-Categorías**: Cada producto y paquete puede pertenecer a múltiples categorías simultáneamente mediante tablas puente (`product_categories`, `bundle_categories`), con compatibilidad retroactiva a través del campo `category_id`.
 - 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
 - 📅 Sistema de citas con calendario interactivo
 - 💳 Múltiples métodos de pago (transferencia, efectivo)

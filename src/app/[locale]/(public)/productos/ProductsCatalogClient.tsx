@@ -17,6 +17,7 @@ interface Product {
   image_url?: string | null;
   category_id?: number | null;
   categories?: { name_es: string; name_en: string } | null;
+  product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }> | null;
   active: boolean;
   has_variations?: boolean;
 }
@@ -57,7 +58,9 @@ export default function ProductsCatalogClient({
         product.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
         product.slug.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory =
-        selectedCategory === null || product.category_id === selectedCategory;
+        selectedCategory === null ||
+        product.category_id === selectedCategory ||
+        product.product_categories?.some((pc) => pc.category_id === selectedCategory);
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {

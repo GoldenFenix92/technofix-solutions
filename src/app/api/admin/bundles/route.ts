@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const supabase = createServiceClient();
     const { data: bundles, error } = await supabase
       .from("bundles")
-      .select("*")
+      .select("*, bundle_categories(category_id, categories(name_es, name_en))")
       .order("created_at", { ascending: false });
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServiceClient();
     const body = await request.json();
-    const { items, ...bundleData } = body;
+    const { items, category_ids, ...bundleData } = body;
 
     const { data: bundle, error } = await supabase
       .from("bundles")
@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+    // Guardar items del paquete
     if (items && items.length > 0) {
       const bundleItems = items.map((item: any) => ({
         bundle_id: bundle.id,
@@ -60,6 +61,16 @@ export async function POST(request: NextRequest) {
       if (itemsError) {
         return NextResponse.json({ error: itemsError.message }, { status: 500 });
       }
+    }
+
+    // Sincronizar categorías en la tabla puente bundle_categories
+    if (category_ids && Array.isArray(category_ids) && category_ids.length > 0) {
+      const bundleCategories = category_ids.map((catId: number) => ({
+        bundle_id: bundle.id,
+        category_id: catId
+      }));
+      const { error: syncError } = await supabase.from("bundle_categories").insert(bundleCategories);
+      if (syncError) console.error("Error sincronizando categorías del paquete:", syncError);
     }
 
     return NextResponse.json(bundle, { status: 201 });
@@ -75,7 +86,8 @@ export async function PUT(request: NextRequest) {
 
     const supabase = createServiceClient();
     const body = await request.json();
-    const { id, items, ...bundleData } = body;
+    const { id, items, category_ids, ...bundleData } = body;
+    delete bundleData.bundle_categories;
 
     const { error } = await supabase
       .from("bundles")
@@ -84,8 +96,8 @@ export async function PUT(request: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+    // Sincronizar items del paquete
     if (items) {
-      // Eliminar items previos
       const { error: deleteError } = await supabase.from("bundle_items").delete().eq("bundle_id", id);
       if (deleteError) return NextResponse.json({ error: deleteError.message }, { status: 500 });
 
@@ -97,6 +109,19 @@ export async function PUT(request: NextRequest) {
         }));
         const { error: insertError } = await supabase.from("bundle_items").insert(bundleItems);
         if (insertError) return NextResponse.json({ error: insertError.message }, { status: 500 });
+      }
+    }
+
+    // Sincronizar categorías en la tabla puente bundle_categories
+    if (category_ids && Array.isArray(category_ids)) {
+      await supabase.from("bundle_categories").delete().eq("bundle_id", id);
+      if (category_ids.length > 0) {
+        const bundleCategories = category_ids.map((catId: number) => ({
+          bundle_id: id,
+          category_id: catId
+        }));
+        const { error: syncError } = await supabase.from("bundle_categories").insert(bundleCategories);
+        if (syncError) console.error("Error sincronizando categorías del paquete:", syncError);
       }
     }
 

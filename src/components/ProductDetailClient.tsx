@@ -26,7 +26,8 @@ interface Product {
   original_price?: number | null;
   stock: number;
   image_url?: string | null;
-  categories?: { name_es: string } | null;
+  categories?: { name_es: string; name_en: string } | null;
+  product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }> | null;
   has_variations: boolean;
   variations: Variation[];
   tag_shipping_es?: string;
@@ -66,7 +67,17 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   }
 
   const description = locale === "en" ? product.description_en : product.description_es;
-  const categoryName = product.categories?.name_es || t("category");
+  
+  const categoriesList = product.product_categories && product.product_categories.length > 0
+    ? product.product_categories.map((pc) => {
+        const cat = pc.categories;
+        return locale === "en" ? cat.name_en || cat.name_es : cat.name_es;
+      })
+    : product.categories
+    ? [locale === "en" ? product.categories.name_en || product.categories.name_es : product.categories.name_es]
+    : [];
+
+  const categoryName = categoriesList.join(", ") || t("category");
 
   // Imagen con fallback dinámico según tema
   const imageSrc =
@@ -132,9 +143,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           {/* Info */}
           <div className="flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-accent-mint uppercase tracking-widest">
-                <Tag size={12} />
-                <span>{categoryName}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent-mint">
+                <Tag size={12} className="shrink-0" />
+                {categoriesList.map((catName, idx) => (
+                  <span key={idx} className="bg-accent-mint/10 border border-accent-mint/20 px-2.5 py-1 rounded-md">
+                    {catName}
+                  </span>
+                ))}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
                 {product.name_es}

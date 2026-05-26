@@ -11,7 +11,7 @@ export default async function ProductosPage() {
   const [productsRes, categoriesRes] = await Promise.all([
     supabase
       .from("products")
-      .select("*, categories(name_es, name_en)")
+      .select("*, product_categories(category_id, categories(name_es, name_en))")
       .eq("active", true)
       .order("created_at", { ascending: false }),
     supabase

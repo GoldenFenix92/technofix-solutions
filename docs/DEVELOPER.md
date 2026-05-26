@@ -98,7 +98,11 @@ El esquema relacional de la base de datos se describe en [schema.sql](file:///g:
 erDiagram
     users ||--o| profiles : "has profile"
     profiles ||--o{ orders : "places"
-    categories ||--o{ products : "categorizes"
+    categories ||--o{ products : "categorizes (legacy FK)"
+    categories ||--o{ product_categories : "tagged in"
+    products ||--o{ product_categories : "belongs to"
+    categories ||--o{ bundle_categories : "tagged in"
+    bundles ||--o{ bundle_categories : "belongs to"
     products ||--o{ bundle_items : "contained in"
     bundles ||--o{ bundle_items : "groups"
     orders ||--o{ order_items : "contains"
@@ -137,7 +141,7 @@ Catálogo de productos de tecnología.
 * `original_price` (NUMERIC): Precio anterior (tachado para ofertas).
 * `stock` (INTEGER): Unidades disponibles.
 * `image_url` (TEXT): Enlace público de la imagen del producto.
-* `category_id` (INTEGER, FK): Referencia a `categories(id)`.
+* `category_id` (INTEGER, FK): Referencia directa a `categories(id)`. **Campo legacy de compatibilidad**: almacena la primera categoría asignada como fallback. La relación principal de categorías se gestiona a través de la tabla puente `product_categories`.
 * `active` (BOOLEAN): Estado de visibilidad (soft-delete).
 * `has_variations` (BOOLEAN): Indica si el producto tiene variaciones de precio habilitadas. Cuando es `true`, el botón "Añadir al carrito" del catálogo redirige al detalle del producto para que el usuario seleccione una variante.
 * `variations` (JSONB): Array de objetos con la estructura `{ id, name_es, name_en, price_modifier }`. El campo `price_modifier` representa el **precio absoluto** de la variante (no un incremento sobre el precio base). Ejemplo: `[{"id": "abc123", "name_es": "5 GB", "name_en": "5 GB", "price_modifier": 299.00}]`.
@@ -145,6 +149,13 @@ Catálogo de productos de tecnología.
 * `tag_warranty_es` / `tag_warranty_en` (TEXT): Etiqueta personalizada de garantía con fallback al valor estándar.
 * `tag_return_es` / `tag_return_en` (TEXT): Etiqueta personalizada de devolución con fallback al valor estándar.
 * **RLS:** Lectura abierta a todo el público siempre que `active = true`.
+* **⚠️ PostgREST Disambiguation:** Dado que existen dos relaciones entre `products` y `categories` (FK directo `category_id` y tabla puente `product_categories`), las consultas Supabase que embeben `categories` directamente deben especificar la FK explícita: `.select("*, categories!category_id(...)")`. Las consultas que usan la tabla puente no requieren desambiguación: `.select("*, product_categories(category_id, categories(...))").
+
+#### 3b. `product_categories`
+Tabla puente para la relación muchos-a-muchos entre productos y categorías.
+* `product_id` (INTEGER, PK, FK): Referencia a `products(id)` con eliminación en cascada.
+* `category_id` (INTEGER, PK, FK): Referencia a `categories(id)` con eliminación en cascada.
+* **RLS:** Lectura pública habilitada. Escritura restringida a administradores.
 
 #### 4. `coupons`
 Cupones de descuento aplicables a compras.
@@ -171,6 +182,12 @@ Paquetes promocionales compuestos por varios productos con descuento acumulado.
 * `tag_label_2_es` / `tag_label_2_en` (TEXT): Segunda etiqueta personalizada (fallback: "Calidad Premium" / "Premium Quality").
 * `tag_label_3_es` / `tag_label_3_en` (TEXT): Tercera etiqueta personalizada (fallback: "Combo Exclusivo" / "Exclusive Combo").
 * **RLS:** Lectura pública para paquetes activos.
+
+#### 5b. `bundle_categories`
+Tabla puente para la relación muchos-a-muchos entre paquetes y categorías.
+* `bundle_id` (INTEGER, PK, FK): Referencia a `bundles(id)` con eliminación en cascada.
+* `category_id` (INTEGER, PK, FK): Referencia a `categories(id)` con eliminación en cascada.
+* **RLS:** Lectura pública habilitada. Escritura restringida a administradores.
 
 #### 6. `bundle_items`
 Relación de productos contenidos dentro de cada paquete.
@@ -333,9 +350,9 @@ Obtiene contadores consolidados para las métricas del panel.
 
 #### `GET | POST | PUT | DELETE /api/admin/products`
 Administra el inventario de productos.
-* **GET:** Devuelve la lista completa de productos incluyendo el nombre de su categoría asociada.
-* **POST:** Inserta un nuevo producto.
-* **PUT:** Modifica un producto existente.
+* **GET:** Devuelve la lista completa de productos incluyendo las categorías asociadas a través de la tabla puente `product_categories`.
+* **POST:** Inserta un nuevo producto. Acepta un array `category_ids` en el body para sincronizar categorías en la tabla puente `product_categories` y almacena la primera categoría como `category_id` de compatibilidad.
+* **PUT:** Modifica un producto existente. Resincroniza las categorías eliminando las anteriores e insertando las nuevas.
 * **DELETE:** Desactiva un producto marcándolo como `active = false` (soft-delete).
 
 #### `GET | POST | PUT | DELETE /api/admin/appointments`

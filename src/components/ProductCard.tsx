@@ -20,6 +20,7 @@ interface ProductCardProps {
     stock: number;
     image_url?: string | null;
     categories?: { name_es: string; name_en: string } | null;
+    product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }> | null;
     has_variations?: boolean;
   };
 }
@@ -40,11 +41,15 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const productName = locale === "en" ? product.name_en || product.name_es : product.name_es;
 
-  const categoryName = product.categories
-    ? locale === "en"
-      ? product.categories.name_en || product.categories.name_es
-      : product.categories.name_es
-    : "General";
+  // Lista de nombres de categorías según el idioma local
+  const categoriesList = product.product_categories && product.product_categories.length > 0
+    ? product.product_categories.map((pc) => {
+        const cat = pc.categories;
+        return locale === "en" ? cat.name_en || cat.name_es : cat.name_es;
+      })
+    : product.categories
+    ? [locale === "en" ? product.categories.name_en || product.categories.name_es : product.categories.name_es]
+    : ["General"];
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -98,9 +103,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
       </Link>
       <div className="p-4 flex flex-col grow">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5">
-          <Tag size={10} className="text-accent-mint" />
-          <span>{categoryName}</span>
+        <div className="flex flex-wrap gap-1 items-center mb-1.5 text-[9px] font-bold text-text-secondary uppercase tracking-wider">
+          <Tag size={10} className="text-accent-mint shrink-0" />
+          {categoriesList.map((catName, idx) => (
+            <span key={idx} className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">
+              {catName}
+            </span>
+          ))}
         </div>
         <h3 className="font-semibold text-text-primary group-hover:text-accent-mint transition-colors line-clamp-1 mb-2">
           {productName}
