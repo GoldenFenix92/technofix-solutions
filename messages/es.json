@@ -300,7 +300,17 @@
       "preview": "Vista previa",
       "copy": "Copiar",
       "download": "Descargar",
-      "selectAll": "Seleccionar todas"
+      "selectAll": "Seleccionar todas",
+      "adminScripts": "Scripts de administración",
+      "action": "Acción",
+      "selectAction": "Selecciona una acción",
+      "truncateAll": "Vaciar todas las tablas",
+      "truncateSelected": "Vaciar tablas seleccionadas",
+      "seedUsers": "Generar usuarios de prueba",
+      "seedData": "Generar datos de prueba",
+      "truncateAndSeed": "Vaciar todo y generar datos de prueba",
+      "generateScript": "Generar script",
+      "generating": "Generando..."
     },
     "sidebar": {
       "dashboard": "Dashboard",

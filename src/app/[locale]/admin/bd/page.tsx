@@ -3,7 +3,17 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
-import { Database, Play, Download, FileCode, AlertTriangle, Copy, Eye, CheckSquare } from "lucide-react";
+import {
+  Database,
+  Play,
+  Download,
+  FileCode,
+  AlertTriangle,
+  Copy,
+  Eye,
+  CheckSquare,
+  Wrench,
+} from "lucide-react";
 
 interface TableMeta {
   name: string;
@@ -14,17 +24,29 @@ interface TableMeta {
 export default function AdminBD() {
   const t = useTranslations("admin.database");
   const { addToast } = useToast();
+
+  // ----- Consultas SQL -----
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<any>(null);
   const [columns, setColumns] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // ----- Exportación de tablas -----
   const [tables, setTables] = useState<TableMeta[]>([]);
   const [selectedTables, setSelectedTables] = useState<Set<string>>(new Set());
   const [exportType, setExportType] = useState<"ddl" | "dml">("ddl");
   const [exporting, setExporting] = useState(false);
-  const [previewScript, setPreviewScript] = useState("");
-  const [showPreview, setShowPreview] = useState(false);
+  // Estados exclusivos para la previsualización de exportación
+  const [exportPreviewScript, setExportPreviewScript] = useState("");
+  const [showExportPreview, setShowExportPreview] = useState(false);
+
+  // ----- Scripts de administración -----
+  const [adminAction, setAdminAction] = useState("");
+  const [generating, setGenerating] = useState(false);
+  // Estados exclusivos para la previsualización de admin scripts
+  const [adminPreviewScript, setAdminPreviewScript] = useState("");
+  const [showAdminPreview, setShowAdminPreview] = useState(false);
 
   // Cargar lista de tablas
   useEffect(() => {
@@ -35,12 +57,12 @@ export default function AdminBD() {
       });
   }, []);
 
+  // ---------- Consultas SQL ----------
   const executeQuery = async () => {
     if (!query.trim()) return;
     setLoading(true);
     setError("");
     setResult(null);
-    setShowPreview(false);
     try {
       const res = await fetch("/api/admin/database", {
         method: "POST",
@@ -61,6 +83,30 @@ export default function AdminBD() {
     setLoading(false);
   };
 
+  const downloadCSV = () => {
+    if (!result || result.length === 0) return;
+    const headers = columns.join(",");
+    const csvRows = result.map((row: any) =>
+      columns
+        .map((col) => {
+          const val = row[col];
+          if (val === null) return "";
+          if (typeof val === "string") return `"${val.replace(/"/g, '""')}"`;
+          return String(val);
+        })
+        .join(",")
+    );
+    const csv = [headers, ...csvRows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "resultado.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // ---------- Exportación de tablas ----------
   const toggleTable = (tableName: string) => {
     const next = new Set(selectedTables);
     if (next.has(tableName)) {
@@ -82,8 +128,8 @@ export default function AdminBD() {
   const handleExport = async () => {
     if (selectedTables.size === 0) return;
     setExporting(true);
-    setPreviewScript("");
-    setShowPreview(false);
+    setExportPreviewScript("");
+    setShowExportPreview(false);
     try {
       const res = await fetch("/api/admin/database/export", {
         method: "POST",
@@ -97,8 +143,8 @@ export default function AdminBD() {
       if (!res.ok) {
         addToast(data.error || "Error al exportar", "error");
       } else {
-        setPreviewScript(data.script);
-        setShowPreview(true);
+        setExportPreviewScript(data.script);
+        setShowExportPreview(true);
         addToast("Script generado correctamente", "success");
       }
     } catch (err) {
@@ -107,9 +153,9 @@ export default function AdminBD() {
     setExporting(false);
   };
 
-  const downloadScript = () => {
-    if (!previewScript) return;
-    const blob = new Blob([previewScript], { type: "text/plain" });
+  const downloadExportScript = () => {
+    if (!exportPreviewScript) return;
+    const blob = new Blob([exportPreviewScript], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -118,30 +164,55 @@ export default function AdminBD() {
     URL.revokeObjectURL(url);
   };
 
-  const copyScript = () => {
-    navigator.clipboard.writeText(previewScript);
+  const copyExportScript = () => {
+    navigator.clipboard.writeText(exportPreviewScript);
     addToast("Copiado al portapapeles", "success");
   };
 
-  const downloadCSV = () => {
-    if (!result || result.length === 0) return;
-    const headers = columns.join(",");
-    const csvRows = result.map((row: any) =>
-      columns.map((col) => {
-        const val = row[col];
-        if (val === null) return "";
-        if (typeof val === "string") return `"${val.replace(/"/g, '""')}"`;
-        return String(val);
-      }).join(",")
-    );
-    const csv = [headers, ...csvRows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+  // ---------- Scripts de administración ----------
+  const generateAdminScript = async () => {
+    if (!adminAction) return;
+    setGenerating(true);
+    setAdminPreviewScript("");
+    setShowAdminPreview(false);
+    try {
+      const payload: any = { action: adminAction };
+      if (adminAction === "truncate-selected") {
+        payload.tables = [...selectedTables];
+      }
+      const res = await fetch("/api/admin/database/admin-scripts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        addToast(data.error || "Error al generar script", "error");
+      } else {
+        setAdminPreviewScript(data.script);
+        setShowAdminPreview(true);
+        addToast("Script generado correctamente", "success");
+      }
+    } catch (err) {
+      addToast("Error de conexión", "error");
+    }
+    setGenerating(false);
+  };
+
+  const downloadAdminScript = () => {
+    if (!adminPreviewScript) return;
+    const blob = new Blob([adminPreviewScript], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "resultado.csv";
+    a.download = `admin_script.sql`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const copyAdminScript = () => {
+    navigator.clipboard.writeText(adminPreviewScript);
+    addToast("Copiado al portapapeles", "success");
   };
 
   return (
@@ -151,14 +222,13 @@ export default function AdminBD() {
         <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
       </div>
 
-      {/* Sección de exportación con checkboxes */}
+      {/* ==================== SECCIÓN 1: EXPORTAR TABLAS ==================== */}
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4 mb-8">
         <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
           <CheckSquare size={20} className="text-accent-cyan" />
           {t("exportTitle")}
         </h2>
 
-        {/* Checkbox "Seleccionar todas" */}
         <div className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -169,7 +239,6 @@ export default function AdminBD() {
           <span className="text-sm text-text-primary font-medium">{t("selectAll")}</span>
         </div>
 
-        {/* Lista de tablas con checkboxes */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-60 overflow-y-auto pr-2">
           {tables.map((tbl) => (
             <label
@@ -188,7 +257,6 @@ export default function AdminBD() {
           ))}
         </div>
 
-        {/* Selección de tipo y botón exportar */}
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <label className="block text-xs text-text-secondary mb-1">{t("type")}</label>
@@ -211,21 +279,21 @@ export default function AdminBD() {
           </button>
         </div>
 
-        {/* Previsualización del script */}
-        {showPreview && previewScript && (
+        {/* Previsualización de exportación */}
+        {showExportPreview && exportPreviewScript && (
           <div className="mt-4">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-semibold text-text-primary">{t("preview")}</h3>
               <div className="flex gap-2">
                 <button
-                  onClick={copyScript}
+                  onClick={copyExportScript}
                   className="px-3 py-1.5 bg-bg-primary border border-border-subtle text-text-primary rounded-lg text-xs font-semibold hover:border-accent-mint transition-all flex items-center gap-1"
                 >
                   <Copy size={14} />
                   {t("copy")}
                 </button>
                 <button
-                  onClick={downloadScript}
+                  onClick={downloadExportScript}
                   className="px-3 py-1.5 bg-accent-mint text-bg-primary rounded-lg text-xs font-semibold hover:shadow-neon-mint transition-all flex items-center gap-1"
                 >
                   <Download size={14} />
@@ -234,13 +302,106 @@ export default function AdminBD() {
               </div>
             </div>
             <pre className="bg-bg-primary border border-border-subtle rounded-xl p-4 text-text-primary text-xs font-mono max-h-96 overflow-y-auto whitespace-pre-wrap">
-              {previewScript}
+              {exportPreviewScript}
             </pre>
           </div>
         )}
       </div>
 
-      {/* Consultas SQL (sin cambios) */}
+      {/* ==================== SECCIÓN 2: SCRIPTS DE ADMINISTRACIÓN ==================== */}
+      <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4 mb-8">
+        <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
+          <Wrench size={20} className="text-accent-mint" />
+          {t("adminScripts")}
+        </h2>
+
+        <div className="flex flex-wrap items-end gap-4">
+          <div>
+            <label className="block text-xs text-text-secondary mb-1">{t("action")}</label>
+            <select
+              value={adminAction}
+              onChange={(e) => setAdminAction(e.target.value)}
+              className="bg-bg-primary border border-border-subtle rounded-xl px-3 py-2 text-text-primary text-sm outline-none focus:border-accent-mint"
+            >
+              <option value="">{t("selectAction")}</option>
+              <option value="truncate-all">{t("truncateAll")}</option>
+              <option value="truncate-selected">{t("truncateSelected")}</option>
+              <option value="seed-users">{t("seedUsers")}</option>
+              <option value="seed-data">{t("seedData")}</option>
+              <option value="truncate-and-seed">{t("truncateAndSeed")}</option>
+            </select>
+          </div>
+
+          {adminAction === "truncate-selected" && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={tables.length > 0 && selectedTables.size === tables.length}
+                  onChange={selectAll}
+                  className="rounded accent-accent-mint"
+                />
+                <span className="text-sm text-text-primary font-medium">{t("selectAll")}</span>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-40 overflow-y-auto">
+                {tables.map((tbl) => (
+                  <label
+                    key={tbl.name}
+                    className="flex items-center gap-2 cursor-pointer hover:bg-bg-primary/50 rounded-lg p-1"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedTables.has(tbl.name)}
+                      onChange={() => toggleTable(tbl.name)}
+                      className="rounded accent-accent-mint"
+                    />
+                    <span className="text-sm text-text-primary">{tbl.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <button
+            onClick={generateAdminScript}
+            disabled={generating || !adminAction}
+            className="px-4 py-2 bg-accent-mint text-bg-primary rounded-xl hover:shadow-neon-mint transition-all disabled:opacity-50 flex items-center gap-2"
+          >
+            <FileCode size={16} />
+            {generating ? t("generating") : t("generateScript")}
+          </button>
+        </div>
+
+        {/* Previsualización de admin scripts */}
+        {showAdminPreview && adminPreviewScript && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-text-primary">{t("preview")}</h3>
+              <div className="flex gap-2">
+                <button
+                  onClick={copyAdminScript}
+                  className="px-3 py-1.5 bg-bg-primary border border-border-subtle text-text-primary rounded-lg text-xs font-semibold hover:border-accent-mint transition-all flex items-center gap-1"
+                >
+                  <Copy size={14} />
+                  {t("copy")}
+                </button>
+                <button
+                  onClick={downloadAdminScript}
+                  className="px-3 py-1.5 bg-accent-mint text-bg-primary rounded-lg text-xs font-semibold hover:shadow-neon-mint transition-all flex items-center gap-1"
+                >
+                  <Download size={14} />
+                  {t("download")}
+                </button>
+              </div>
+            </div>
+            <pre className="bg-bg-primary border border-border-subtle rounded-xl p-4 text-text-primary text-xs font-mono max-h-96 overflow-y-auto whitespace-pre-wrap">
+              {adminPreviewScript}
+            </pre>
+          </div>
+        )}
+      </div>
+
+      {/* ==================== SECCIÓN 3: CONSULTAS SQL ==================== */}
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
         <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
           <Play size={20} className="text-accent-mint" />

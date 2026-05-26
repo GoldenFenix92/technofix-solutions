@@ -300,7 +300,17 @@
       "preview": "Preview",
       "copy": "Copy",
       "download": "Download",
-      "selectAll": "Select all"
+      "selectAll": "Select all",
+      "adminScripts": "Administration Scripts",
+      "action": "Action",
+      "selectAction": "Select an action",
+      "truncateAll": "Truncate all tables",
+      "truncateSelected": "Truncate selected tables",
+      "seedUsers": "Generate test users",
+      "seedData": "Generate test data",
+      "truncateAndSeed": "Truncate all & generate test data",
+      "generateScript": "Generate script",
+      "generating": "Generating..."
     },
     "sidebar": {
       "dashboard": "Dashboard",
