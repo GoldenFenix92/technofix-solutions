@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -24,6 +26,15 @@ interface TableMeta {
 export default function AdminBD() {
   const t = useTranslations("admin.database");
   const { addToast } = useToast();
+  const { role, loading: authLoading } = useAuth();
+  const router = useRouter();
+
+  // Capa extra de protección: redirigir si no es admin
+  useEffect(() => {
+    if (!authLoading && role !== "admin") {
+      router.push("/");
+    }
+  }, [authLoading, role, router]);
 
   // ----- Consultas SQL -----
   const [query, setQuery] = useState("");
@@ -37,14 +48,12 @@ export default function AdminBD() {
   const [selectedTables, setSelectedTables] = useState<Set<string>>(new Set());
   const [exportType, setExportType] = useState<"ddl" | "dml">("ddl");
   const [exporting, setExporting] = useState(false);
-  // Estados exclusivos para la previsualización de exportación
   const [exportPreviewScript, setExportPreviewScript] = useState("");
   const [showExportPreview, setShowExportPreview] = useState(false);
 
   // ----- Scripts de administración -----
   const [adminAction, setAdminAction] = useState("");
   const [generating, setGenerating] = useState(false);
-  // Estados exclusivos para la previsualización de admin scripts
   const [adminPreviewScript, setAdminPreviewScript] = useState("");
   const [showAdminPreview, setShowAdminPreview] = useState(false);
 
@@ -56,6 +65,23 @@ export default function AdminBD() {
         if (Array.isArray(data)) setTables(data);
       });
   }, []);
+
+  if (authLoading) {
+    return (
+      <div className="max-w-xl mx-auto mt-20 text-center">
+        <p className="text-text-secondary">{t("loading")}</p>
+      </div>
+    );
+  }
+
+  if (role !== "admin") {
+    return (
+      <div className="max-w-xl mx-auto mt-20 text-center">
+        <h2 className="text-2xl font-bold text-error">{t("accessDenied")}</h2>
+        <p className="text-text-secondary mt-2">{t("accessDeniedMessage")}</p>
+      </div>
+    );
+  }
 
   // ---------- Consultas SQL ----------
   const executeQuery = async () => {
@@ -252,7 +278,9 @@ export default function AdminBD() {
                 className="rounded accent-accent-mint"
               />
               <span className="text-sm text-text-primary">{tbl.name}</span>
-              <span className="text-xs text-text-secondary">({tbl.size})</span>
+              {tbl.size && tbl.size !== "unknown" && (
+                <span className="text-xs text-text-secondary">({tbl.size})</span>
+              )}
             </label>
           ))}
         </div>
@@ -279,7 +307,6 @@ export default function AdminBD() {
           </button>
         </div>
 
-        {/* Previsualización de exportación */}
         {showExportPreview && exportPreviewScript && (
           <div className="mt-4">
             <div className="flex items-center justify-between mb-2">
@@ -372,7 +399,6 @@ export default function AdminBD() {
           </button>
         </div>
 
-        {/* Previsualización de admin scripts */}
         {showAdminPreview && adminPreviewScript && (
           <div className="mt-4">
             <div className="flex items-center justify-between mb-2">

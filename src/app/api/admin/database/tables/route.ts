@@ -4,7 +4,6 @@ import { createServiceClient } from "@/lib/supabase/service";
 export async function GET() {
   const supabase = createServiceClient();
 
-  // Usar la función RPC get_tables_info
   const { data, error } = await supabase.rpc("get_tables_info");
 
   if (error) {
@@ -12,10 +11,10 @@ export async function GET() {
   }
 
   // Agrupar por nombre de tabla
-  const tablesMap = new Map<string, { columns: any[] }>();
+  const tablesMap = new Map<string, { columns: any[]; size?: string }>();
   (data || []).forEach((row: any) => {
     if (!tablesMap.has(row.table_name)) {
-      tablesMap.set(row.table_name, { columns: [] });
+      tablesMap.set(row.table_name, { columns: [], size: undefined });
     }
     tablesMap.get(row.table_name)!.columns.push({
       column_name: row.column_name,
@@ -28,7 +27,8 @@ export async function GET() {
   const result = Array.from(tablesMap.entries()).map(([name, info]) => ({
     name,
     columns: info.columns.sort((a, b) => a.ordinal_position - b.ordinal_position),
-    size: "unknown", // El tamaño se puede calcular con otra función si se desea
+    // No incluir size si es "unknown" o no está disponible
+    ...(info.size && info.size !== "unknown" ? { size: info.size } : {}),
   }));
 
   return NextResponse.json(result);

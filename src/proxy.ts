@@ -35,18 +35,23 @@ export async function proxy(request: NextRequest) {
   }
 
   // 3. Solo admin
-  if (pathname.startsWith("/admin") || pathname.startsWith("/en/admin") || pathname.startsWith("/es/admin")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/en/admin")) {
     if (!user) {
-      console.log("🚫 [proxy] Intento de acceso a admin sin usuario");
       return NextResponse.redirect(new URL("/", request.url));
     }
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    if (!profile || profile.role !== "admin") {
-      console.log("🚫 [proxy] Usuario no admin intentando acceder a admin");
+    try {
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+      if (error || !profile || profile.role !== "admin") {
+        console.warn("Acceso denegado a admin para usuario:", user.id, error);
+        return NextResponse.redirect(new URL("/", request.url));
+      }
+    } catch (err) {
+      console.error("Error verificando rol admin:", err);
       return NextResponse.redirect(new URL("/", request.url));
     }
   }

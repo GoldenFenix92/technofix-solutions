@@ -310,7 +310,10 @@
       "seedData": "Generate test data",
       "truncateAndSeed": "Truncate all & generate test data",
       "generateScript": "Generate script",
-      "generating": "Generating..."
+      "generating": "Generating...",
+      "accessDenied": "Access denied",
+      "accessDeniedMessage": "You do not have permission to access this page.",
+      "loading": "Loading..."
     },
     "sidebar": {
       "dashboard": "Dashboard",
