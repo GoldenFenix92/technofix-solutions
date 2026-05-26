@@ -4,14 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 const intlMiddleware = createMiddleware(routing);
-
 export async function proxy(request: NextRequest) {
-  console.log("🌐 [proxy] URL solicitada:", request.nextUrl.pathname);
-
   // 1. Internacionalización
   const intlResponse = intlMiddleware(request);
   if (intlResponse.status >= 300 && intlResponse.status < 400) {
-    console.log("🌍 [proxy] Redirigiendo por i18n a:", intlResponse.headers.get("location"));
     return intlResponse;
   }
 
@@ -20,15 +16,12 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
 
-  console.log("👤 [proxy] Usuario autenticado:", !!user);
-
   const protectedPaths = ["/perfil", "/checkout", "/admin"];
   const isProtected = protectedPaths.some(
     (p) => pathname === p || pathname === "/en" + p || pathname === "/es" + p
   );
 
   if (isProtected && !user) {
-    console.log("🔒 [proxy] Ruta protegida sin sesión, redirigiendo a login");
     const redirectUrl = new URL("/login", request.url);
     redirectUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(redirectUrl);
@@ -56,7 +49,6 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  console.log("✅ [proxy] Pasando a la aplicación");
   return intlResponse;
 }
 

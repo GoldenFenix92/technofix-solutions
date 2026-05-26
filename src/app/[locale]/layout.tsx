@@ -32,9 +32,7 @@ export default async function RootLayout({
   let messages;
   try {
     messages = await getMessages();
-    console.log("📚 [layout] Mensajes cargados correctamente");
   } catch (error) {
-    console.error("❌ [layout] Error al cargar mensajes:", error);
     // Proporcionamos mensajes vacíos como fallback para que no reviente
     messages = {};
   }

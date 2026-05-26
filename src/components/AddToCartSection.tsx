@@ -68,7 +68,7 @@ export default function AddToCartSection({ product }: AddToCartSectionProps) {
             >
               <Minus size={14} />
             </button>
-            <span className="px-4 text-sm font-mono font-bold text-text-primary min-w-[2.5rem] text-center select-none">
+            <span className="px-4 text-sm font-mono font-bold text-text-primary min-w-2.5rem text-center select-none">
               {quantity}
             </span>
             <button
