@@ -457,22 +457,23 @@ Están disponibles en Tailwind mediante directivas `@utility`:
 
 ---
 
-## 🛒 8. Estado Global: Zustand Store
+## 🛒 8. Estado Global & Contextos de React
 
+### 1. Estado Global: Zustand Store
 El estado del carrito de compras y cupones se administra en [cartStore.ts](file:///g:/Proyectos/web-technofix-solutions/src/store/cartStore.ts) empleando el middleware `persist` para mantener el estado sincronizado con el almacenamiento local del navegador (`localStorage`).
 
-### Estructura del Carrito
+#### Estructura del Carrito
 * **`items`**: Colección de objetos `CartItem` que contienen: ID de producto, cantidad, precio (absoluto), imagen, slug, la bandera `isBundle` para distinguir productos de paquetes, y opcionalmente `selectedVariation` con la variante elegida.
 * **`discount`**: Monto acumulado de descuento actual restado al subtotal.
 * **`couponCode`** / **`couponId`**: Registro del cupón activo.
 
-### Identificación Única de Ítems (Variaciones)
+#### Identificación Única de Ítems (Variaciones)
 El carrito identifica cada ítem de forma única mediante la combinación de tres claves: `product_id`, `isBundle` y `selectedVariation?.id`. Esto permite que **el mismo producto con diferentes variaciones coexista como ítems independientes** en el carrito. Por ejemplo, un servicio de respaldo con variante "5 GB" y otro con variante "10 GB" se muestran y gestionan por separado.
 
-### Cálculo del Precio por Variante
+#### Cálculo del Precio por Variante
 Cuando un producto tiene variaciones habilitadas (`has_variations: true`), el precio almacenado en el carrito es el **precio absoluto de la variante** (`price_modifier`), **no** una suma sobre el precio base. Si el usuario selecciona la opción "Estándar (Base)", se utiliza el `price` original del producto. Esta lógica se implementa en `AddToCartSection` y `ProductDetailClient`.
 
-### Métodos Principales:
+#### Métodos Principales:
 * `addItem(product)`: Agrega o incrementa la cantidad de un artículo. Compara el ID del producto, la bandera `isBundle` y el `selectedVariation?.id` para determinar si el ítem ya existe en el carrito.
 * `removeItem(productId, isBundle, selectedVariationId)`: Elimina un elemento específico del carrito identificado por su combinación única de claves.
 * `updateQuantity(productId, quantity, isBundle, selectedVariationId)`: Modifica la cantidad de compra. Si la cantidad baja a `0`, invoca automáticamente `removeItem`.
@@ -505,6 +506,10 @@ Al desplegar en Vercel, recuerda configurar obligatoriamente las siguientes vari
 2. `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Clave anónima para consultas del cliente.
 3. `SUPABASE_SERVICE_ROLE_KEY`: Clave administrativa para bypass de RLS en API.
 4. `NEXT_PUBLIC_SITE_URL`: Dominio de producción (ej: `https://technofix.vercel.app`), necesario para inicializar enlaces en el generador de `robots.ts` y `sitemap.ts`.
+
+> [!TIP]
+> **Carga Infinita de Paquetes en Despliegues (Vercel):**
+> La página pública de paquetes (`/paquetes`) cuenta con controles robustos contra cargas infinitas en producción. El spinner de carga cyberpunk se oculta de forma garantizada (`setLoading(false)`) ante cualquier error de red, fallo en el mapeo de categorías, o excepciones del cliente de base de datos de Supabase, aplicando tolerancia a fallos y mostrando un estado vacío/fallback elegante sin bloquear la UI.
 
 ---
 

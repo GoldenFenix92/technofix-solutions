@@ -18,7 +18,9 @@
 - 🌐 Internacionalización completa (español/inglés)
 - 📦 **Variaciones de Productos**: Múltiples variaciones bilingües con asignación de precios absolutos independientes y opción de precio base estándar.
 - 🏷️ **Tags de Detalle Administrables**: Etiquetas inferiores de envío, garantía y devolución personalizables individualmente por producto y paquete desde el administrador.
-- 📂 **Multi-Categorías**: Cada producto y paquete puede pertenecer a múltiples categorías simultáneamente mediante tablas puente (`product_categories`, `bundle_categories`), con compatibilidad retroactiva a través del campo `category_id`.
+- 📂 **Multi-Categorías**: Cada producto y paquete puede pertenecer a múltiples categorías simultáneamente mediante tablas puente (`product_categories`, `bundle_categories`), resolviendo conflictos de relaciones múltiples de base de datos de manera robusta.
+- ⏳ **Resiliencia en Carga**: Animaciones de carga fluidas y optimizadas para evitar bucles infinitos en producción (Vercel) ante demoras o errores de conexión de base de datos.
+- 👤 **Perfil del Usuario con Avatar**: Autenticación segura (email + Google) con visualización de avatar/foto de perfil en el menú desplegable del Navbar mediante un elegante marco de neón interactivo.
 - 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
 - 📅 Sistema de citas con calendario interactivo
 - 💳 Múltiples métodos de pago (transferencia, efectivo)
