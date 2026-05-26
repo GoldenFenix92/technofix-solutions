@@ -331,7 +331,12 @@
       "confirmRevoke": "Revoke this key? It will be deactivated immediately.",
       "keyGenerated": "Key generated successfully",
       "keyRevoked": "Key revoked",
-      "errorGenerating": "Error generating key"
+      "errorGenerating": "Error generating key",
+      "loading": "Loading...",
+      "masterPasswordTitle": "Restricted Access",
+      "masterPasswordMessage": "Enter the master password to manage security keys.",
+      "verify": "Verify",
+      "wrongPassword": "Wrong password"
     },
     "sidebar": {
       "dashboard": "Dashboard", 

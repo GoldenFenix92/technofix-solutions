@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store, Calendar, DollarSign, Bell, Menu, X,
   HardDrive,
@@ -26,7 +26,6 @@ const menuItems = [
   { href: "/admin/notificaciones", labelKey: "notifications", icon: Bell },
   { href: "/admin/auditoria", labelKey: "auditoria", icon: HardDrive },
   { href: "/admin/bd", labelKey: "database", icon: Database },
-  { href: "/admin/keys", labelKey: "keys", icon: Key },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -56,6 +55,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
     [pathname, locale]
   );
+
+  // Atajo secreto para abrir /admin/keys (Ctrl + Alt + K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.altKey && e.key === 'k') {
+        e.preventDefault();
+        router.push(`/${locale}/admin/keys`);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [locale, router]);
 
   return (
     <div className="flex h-screen overflow-hidden">

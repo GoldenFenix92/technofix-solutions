@@ -331,7 +331,12 @@
       "confirmRevoke": "¿Revocar esta clave? Se desactivará inmediatamente.",
       "keyGenerated": "Clave generada correctamente",
       "keyRevoked": "Clave revocada",
-      "errorGenerating": "Error al generar la clave"
+      "errorGenerating": "Error al generar la clave",
+      "loading": "Cargando...",
+      "masterPasswordTitle": "Acceso Restringido",
+      "masterPasswordMessage": "Ingresa la contraseña maestra para gestionar las claves de seguridad.",
+      "verify": "Verificar",
+      "wrongPassword": "Contraseña incorrecta"
     },
     "sidebar": {
       "dashboard": "Dashboard",

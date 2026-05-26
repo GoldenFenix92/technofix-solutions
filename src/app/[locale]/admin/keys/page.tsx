@@ -13,14 +13,49 @@ export default function AdminKeys() {
   const [showKey, setShowKey] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // 🔐 Protección por contraseña maestra
+  const [masterPassword, setMasterPassword] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checkingMaster, setCheckingMaster] = useState(true);
+  const [masterRequired, setMasterRequired] = useState(false);
+
+  useEffect(() => {
+    // Verificar si se requiere contraseña maestra
+    fetch("/api/admin/check-master-password")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.required) {
+          setMasterRequired(true);
+          setAuthenticated(false);
+        } else {
+          setAuthenticated(true);
+        }
+        setCheckingMaster(false);
+      });
+  }, []);
+
+  const verifyMasterPassword = async () => {
+    const res = await fetch("/api/admin/verify-master-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: masterPassword }),
+    });
+    const data = await res.json();
+    if (data.valid) {
+      setAuthenticated(true);
+    } else {
+      addToast(t("wrongPassword") || "Contraseña incorrecta", "error");
+    }
+  };
+
   const fetchKeys = async () => {
     const res = await fetch("/api/admin/keys");
     if (res.ok) setKeys(await res.json());
   };
 
   useEffect(() => {
-    fetchKeys();
-  }, []);
+    if (authenticated) fetchKeys();
+  }, [authenticated]);
 
   const generateKey = async () => {
     setLoading(true);
@@ -60,6 +95,41 @@ export default function AdminKeys() {
     });
   };
 
+  // 🔐 Si está verificando o se requiere contraseña y no autenticado, mostrar formulario
+  if (checkingMaster) {
+    return (
+      <div className="max-w-xl mx-auto mt-20 text-center">
+        <p className="text-text-secondary">{t("loading")}</p>
+      </div>
+    );
+  }
+
+  if (masterRequired && !authenticated) {
+    return (
+      <div className="max-w-md mx-auto mt-20">
+        <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
+          <h2 className="text-xl font-bold text-text-primary text-center">{t("masterPasswordTitle")}</h2>
+          <p className="text-text-secondary text-sm text-center">{t("masterPasswordMessage")}</p>
+          <input
+            type="password"
+            value={masterPassword}
+            onChange={(e) => setMasterPassword(e.target.value)}
+            placeholder="••••••••"
+            className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+            onKeyDown={(e) => e.key === 'Enter' && verifyMasterPassword()}
+          />
+          <button
+            onClick={verifyMasterPassword}
+            className="w-full py-3 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-neon-mint transition-all"
+          >
+            {t("verify")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 🎛️ Panel de gestión de claves (igual que antes)
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
