@@ -313,7 +313,25 @@
       "generating": "Generando...",
       "accessDenied": "Acceso denegado",
       "accessDeniedMessage": "No tienes permisos para acceder a esta página.",
-      "loading": "Cargando..."
+      "loading": "Cargando...",
+      "unlockTitle": "Acceso Restringido",
+      "unlockMessage": "Ingresa la clave de seguridad para acceder al panel de base de datos.",
+      "unlock": "Desbloquear",
+      "invalidKey": "Clave inválida o expirada"
+    },
+    "keys": {
+      "title": "Claves de Seguridad",
+      "generateKey": "Generar nueva clave",
+      "generating": "Generando...",
+      "newKeyMessage": "Copia esta clave ahora. No se volverá a mostrar.",
+      "activeKeys": "Claves activas",
+      "noActiveKeys": "No hay claves activas.",
+      "created": "Creada:",
+      "expires": "Expira:",
+      "confirmRevoke": "¿Revocar esta clave? Se desactivará inmediatamente.",
+      "keyGenerated": "Clave generada correctamente",
+      "keyRevoked": "Clave revocada",
+      "errorGenerating": "Error al generar la clave"
     },
     "sidebar": {
       "dashboard": "Dashboard",
@@ -332,7 +350,8 @@
       "appointments": "Citas",
       "notifications": "Notificaciones",
       "auditoria": "Auditoría",
-      "database": "Base de Datos"
+      "database": "Base de Datos",
+      "keys": "Claves"
     },
     "dashboard": {
       "title": "Dashboard",

@@ -313,10 +313,28 @@
       "generating": "Generating...",
       "accessDenied": "Access denied",
       "accessDeniedMessage": "You do not have permission to access this page.",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "unlockTitle": "Restricted Access",
+      "unlockMessage": "Enter security key to access the database panel.",
+      "unlock": "Unlock",
+      "invalidKey": "Invalid or expired key"
+    },
+    "keys": {
+      "title": "Security Keys",
+      "generateKey": "Generate new key",
+      "generating": "Generating...",
+      "newKeyMessage": "Copy this key now. It will not be shown again.",
+      "activeKeys": "Active keys",
+      "noActiveKeys": "No active keys.",
+      "created": "Created:",
+      "expires": "Expires:",
+      "confirmRevoke": "Revoke this key? It will be deactivated immediately.",
+      "keyGenerated": "Key generated successfully",
+      "keyRevoked": "Key revoked",
+      "errorGenerating": "Error generating key"
     },
     "sidebar": {
-      "dashboard": "Dashboard",
+      "dashboard": "Dashboard", 
       "products": "Products",
       "packages": "Packages",
       "coupons": "Coupons",
@@ -332,7 +350,8 @@
       "appointments": "Appointments",
       "notifications": "Notifications",
       "auditoria": "Audit",
-      "database": "Database"
+      "database": "Database",
+      "keys": "Keys"
     },
     "dashboard": {
       "title": "Dashboard",

@@ -20,7 +20,7 @@ import {
 interface TableMeta {
   name: string;
   columns: { column_name: string; data_type: string }[];
-  size: string;
+  size?: string;
 }
 
 export default function AdminBD() {
@@ -35,6 +35,42 @@ export default function AdminBD() {
       router.push("/");
     }
   }, [authLoading, role, router]);
+
+  // ----- Protección por clave maestra -----
+  const [protectedMode, setProtectedMode] = useState(false);
+  const [accessKey, setAccessKey] = useState("");
+  const [keyError, setKeyError] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+  const [checkingProtection, setCheckingProtection] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/admin/keys")
+      .then(res => res.json())
+      .then((data: any[]) => {
+        console.log("[AdminBD] Claves activas:", data);
+        if (Array.isArray(data) && data.length > 0) {
+          setProtectedMode(true);
+        }
+      })
+      .catch(err => console.error("[AdminBD] Error obteniendo claves:", err))
+      .finally(() => setCheckingProtection(false));
+  }, []);
+
+  const validateKey = async () => {
+    const res = await fetch("/api/admin/validate-key", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: accessKey }),
+    });
+    const data = await res.json();
+    console.log("[AdminBD] Validación de clave:", data);
+    if (data.valid) {
+      setUnlocked(true);
+      setKeyError("");
+    } else {
+      setKeyError(data.error || t("invalidKey"));
+    }
+  };
 
   // ----- Consultas SQL -----
   const [query, setQuery] = useState("");
@@ -66,7 +102,11 @@ export default function AdminBD() {
       });
   }, []);
 
-  if (authLoading) {
+  // -----------------------------------------------
+  // Renderizado condicional
+  // -----------------------------------------------
+
+  if (authLoading || checkingProtection) {
     return (
       <div className="max-w-xl mx-auto mt-20 text-center">
         <p className="text-text-secondary">{t("loading")}</p>
@@ -83,7 +123,33 @@ export default function AdminBD() {
     );
   }
 
-  // ---------- Consultas SQL ----------
+  // Si hay protección por clave y no está desbloqueado, mostrar formulario
+  if (protectedMode && !unlocked) {
+    return (
+      <div className="max-w-md mx-auto mt-20">
+        <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
+          <h2 className="text-xl font-bold text-text-primary text-center">{t("unlockTitle")}</h2>
+          <p className="text-text-secondary text-sm text-center">{t("unlockMessage")}</p>
+          <input
+            type="password"
+            placeholder="00000000-0000-0000-0000-000000000000"
+            value={accessKey}
+            onChange={(e) => setAccessKey(e.target.value)}
+            className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
+          />
+          {keyError && <p className="text-error text-sm">{keyError}</p>}
+          <button
+            onClick={validateKey}
+            className="w-full py-3 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-neon-mint transition-all"
+          >
+            {t("unlock")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Panel normal (cuando está desbloqueado) ----------
   const executeQuery = async () => {
     if (!query.trim()) return;
     setLoading(true);
@@ -132,7 +198,6 @@ export default function AdminBD() {
     URL.revokeObjectURL(url);
   };
 
-  // ---------- Exportación de tablas ----------
   const toggleTable = (tableName: string) => {
     const next = new Set(selectedTables);
     if (next.has(tableName)) {
@@ -195,7 +260,6 @@ export default function AdminBD() {
     addToast("Copiado al portapapeles", "success");
   };
 
-  // ---------- Scripts de administración ----------
   const generateAdminScript = async () => {
     if (!adminAction) return;
     setGenerating(true);
