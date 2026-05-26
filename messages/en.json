@@ -336,7 +336,14 @@
       "masterPasswordTitle": "Restricted Access",
       "masterPasswordMessage": "Enter the master password to manage security keys.",
       "verify": "Verify",
-      "wrongPassword": "Wrong password"
+      "wrongPassword": "Wrong password",
+      "expiration": "Expiration",
+      "expire5min": "5 minutes",
+      "expire30min": "30 minutes",
+      "expire1hour": "1 hour",
+      "expire1day": "1 day",
+      "expire7days": "7 days",
+      "expire30days": "30 days"
     },
     "sidebar": {
       "dashboard": "Dashboard", 

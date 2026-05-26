@@ -5,6 +5,15 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
 import { Key, Plus, Trash2, Eye, EyeOff } from "lucide-react";
 
+const EXPIRATION_OPTIONS = [
+  { value: "5", labelKey: "expire5min" },
+  { value: "30", labelKey: "expire30min" },
+  { value: "60", labelKey: "expire1hour" },
+  { value: "1440", labelKey: "expire1day" },
+  { value: "10080", labelKey: "expire7days" },
+  { value: "43200", labelKey: "expire30days" },
+];
+
 export default function AdminKeys() {
   const t = useTranslations("admin.keys");
   const { addToast } = useToast();
@@ -12,6 +21,7 @@ export default function AdminKeys() {
   const [newKey, setNewKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [expireMinutes, setExpireMinutes] = useState("5"); // por defecto 5 minutos
 
   // 🔐 Protección por contraseña maestra
   const [masterPassword, setMasterPassword] = useState("");
@@ -20,7 +30,6 @@ export default function AdminKeys() {
   const [masterRequired, setMasterRequired] = useState(false);
 
   useEffect(() => {
-    // Verificar si se requiere contraseña maestra
     fetch("/api/admin/check-master-password")
       .then((res) => res.json())
       .then((data) => {
@@ -59,7 +68,11 @@ export default function AdminKeys() {
 
   const generateKey = async () => {
     setLoading(true);
-    const res = await fetch("/api/admin/keys", { method: "POST" });
+    const res = await fetch("/api/admin/keys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expiresIn: expireMinutes }),
+    });
     if (res.ok) {
       const data = await res.json();
       setNewKey(data.key);
@@ -95,7 +108,6 @@ export default function AdminKeys() {
     });
   };
 
-  // 🔐 Si está verificando o se requiere contraseña y no autenticado, mostrar formulario
   if (checkingMaster) {
     return (
       <div className="max-w-xl mx-auto mt-20 text-center">
@@ -129,7 +141,6 @@ export default function AdminKeys() {
     );
   }
 
-  // 🎛️ Panel de gestión de claves (igual que antes)
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -138,14 +149,29 @@ export default function AdminKeys() {
       </div>
 
       <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
-        <button
-          onClick={generateKey}
-          disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary rounded-xl hover:shadow-neon-mint transition-all disabled:opacity-50"
-        >
-          <Plus size={16} />
-          {loading ? t("generating") : t("generateKey")}
-        </button>
+        {/* Selector de expiración + botón generar */}
+        <div className="flex flex-wrap items-end gap-4">
+          <div>
+            <label className="block text-xs text-text-secondary mb-1">{t("expiration")}</label>
+            <select
+              value={expireMinutes}
+              onChange={(e) => setExpireMinutes(e.target.value)}
+              className="bg-bg-primary border border-border-subtle rounded-xl px-3 py-2 text-text-primary text-sm outline-none focus:border-accent-mint"
+            >
+              {EXPIRATION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{t(opt.labelKey)}</option>
+              ))}
+            </select>
+          </div>
+          <button
+            onClick={generateKey}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary rounded-xl hover:shadow-neon-mint transition-all disabled:opacity-50"
+          >
+            <Plus size={16} />
+            {loading ? t("generating") : t("generateKey")}
+          </button>
+        </div>
 
         {showKey && newKey && (
           <div className="bg-bg-primary border border-accent-mint rounded-xl p-4 flex items-center justify-between">

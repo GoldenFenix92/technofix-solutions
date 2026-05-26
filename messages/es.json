@@ -336,7 +336,14 @@
       "masterPasswordTitle": "Acceso Restringido",
       "masterPasswordMessage": "Ingresa la contraseña maestra para gestionar las claves de seguridad.",
       "verify": "Verificar",
-      "wrongPassword": "Contraseña incorrecta"
+      "wrongPassword": "Contraseña incorrecta",
+      "expiration": "Expiración",
+      "expire5min": "5 minutos",
+      "expire30min": "30 minutos",
+      "expire1hour": "1 hora",
+      "expire1day": "1 día",
+      "expire7days": "7 días",
+      "expire30days": "30 días"
     },
     "sidebar": {
       "dashboard": "Dashboard",

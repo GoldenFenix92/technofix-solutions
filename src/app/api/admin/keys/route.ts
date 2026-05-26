@@ -16,12 +16,17 @@ export async function GET() {
 }
 
 // POST: generar nueva clave (devuelve la clave en texto plano una sola vez)
-export async function POST() {
+export async function POST(request: NextRequest) {
   const supabase = createServiceClient();
+  const { expiresIn } = await request.json(); // expiresIn en minutos (opcional)
 
   // Generar clave aleatoria
-  const plainKey = crypto.randomUUID(); // ejemplo: "550e8400-e29b-41d4-a716-446655440000"
+  const plainKey = crypto.randomUUID();
   const hash = crypto.createHash("sha256").update(plainKey).digest("hex");
+
+  // Calcular expiración según el valor recibido (por defecto 30 días = 43200 minutos)
+  const minutes = parseInt(expiresIn) || 43200;
+  const expiresAt = new Date(Date.now() + minutes * 60 * 1000).toISOString();
 
   // Desactivar todas las claves activas anteriores (solo una puede estar activa)
   await supabase.from("admin_keys").update({ is_active: false }).eq("is_active", true);
@@ -32,7 +37,7 @@ export async function POST() {
     .insert({
       key_hash: hash,
       is_active: true,
-      expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 días
+      expires_at: expiresAt,
     })
     .select()
     .single();
@@ -40,7 +45,7 @@ export async function POST() {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // Devolver la clave en texto plano solo en esta respuesta
-  return NextResponse.json({ id: data.id, key: plainKey }, { status: 201 });
+  return NextResponse.json({ id: data.id, key: plainKey, expires_at: expiresAt }, { status: 201 });
 }
 
 // DELETE: revocar (desactivar) una clave por ID
