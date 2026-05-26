@@ -73,8 +73,19 @@ export default function AdminCupones() {
     const url = "/api/admin/coupons";
     const method = editingCoupon ? "PUT" : "POST";
     const payload = editingCoupon
-      ? { id: editingCoupon.id, ...form, valid_until: form.valid_until || null, usage_limit: form.usage_limit || null, user_id: form.user_id || null }
-      : { ...form, valid_until: form.valid_until || null, usage_limit: form.usage_limit || null, user_id: form.user_id || null };
+      ? {
+          id: editingCoupon.id,
+          ...form,
+          valid_until: form.valid_until || null,
+          usage_limit: form.usage_limit || null,
+          user_id: form.user_id || null,
+        }
+      : {
+          ...form,
+          valid_until: form.valid_until || null,
+          usage_limit: form.usage_limit || null,
+          user_id: form.user_id || null,
+        };
 
     const res = await fetch(url, {
       method,
@@ -163,7 +174,6 @@ export default function AdminCupones() {
         </button>
       </div>
 
-      {/* 👇 Este es el cambio clave: overflow-x-auto y min-w-0 para que el scroll funcione */}
       <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden overflow-x-auto">
         <table className="w-full text-sm min-w-[700px]">
           <thead>
@@ -219,7 +229,6 @@ export default function AdminCupones() {
         </table>
       </div>
 
-      {/* Modal formulario (ya es responsive) */}
       <Modal isOpen={showForm} onClose={closeForm} title={editingCoupon ? t("editTitle") : t("newTitle")} size="md">
         <div className="space-y-4">
           <FormField label={t("code")} name="code" value={form.code} onChange={handleChange} required placeholder={t("placeholderCode")} />

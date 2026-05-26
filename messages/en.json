@@ -125,8 +125,8 @@
     "phoneDigits": "Phone must have {digits} digits",
     "orderSuccess": "Order placed successfully!",
     "orderError": "Error processing order",
-    "comments": "Comments",
-    "commentsPlaceholder": "Write your additional comments..."
+    "comments": "Comment",
+    "commentsPlaceholder": "Write your additional comment..."
   },
   "profile": {
     "title": "Security Profile",
@@ -172,7 +172,13 @@
     "bannerTitle": "DISCOUNT COUPONS",
     "bannerDesc": "Save big on your purchases by applying our active promotional codes at checkout.",
     "noCouponsTitle": "No active coupons",
-    "noCouponsDesc": "There are no promotional codes available to the public at this moment."
+    "noCouponsDesc": "There are no promotional codes available to the public at this moment.",
+    "validFrom": "Valid from",
+    "validUntil": "Valid until",
+    "startsIn": "Starts in",
+    "expiresIn": "Expires in",
+    "upcoming": "Upcoming",
+    "expired": "Expired"
   },
   "promo": {
     "title": "Promotions",
@@ -315,7 +321,7 @@
       "accessDeniedMessage": "You do not have permission to access this page.",
       "loading": "Loading...",
       "unlockTitle": "Restricted Access",
-      "unlockMessage": "Enter security key to access the database panel.",
+      "unlockMessage": "Enter the security key to access the database panel.",
       "unlock": "Unlock",
       "invalidKey": "Invalid or expired key"
     },
@@ -346,7 +352,7 @@
       "expire30days": "30 days"
     },
     "sidebar": {
-      "dashboard": "Dashboard", 
+      "dashboard": "Dashboard",
       "products": "Products",
       "packages": "Packages",
       "coupons": "Coupons",
@@ -461,7 +467,11 @@
       "updated": "Coupon updated successfully",
       "deactivated": "Coupon deactivated successfully",
       "saveError": "Error saving coupon",
-      "deleteError": "Error deactivating coupon"
+      "deleteError": "Error deactivating coupon",
+      "startsIn": "Starts in",
+      "expiresIn": "Expires in",
+      "upcoming": "Upcoming",
+      "expired": "Expired"
     },
     "bundles": {
       "title": "Bundles",
@@ -619,7 +629,7 @@
       "sentSuccess": "Notification sent to all users",
       "sentError": "Error sending",
       "titlePlaceholder": "New coupon available",
-      "messagePlaceholder": "Take advantage of the 20% discount!"
+      "messagePlaceholder": "Take advantage of 20% discount!"
     },
     "auditoria": {
       "title": "Image Audit",

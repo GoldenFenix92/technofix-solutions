@@ -172,7 +172,13 @@
     "bannerTitle": "CUPONES DE DESCUENTO",
     "bannerDesc": "Ahorra al máximo en tus compras aplicando nuestros códigos promocionales vigentes en el carrito de compras.",
     "noCouponsTitle": "Sin cupones vigentes",
-    "noCouponsDesc": "No hay códigos promocionales disponibles al público en este momento."
+    "noCouponsDesc": "No hay códigos promocionales disponibles al público en este momento.",
+    "validFrom": "Válido desde",
+    "validUntil": "Válido hasta",
+    "startsIn": "Comienza en",
+    "expiresIn": "Expira en",
+    "upcoming": "Próximamente",
+    "expired": "Expirado"
   },
   "promo": {
     "title": "Promociones",
@@ -461,7 +467,11 @@
       "updated": "Cupón actualizado con éxito",
       "deactivated": "Cupón desactivado con éxito",
       "saveError": "Error al guardar cupón",
-      "deleteError": "Error al desactivar cupón"
+      "deleteError": "Error al desactivar cupón",
+      "startsIn": "Comienza en",
+      "expiresIn": "Expira en",
+      "upcoming": "Próximamente",
+      "expired": "Expirado"
     },
     "bundles": {
       "title": "Paquetes",
