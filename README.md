@@ -87,6 +87,7 @@ Abre `.env.local` y completa los siguientes valores:
 | `NEXT_PUBLIC_SUPABASE_URL`      | URL de tu proyecto Supabase (ej: `https://your-project.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anónima de la sección API                              |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Clave secreta administrativa (Service Role)                          |
+| `MASTER_ADMIN_PASSWORD`         | Contraseña maestra para proteger la creación de claves dinámicas     |
 
 ### 4. Ejecutar el script SQL en Supabase
 

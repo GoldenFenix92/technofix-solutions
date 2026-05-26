@@ -46,11 +46,20 @@ src/
 │   │   │   ├── productos/  # Páginas de detalle y catálogo de productos
 │   │   │   └── paquetes/   # Páginas de paquetes promocionales (bundles)
 │   │   ├── admin/          # Panel de control de administración
-│   │   │   └── layout.tsx  # Layout con barra lateral administrativa
+│   │   │   ├── layout.tsx  # Layout con barra lateral administrativa
+│   │   │   ├── bd/         # Panel de Base de Datos y Consola SQL (protegido)
+│   │   │   ├── keys/       # Gestión de claves dinámicas de desbloqueo (oculto)
+│   │   │   ├── auditoria/  # Panel de auditoría de archivos huérfanos de almacenamiento
+│   │   │   └── layout.tsx  # Layout administrativo
 │   │   ├── perfil/         # Vista del perfil de usuario
 │   │   └── layout.tsx      # Configuración del proveedor de idiomas y temas
 │   ├── api/                # Endpoints de backend (API Routes de Next.js)
 │   │   ├── admin/          # Rutas API de administración (protegidas)
+│   │   │   ├── database/   # API SQL, exportación de tablas DDL/DML, y scripts
+│   │   │   ├── keys/       # Generar, listar y revocar llaves dinámicas
+│   │   │   ├── validate-key/ # Validar llaves dinámicas de desbloqueo
+│   │   │   ├── check-master-password/ # Comprobar presencia de clave maestra
+│   │   │   └── verify-master-password/ # Verificar clave maestra de llaves
 │   │   ├── appointments/   # Manejo de citas públicas
 │   │   ├── coupons/        # Validación y aplicación de cupones
 │   │   ├── notifications/  # Consulta y estado de alertas de usuario
@@ -209,6 +218,14 @@ Registro de lectura de notificaciones por usuario.
 * `read_at` (TIMESTAMPTZ).
 * **RLS:** Inserción y lectura permitida solo para el usuario propietario.
 
+#### 12. `admin_keys`
+Almacena las llaves dinámicas generadas temporalmente para desbloquear el panel de bases de datos.
+* `id` (SERIAL, PK).
+* `key_hash` (TEXT, UNIQUE): Hash SHA-256 de la llave en texto plano.
+* `expires_at` (TIMESTAMPTZ): Marca de tiempo de expiración.
+* `is_active` (BOOLEAN): Estado de activación de la clave.
+* **RLS:** Acceso reservado únicamente a administradores a través del Service Client en backend.
+
 ---
 
 ## 📡 5. Catálogo de Endpoints de la API
@@ -332,6 +349,38 @@ Procesa y sube imágenes de productos a Supabase Storage.
   { "url": "https://xxxxx.supabase.co/storage/v1/object/public/product-images/uuid.jpg" }
   ```
 
+#### `POST /api/admin/database`
+Ejecuta una consulta SQL relacional de solo lectura en Supabase a través del procedimiento `execute_sql`.
+* **Seguridad:** Permite exclusivamente consultas `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`.
+* **Body:** `{ "query": "SELECT * FROM public.products" }`
+* **Response:** `{ "result": [...] }`
+
+#### `GET /api/admin/database/tables`
+Obtiene los metadatos de las tablas públicas del sistema (columnas, tipos, nulos y orden).
+* **Response:** `{ "name": "products", "columns": [...] }`
+
+#### `POST /api/admin/database/export`
+Exporta los datos (DML) o estructura (DDL) de las tablas seleccionadas en scripts de texto SQL.
+* **Seguridad:** Sanitización estricta de nombres de tabla mediante la regex `/^[a-zA-Z0-9_]+$/` para evitar inyección SQL.
+
+#### `POST /api/admin/database/admin-scripts`
+Genera scripts de administración para base de datos (limpiar tablas, seeders de prueba).
+
+#### `GET | POST | DELETE /api/admin/keys`
+Administra las claves dinámicas de desbloqueo para el panel de base de datos.
+* **GET:** Lista llaves activas y su expiración (sin exponer el hash SHA-256).
+* **POST:** Crea una nueva llave aleatoria (UUID), la hashea y define su expiración. Retorna la llave raw una única vez.
+* **DELETE:** Revoca una llave marcándola como inactiva.
+
+#### `POST /api/admin/validate-key`
+Valida la llave dinámica ingresada por el administrador contra el hash SHA-256 de las llaves activas en la BD.
+
+#### `GET /api/admin/check-master-password`
+Indica si la variable de entorno `MASTER_ADMIN_PASSWORD` se encuentra configurada en el servidor.
+
+#### `POST /api/admin/verify-master-password`
+Compara la contraseña ingresada por el administrador contra `MASTER_ADMIN_PASSWORD` (sin guardar logs del string en claro).
+
 ---
 
 ## 🔒 6. Seguridad & Control de Acceso
@@ -354,6 +403,14 @@ Contamos con tres clientes de conexión diferenciados bajo `src/lib/supabase/`:
 * **`client.ts` (Browser Client):** Utilizado únicamente en componentes de React ejecutados en el cliente (`"use client"`). Se conecta con las credenciales públicas y respeta las políticas RLS.
 * **`server.ts` (Server Client):** Ejecutado en Server Components y Server Actions de Next.js. Lee y escribe cookies de sesión automáticamente para autorizar llamadas a Supabase respetando RLS.
 * **`service.ts` (Service Client):** Inicializado con la clave secreta `SUPABASE_SERVICE_ROLE_KEY`. **Bypassea por completo las políticas RLS**. Se usa exclusivamente en API de Next.js para ejecutar acciones en nombre del sistema (como crear pedidos, actualizar contadores de uso de cupones, consultar perfiles sin sesión, o inicializar buckets de almacenamiento). *Nunca se debe importar ni utilizar este cliente en componentes de cliente o archivos del navegador.*
+
+### 4. Capas Adicionales de Seguridad del Panel de Base de Datos
+Para salvaguardar la consola SQL e impedir accesos accidentales o maliciosos:
+1. **Acceso Jerárquico por Claves Dinámicas:** El panel administrativo de base de datos (`/admin/bd`) requiere ingresar una clave dinámica de un solo uso que se guarda hasheada (SHA-256) en la tabla `admin_keys` si existen llaves activas en el sistema.
+2. **Ocultación total de Claves:** La vista para administrar e inactivar llaves (`/admin/keys`) está excluida de los menús laterales tradicionales del dashboard. Se requiere presionar un atajo de teclado secreto (`Ctrl + Alt + K`) desde cualquier página del administrador para acceder a ella.
+3. **Contraseña Maestra Adicional (MFA local):** Si la variable de entorno `MASTER_ADMIN_PASSWORD` está definida en el servidor, `/admin/keys` exige validar la contraseña maestra antes de mostrar el creador de llaves temporales.
+4. **Protección contra Inyecciones SQL y SQL de Solo Lectura:** El endpoint `/api/admin/database` rechaza sentencias de escritura (solo permite `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`), y el exportador de tablas `/api/admin/database/export` valida rigurosamente los nombres de las tablas mediante expresión regular (`/^[a-zA-Z0-9_]+$/`) antes de procesar las consultas dinámicas.
+5. **Rate Limiting:** Todos los endpoints críticos de las APIs públicas y de administración cuentan con limitadores de velocidad en memoria (`checkRateLimit`) para mitigar ataques de denegación de servicio (DoS) y fuerza bruta en cupones o llaves.
 
 ---
 
