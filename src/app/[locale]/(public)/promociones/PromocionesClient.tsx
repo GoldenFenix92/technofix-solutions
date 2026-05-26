@@ -17,6 +17,7 @@ interface Product {
   category_id?: number | null;
   categories?: { name_es: string; name_en: string } | null;
   active: boolean;
+  has_variations?: boolean;
 }
 
 export default function PromocionesClient({ initialProducts }: { initialProducts: Product[] }) {

@@ -36,11 +36,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   const locale = useLocale();
   const { theme } = useTheme();
 
-  const [selectedVariation, setSelectedVariation] = useState<Variation | null>(
-    product.has_variations && product.variations?.length > 0 ? product.variations[0] : null
-  );
+  const [selectedVariation, setSelectedVariation] = useState<Variation | null>(null);
 
-  const currentPrice = product.price + (selectedVariation?.price_modifier || 0);
+  const currentPrice = selectedVariation !== null ? selectedVariation.price_modifier : product.price;
 
   let hasDiscount = false;
   let discountPercent = 0;
@@ -170,9 +168,19 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   {locale === "en" ? "Select variation:" : "Selecciona una variación:"}
                 </span>
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setSelectedVariation(null)}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold border-2 transition-all cursor-pointer ${
+                      selectedVariation === null
+                        ? "border-accent-mint bg-accent-mint/10 text-accent-mint shadow-[0_0_10px_var(--accent-mint-glow)]"
+                        : "border-border-subtle text-text-secondary hover:border-accent-cyan hover:text-text-primary"
+                    }`}
+                  >
+                    {locale === "en" ? "Standard (Base)" : "Estándar (Base)"}
+                  </button>
                   {product.variations.map((v) => {
-                    const diff = v.price_modifier;
-                    const diffText = diff > 0 ? `(+$${diff} MXN)` : diff < 0 ? `(-$${Math.abs(diff)} MXN)` : "";
+                    const price = v.price_modifier;
+                    const priceText = `($${price.toFixed(2)} MXN)`;
                     const name = locale === "en" ? v.name_en : v.name_es;
                     const isSelected = selectedVariation?.id === v.id;
                     return (
@@ -185,7 +193,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                             : "border-border-subtle text-text-secondary hover:border-accent-cyan hover:text-text-primary"
                         }`}
                       >
-                        {name} {diffText}
+                        {name} {priceText}
                       </button>
                     );
                   })}

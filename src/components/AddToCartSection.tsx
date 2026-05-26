@@ -43,7 +43,7 @@ export default function AddToCartSection({ product, selectedVariation }: AddToCa
 
   const handleAddToCart = () => {
     if (product.stock <= 0) return;
-    const itemPrice = product.price + (selectedVariation?.price_modifier || 0);
+    const itemPrice = selectedVariation ? selectedVariation.price_modifier : product.price;
     addItem({
       product_id: product.id,
       slug: product.slug,

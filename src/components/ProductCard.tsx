@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Eye, Tag, ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
@@ -19,6 +20,7 @@ interface ProductCardProps {
     stock: number;
     image_url?: string | null;
     categories?: { name_es: string; name_en: string } | null;
+    has_variations?: boolean;
   };
 }
 
@@ -26,6 +28,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const t = useTranslations("common");
   const pTrans = useTranslations("product");
   const locale = useLocale();
+  const router = useRouter();
   const { addItem } = useCartStore();
   const { addToast } = useToast();
   const { theme } = useTheme();
@@ -46,6 +49,18 @@ export default function ProductCard({ product }: ProductCardProps) {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (product.has_variations) {
+      addToast(
+        locale === "en"
+          ? "This product has multiple variations. Please select one below."
+          : "Este producto cuenta con múltiples variaciones. Por favor selecciona una a continuación.",
+        "info"
+      );
+      router.push(`/productos/${product.slug}`);
+      return;
+    }
+
     addItem({
       product_id: product.id,
       slug: product.slug,
