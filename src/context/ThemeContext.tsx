@@ -27,7 +27,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     const cookieTheme = getCookie("theme") as Theme | null;
     const stored = localStorage.getItem("theme") as Theme | null;
-    const activeTheme = cookieTheme || stored || "dark";
+    
+    let activeTheme: Theme = "dark";
+    if (cookieTheme) {
+      activeTheme = cookieTheme;
+    } else if (stored) {
+      activeTheme = stored;
+    } else if (typeof window !== "undefined" && window.matchMedia) {
+      activeTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
     
     setTheme(activeTheme);
     document.documentElement.classList.toggle("dark", activeTheme === "dark");

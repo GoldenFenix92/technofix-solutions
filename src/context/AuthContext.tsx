@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 
 type UserRole = "customer" | "admin";
 
@@ -29,53 +30,103 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [fullName, setFullName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    const fetchProfile = async (userId: string) => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("role, full_name")
-        .eq("id", userId)
-        .single();
+    let active = true;
 
-      if (!error && data) {
-        setRole(data.role as UserRole);
-        setFullName(data.full_name);
-      } else {
-        setRole("customer");
-        setFullName(null);
+    const fetchProfile = async (userId: string) => {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("role, full_name")
+          .eq("id", userId)
+          .single();
+
+        if (active) {
+          if (!error && data) {
+            setRole(data.role as UserRole);
+            setFullName(data.full_name);
+          } else {
+            setRole("customer");
+            setFullName(null);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching user profile:", err);
+        if (active) {
+          setRole("customer");
+          setFullName(null);
+        }
       }
     };
 
     const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        await fetchProfile(session.user.id);
+      try {
+        // Usamos getUser() para validar de forma segura el JWT en el servidor/API de Supabase
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        
+        if (userError || !user) {
+          if (active) {
+            setSession(null);
+            setUser(null);
+            setRole(null);
+            setFullName(null);
+          }
+        } else {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (active) {
+            setSession(session);
+            setUser(user);
+            await fetchProfile(user.id);
+          }
+        }
+      } catch (err) {
+        console.error("Error getting user session:", err);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
-      setLoading(false);
     };
     getSession();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          await fetchProfile(session.user.id);
-        } else {
-          setRole(null);
-          setFullName(null);
+      async (event, currentSession) => {
+        try {
+          const prevUser = user;
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          
+          if (currentSession?.user) {
+            await fetchProfile(currentSession.user.id);
+          } else {
+            setRole(null);
+            setFullName(null);
+          }
+
+          // Si el estado de sesión cambia (login/logout), forzamos refresco del router para limpiar caché de Next.js
+          const userLoggedStateChanged = 
+            (!prevUser && currentSession?.user) || (prevUser && !currentSession?.user);
+            
+          if (userLoggedStateChanged) {
+            router.refresh();
+          }
+        } catch (err) {
+          console.error("Error on auth state change:", err);
+        } finally {
+          if (active) {
+            setLoading(false);
+          }
         }
-        setLoading(false);
       }
     );
 
     return () => {
+      active = false;
       authListener.subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [supabase, user, router]);
 
   const signInWithEmail = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });

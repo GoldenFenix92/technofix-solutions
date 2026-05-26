@@ -9,7 +9,12 @@
         document.documentElement.classList.remove('dark');
       }
     } else {
-      document.documentElement.classList.add('dark');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (prefersDark) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
     }
   } catch (e) {}
 })();
