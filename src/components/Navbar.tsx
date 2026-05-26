@@ -15,7 +15,7 @@ import CartOffcanvas from "./CartOffcanvas";
 export default function Navbar() {
   const t = useTranslations("common");
   const { theme, toggleTheme } = useTheme();
-  const { user, role, fullName, signOut, signingOut } = useAuth();
+  const { user, role, fullName, avatarUrl, signOut, signingOut } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showCart, setShowCart] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -120,7 +120,15 @@ export default function Navbar() {
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="p-1.5 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-2"
                 >
-                  <User size={16} className="text-text-secondary" />
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt="Avatar"
+                      className="w-5 h-5 rounded-full object-cover border border-accent-mint shadow-[0_0_8px_var(--accent-mint-glow)]"
+                    />
+                  ) : (
+                    <User size={16} className="text-text-secondary" />
+                  )}
                   <span className="text-sm font-medium text-text-primary truncate max-w-[80px] hidden lg:inline">
                     {displayName}
                   </span>

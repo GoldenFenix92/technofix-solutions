@@ -68,8 +68,11 @@ export default function PaquetesPage() {
           .eq("active", true);
 
         if (bundlesError || !bundlesData) {
-          console.error("Error fetching bundles:", bundlesError);
-          if (!cancelled) setBundles([]);
+          console.error("Error fetching bundles from database:", bundlesError);
+          if (!cancelled) {
+            setBundles([]);
+            setLoading(false);
+          }
           return;
         }
 
@@ -80,9 +83,11 @@ export default function PaquetesPage() {
             .in("bundle_id", bundlesData.map((b) => b.id));
 
           if (itemsError) {
-            console.error("Error fetching items:", itemsError);
-            if (!cancelled)
+            console.error("Error fetching bundle items:", itemsError);
+            if (!cancelled) {
               setBundles(bundlesData.map((b) => ({ ...b, items: [] })));
+              setLoading(false);
+            }
           } else {
             const itemsByBundle = new Map<number, BundleItem[]>();
             (allItems || []).forEach((item: any) => {
@@ -90,20 +95,28 @@ export default function PaquetesPage() {
               if (!itemsByBundle.has(bid)) itemsByBundle.set(bid, []);
               itemsByBundle.get(bid)!.push(item);
             });
-            if (!cancelled)
+            if (!cancelled) {
               setBundles(
                 bundlesData.map((bundle) => ({
                   ...bundle,
                   items: itemsByBundle.get(bundle.id) || [],
                 }))
               );
+              setLoading(false);
+            }
           }
         } else {
-          if (!cancelled) setBundles([]);
+          if (!cancelled) {
+            setBundles([]);
+            setLoading(false);
+          }
         }
       } catch (err) {
         console.error("General error loading bundles:", err);
-        if (!cancelled) setBundles([]);
+        if (!cancelled) {
+          setBundles([]);
+          setLoading(false);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }

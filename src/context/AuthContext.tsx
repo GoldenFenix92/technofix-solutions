@@ -12,6 +12,7 @@ interface AuthContextValue {
   user: User | null;
   role: UserRole | null;
   fullName: string | null;
+  avatarUrl: string | null;
   signingOut: boolean;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
   signUpWithEmail: (email: string, password: string, metadata?: { full_name: string; phone: string }) => Promise<{ error: any }>;
@@ -28,6 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [fullName, setFullName] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
   const router = useRouter();
@@ -43,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("role, full_name")
+          .select("role, full_name, avatar_url")
           .eq("id", userId)
           .single();
 
@@ -51,9 +53,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!error && data) {
             setRole(data.role as UserRole);
             setFullName(data.full_name);
+            setAvatarUrl(data.avatar_url || null);
           } else {
             setRole("customer");
             setFullName(null);
+            setAvatarUrl(null);
           }
         }
       } catch (err) {
@@ -61,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (active) {
           setRole("customer");
           setFullName(null);
+          setAvatarUrl(null);
         }
       }
     };
@@ -76,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser(null);
             setRole(null);
             setFullName(null);
+            setAvatarUrl(null);
           }
         } else {
           const { data: { session } } = await supabase.auth.getSession();
@@ -107,6 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           } else {
             setRole(null);
             setFullName(null);
+            setAvatarUrl(null);
           }
 
           // Si el estado de sesión cambia (login/logout), forzamos refresco del router para limpiar caché de Next.js
@@ -170,6 +177,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setRole(null);
     setFullName(null);
+    setAvatarUrl(null);
     setSigningOut(false);
   };
 
@@ -180,6 +188,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         role,
         fullName,
+        avatarUrl,
         signingOut,
         signInWithEmail,
         signUpWithEmail,
