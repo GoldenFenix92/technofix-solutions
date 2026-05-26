@@ -23,12 +23,30 @@ interface Bundle {
   price: number;
   original_price?: number | null;
   image_url?: string | null;
+  tag_label_1_es?: string;
+  tag_label_1_en?: string;
+  tag_label_2_es?: string;
+  tag_label_2_en?: string;
+  tag_label_3_es?: string;
+  tag_label_3_en?: string;
 }
 
 export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; items: BundleItem[] }) {
   const t = useTranslations("bundle");
   const locale = useLocale();
   const { theme } = useTheme();
+
+  const tagLabel1 = locale === "en" 
+    ? bundle.tag_label_1_en || t("bestPrice") 
+    : bundle.tag_label_1_es || t("bestPrice");
+
+  const tagLabel2 = locale === "en" 
+    ? bundle.tag_label_2_en || t("premiumQuality") 
+    : bundle.tag_label_2_es || t("premiumQuality");
+
+  const tagLabel3 = locale === "en" 
+    ? bundle.tag_label_3_en || t("exclusiveCombo") 
+    : bundle.tag_label_3_es || t("exclusiveCombo");
 
   let hasDiscount = false;
   let discountPercent = 0;
@@ -158,15 +176,15 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
             <div className="grid grid-cols-3 gap-2 text-center pt-6">
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
                 <ArrowLeft size={16} className="text-accent-cyan mb-1" />
-                <span>{t("bestPrice")}</span>
+                <span>{tagLabel1}</span>
               </div>
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
                 <Star size={16} className="text-accent-cyan mb-1" />
-                <span>{t("premiumQuality")}</span>
+                <span>{tagLabel2}</span>
               </div>
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
                 <Layers size={16} className="text-accent-cyan mb-1" />
-                <span>{t("exclusiveCombo")}</span>
+                <span>{tagLabel3}</span>
               </div>
             </div>
           </div>

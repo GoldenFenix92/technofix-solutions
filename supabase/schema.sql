@@ -73,6 +73,12 @@ CREATE TABLE IF NOT EXISTS public.products (
   active BOOLEAN DEFAULT true,
   has_variations BOOLEAN DEFAULT false NOT NULL,
   variations JSONB DEFAULT '[]'::jsonb NOT NULL,
+  tag_shipping_es TEXT,
+  tag_shipping_en TEXT,
+  tag_warranty_es TEXT,
+  tag_warranty_en TEXT,
+  tag_return_es TEXT,
+  tag_return_en TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -118,6 +124,12 @@ CREATE TABLE IF NOT EXISTS public.bundles (
   original_price NUMERIC(10,2),
   image_url TEXT,
   active BOOLEAN DEFAULT true,
+  tag_label_1_es TEXT,
+  tag_label_1_en TEXT,
+  tag_label_2_es TEXT,
+  tag_label_2_en TEXT,
+  tag_label_3_es TEXT,
+  tag_label_3_en TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 

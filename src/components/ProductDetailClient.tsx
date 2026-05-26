@@ -29,6 +29,12 @@ interface Product {
   categories?: { name_es: string } | null;
   has_variations: boolean;
   variations: Variation[];
+  tag_shipping_es?: string;
+  tag_shipping_en?: string;
+  tag_warranty_es?: string;
+  tag_warranty_en?: string;
+  tag_return_es?: string;
+  tag_return_en?: string;
 }
 
 export default function ProductDetailClient({ product }: { product: Product }) {
@@ -39,6 +45,18 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   const [selectedVariation, setSelectedVariation] = useState<Variation | null>(null);
 
   const currentPrice = selectedVariation !== null ? selectedVariation.price_modifier : product.price;
+
+  const tagShipping = locale === "en" 
+    ? product.tag_shipping_en || t("shipping") 
+    : product.tag_shipping_es || t("shipping");
+
+  const tagWarranty = locale === "en" 
+    ? product.tag_warranty_en || t("warranty") 
+    : product.tag_warranty_es || t("warranty");
+
+  const tagReturn = locale === "en" 
+    ? product.tag_return_en || t("return") 
+    : product.tag_return_es || t("return");
 
   let hasDiscount = false;
   let discountPercent = 0;
@@ -206,15 +224,15 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="grid grid-cols-3 gap-2 text-center pt-6">
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
                 <Truck size={16} className="text-accent-cyan mb-1" />
-                <span>{t("shipping")}</span>
+                <span>{tagShipping}</span>
               </div>
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
                 <ShieldCheck size={16} className="text-accent-cyan mb-1" />
-                <span>{t("warranty")}</span>
+                <span>{tagWarranty}</span>
               </div>
               <div className="flex flex-col items-center p-2 rounded-xl bg-bg-primary/50 border border-border-subtle/50 text-[10px] font-medium text-text-secondary">
                 <RefreshCw size={16} className="text-accent-cyan mb-1" />
-                <span>{t("return")}</span>
+                <span>{tagReturn}</span>
               </div>
             </div>
           </div>

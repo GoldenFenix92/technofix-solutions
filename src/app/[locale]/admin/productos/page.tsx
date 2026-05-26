@@ -35,6 +35,12 @@ interface Product {
   active: boolean;
   has_variations: boolean;
   variations: Variation[];
+  tag_shipping_es?: string;
+  tag_shipping_en?: string;
+  tag_warranty_es?: string;
+  tag_warranty_en?: string;
+  tag_return_es?: string;
+  tag_return_en?: string;
 }
 
 interface Category {
@@ -57,6 +63,12 @@ const emptyProduct = {
   category_id: "" as string | number | undefined,
   has_variations: false,
   variations: [] as Variation[],
+  tag_shipping_es: "",
+  tag_shipping_en: "",
+  tag_warranty_es: "",
+  tag_warranty_en: "",
+  tag_return_es: "",
+  tag_return_en: "",
 };
 
 export default function AdminProductos() {
@@ -168,6 +180,12 @@ export default function AdminProductos() {
         category_id: product.category_id ?? "",
         has_variations: product.has_variations ?? false,
         variations: product.variations ?? [],
+        tag_shipping_es: product.tag_shipping_es || "",
+        tag_shipping_en: product.tag_shipping_en || "",
+        tag_warranty_es: product.tag_warranty_es || "",
+        tag_warranty_en: product.tag_warranty_en || "",
+        tag_return_es: product.tag_return_es || "",
+        tag_return_en: product.tag_return_en || "",
       });
     } else {
       setEditingProduct(null);
@@ -456,6 +474,24 @@ export default function AdminProductos() {
             </div>
           )}
           <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
+          {/* Tags Inferiores de Detalles */}
+          <div className="border border-border-subtle rounded-xl p-4 bg-bg-primary/30 space-y-4">
+            <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
+              Tags del Detalle (Opcional - Valor estándar por defecto si se deja vacío)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField label="Envío Tag (ES)" name="tag_shipping_es" value={form.tag_shipping_es} onChange={handleChange} placeholder="Ej: Envío rápido" />
+              <FormField label="Envío Tag (EN)" name="tag_shipping_en" value={form.tag_shipping_en} onChange={handleChange} placeholder="Ej: Fast Shipping" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField label="Garantía Tag (ES)" name="tag_warranty_es" value={form.tag_warranty_es} onChange={handleChange} placeholder="Ej: Garantía oficial" />
+              <FormField label="Garantía Tag (EN)" name="tag_warranty_en" value={form.tag_warranty_en} onChange={handleChange} placeholder="Ej: Official Warranty" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField label="Devolución Tag (ES)" name="tag_return_es" value={form.tag_return_es} onChange={handleChange} placeholder="Ej: Devolución en 30 días" />
+              <FormField label="Devolución Tag (EN)" name="tag_return_en" value={form.tag_return_en} onChange={handleChange} placeholder="Ej: 30-day Return" />
+            </div>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />
             <FormField label={t("descriptionEn")} name="description_en" value={form.description_en || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEn")} />

@@ -30,6 +30,12 @@ interface Bundle {
   image_url?: string;
   active: boolean;
   items: BundleItem[];
+  tag_label_1_es?: string;
+  tag_label_1_en?: string;
+  tag_label_2_es?: string;
+  tag_label_2_en?: string;
+  tag_label_3_es?: string;
+  tag_label_3_en?: string;
 }
 
 const emptyBundle = {
@@ -42,6 +48,12 @@ const emptyBundle = {
   original_price: 0,
   image_url: "",
   items: [] as BundleItem[],
+  tag_label_1_es: "",
+  tag_label_1_en: "",
+  tag_label_2_es: "",
+  tag_label_2_en: "",
+  tag_label_3_es: "",
+  tag_label_3_en: "",
 };
 
 export default function AdminPaquetes() {
@@ -153,6 +165,12 @@ export default function AdminPaquetes() {
         original_price: bundle.original_price || 0,
         image_url: bundle.image_url || "",
         items: bundle.items.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+        tag_label_1_es: bundle.tag_label_1_es || "",
+        tag_label_1_en: bundle.tag_label_1_en || "",
+        tag_label_2_es: bundle.tag_label_2_es || "",
+        tag_label_2_en: bundle.tag_label_2_en || "",
+        tag_label_3_es: bundle.tag_label_3_es || "",
+        tag_label_3_en: bundle.tag_label_3_en || "",
       });
     } else {
       setEditingBundle(null);
@@ -357,6 +375,24 @@ export default function AdminPaquetes() {
                 ))}
               </div>
             )}
+          </div>
+          {/* Tags Inferiores de Detalles (Paquetes) */}
+          <div className="border border-border-subtle rounded-xl p-4 bg-bg-primary/30 space-y-4">
+            <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
+              Tags del Detalle (Opcional - Valor estándar por defecto si se deja vacío)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField label="Tag 1 (ES)" name="tag_label_1_es" value={form.tag_label_1_es} onChange={handleChange} placeholder="Ej: Mejor Precio" />
+              <FormField label="Tag 1 (EN)" name="tag_label_1_en" value={form.tag_label_1_en} onChange={handleChange} placeholder="Ej: Best Price" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField label="Tag 2 (ES)" name="tag_label_2_es" value={form.tag_label_2_es} onChange={handleChange} placeholder="Ej: Calidad Premium" />
+              <FormField label="Tag 2 (EN)" name="tag_label_2_en" value={form.tag_label_2_en} onChange={handleChange} placeholder="Ej: Premium Quality" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField label="Tag 3 (ES)" name="tag_label_3_es" value={form.tag_label_3_es} onChange={handleChange} placeholder="Ej: Combo Exclusivo" />
+              <FormField label="Tag 3 (EN)" name="tag_label_3_en" value={form.tag_label_3_en} onChange={handleChange} placeholder="Ej: Exclusive Combo" />
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />
