@@ -9,11 +9,19 @@ interface PageProps {
 
 export async function generateStaticParams() {
   try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      console.warn("Faltan variables de entorno para generateStaticParams (paquetes).");
+      return [];
+    }
+
     const supabase = createServiceClient();
     const { data } = await supabase.from("bundles").select("slug").eq("active", true);
     return (data || []).map((b: any) => ({ slug: b.slug }));
   } catch (err) {
-    console.error("Error in generateStaticParams:", err);
+    console.error("Error en generateStaticParams (paquetes):", err);
     return [];
   }
 }

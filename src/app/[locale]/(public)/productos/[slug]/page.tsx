@@ -9,11 +9,20 @@ interface PageProps {
 
 export async function generateStaticParams() {
   try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    // Si no hay variables de entorno, no intentar generar nada
+    if (!supabaseUrl || !supabaseKey) {
+      console.warn("Faltan variables de entorno para generateStaticParams (productos).");
+      return [];
+    }
+
     const supabase = createServiceClient();
     const { data } = await supabase.from("products").select("slug").eq("active", true);
     return (data || []).map((p: any) => ({ slug: p.slug }));
   } catch (err) {
-    console.error("Error in generateStaticParams:", err);
+    console.error("Error en generateStaticParams (productos):", err);
     return [];
   }
 }
