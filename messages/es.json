@@ -217,6 +217,8 @@
   "appointments": {
     "loading": "Cargando...",
     "title": "Mis Citas",
+    "bannerTitle": "MIS CITAS",
+    "bannerDesc": "Administra tus citas agendadas, consulta tus comprobantes y realiza cambios de fecha u horario con facilidad.",
     "noAppointments": "No tienes citas programadas.",
     "goToProducts": "Ir a productos",
     "cancel": "Cancelar cita",
@@ -523,7 +525,8 @@
       "updated": "Paquete actualizado con éxito",
       "deactivated": "Paquete desactivado con éxito",
       "saveError": "Error al guardar paquete",
-      "deleteError": "Error al desactivar paquete"
+      "deleteError": "Error al desactivar paquete",
+      "categoryField": "Categoría"
     },
     "orders": {
       "title": "Órdenes",

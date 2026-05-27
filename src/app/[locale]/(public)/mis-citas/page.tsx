@@ -22,7 +22,7 @@ export default function MisCitasPage() {
   const { addToast } = useToast();
 
   const [citas, setCitas] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showReschedule, setShowReschedule] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
@@ -36,7 +36,6 @@ export default function MisCitasPage() {
   const [editZip, setEditZip] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // Redirigir si no hay sesión
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login?redirect=/mis-citas");
@@ -45,8 +44,7 @@ export default function MisCitasPage() {
 
   const fetchCitas = useCallback(async () => {
     if (!user) return;
-
-    setLoading(true);
+    setFetching(true);
     setError(null);
 
     try {
@@ -72,7 +70,7 @@ export default function MisCitasPage() {
       setError("Ocurrió un error inesperado.");
       setCitas([]);
     } finally {
-      setLoading(false);
+      setFetching(false);
     }
   }, [user, supabase]);
 
@@ -167,20 +165,8 @@ Estado: ${updatedOrder.status}
 
   const isFinal = (status: string) => ["delivered", "cancelled"].includes(status);
 
-  // Spinner de carga real
-  if (authLoading || loading) {
-    return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4 transition-all">
-        <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
-        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          {t("loading")}
-        </span>
-      </div>
-    );
-  }
-
-  // Estado de error
-  if (error) {
+  // Pantalla de error (si no se puede cargar después de intentarlo)
+  if (error && citas.length === 0) {
     return (
       <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
         <AlertTriangle size={48} className="text-accent-magenta/60 mb-2" />
@@ -196,12 +182,23 @@ Estado: ${updatedOrder.status}
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint mb-8">
-        {t("title")}
-      </h1>
+    <div className="max-w-4xl mx-auto px-4 py-12 space-y-10">
+      {/* Banner */}
+      <div className="relative rounded-3xl overflow-hidden bg-bg-secondary/40 backdrop-blur-md border border-border-subtle p-8 md:p-12 shadow-lg flex flex-col justify-center min-h-[220px]">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-accent-cyan/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent-magenta/10 rounded-full blur-3xl pointer-events-none" />
+        <h1 className="text-3xl md:text-5xl font-extrabold font-sans text-text-primary tracking-tight mb-2">
+          {t("bannerTitle")} <span className="text-accent-mint font-mono text-glow">{t("bannerTitle")}</span>
+        </h1>
+        <p className="text-text-secondary text-sm md:text-lg max-w-xl">{t("bannerDesc")}</p>
+      </div>
 
-      {citas.length === 0 ? (
+      {/* Carga inicial integrada (solo si no hay datos y aún estamos cargando) */}
+      {fetching && citas.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
+          <p className="text-text-secondary text-sm">{t("loading")}</p>
+        </div>
+      ) : citas.length === 0 ? (
         <div className="bg-bg-secondary rounded-2xl p-12 text-center border border-border-subtle">
           <Calendar size={48} className="mx-auto text-text-secondary/40 mb-4" />
           <p className="text-text-secondary">{t("noAppointments")}</p>
@@ -277,7 +274,7 @@ Estado: ${updatedOrder.status}
         </div>
       )}
 
-      {/* Modal de modificación */}
+      {/* Modal de modificación (sin cambios) */}
       <Modal
         isOpen={showReschedule}
         onClose={() => setShowReschedule(false)}
