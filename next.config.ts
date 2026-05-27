@@ -15,10 +15,16 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/object/public/**",
       },
     ],
+    // Opcional: optimización para WebP (ya es por defecto en Next)
+    formats: ["image/webp"],
   },
   turbopack: {},
+  // externalización solo de supabase (sin next-intl)
+  serverExternalPackages: [
+    "@supabase/supabase-js",
+    "@supabase/ssr",
+  ],
   async headers() {
-    // CSP base (sin unsafe-eval)
     const scriptSrc = isDevelopment
       ? "'self' 'unsafe-inline' 'unsafe-eval'"
       : "'self' 'unsafe-inline'";

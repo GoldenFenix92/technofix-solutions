@@ -13,7 +13,7 @@ export default function ProductError({ message }: { message?: string }) {
         {message && (
           <div className="bg-error/10 border border-error rounded-xl p-4 text-error text-left">
             <p className="font-semibold mb-1">{t("errorDb")}</p>
-            <p className="text-sm break-words">{message}</p>
+            <p className="text-sm break-word">{message}</p>
           </div>
         )}
         <p className="text-text-secondary text-sm">{t("problemLoading")}</p>

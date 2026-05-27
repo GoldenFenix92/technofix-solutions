@@ -83,11 +83,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   // Imagen con fallback dinámico según tema
   const imageSrc =
     !product.image_url ||
-    product.image_url === "/images/placeholder-product.png" ||
-    product.image_url === "/images/placeholder-product.svg"
+    product.image_url === "/images/placeholder-product.webp" ||
+    product.image_url === "/images/placeholder-product.webp"
       ? theme === "dark"
-        ? "/images/placeholder-product-dark.jpg"
-        : "/images/placeholder-product-light.png"
+        ? "/images/placeholder-product-dark.webp"
+        : "/images/placeholder-product-light.webp"
       : product.image_url;
 
   return (

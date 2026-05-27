@@ -60,11 +60,11 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
   // Imagen con fallback dinámico según tema
   const imageSrc =
     !bundle.image_url ||
-    bundle.image_url === "/images/placeholder-product.png" ||
-    bundle.image_url === "/images/placeholder-product.svg"
+    bundle.image_url === "/images/placeholder-product.webp" ||
+    bundle.image_url === "/images/placeholder-product.webp"
       ? theme === "dark"
-        ? "/images/placeholder-product-dark.jpg"
-        : "/images/placeholder-product-light.png"
+        ? "/images/placeholder-product-dark.webp"
+        : "/images/placeholder-product-light.webp"
       : bundle.image_url;
 
   return (

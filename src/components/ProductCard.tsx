@@ -88,8 +88,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       <Link href={`/productos/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
           src={
-            !product.image_url || product.image_url === "/images/placeholder-product.png" || product.image_url === "/images/placeholder-product.svg"
-              ? theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png"
+            !product.image_url || product.image_url === "/images/placeholder-product.webp" || product.image_url === "/images/placeholder-product.webp"
+              ? theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp"
               : product.image_url
           }
           alt={productName}

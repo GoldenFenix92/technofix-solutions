@@ -332,8 +332,8 @@ export default function AdminProductos() {
                     <td className="p-3">
                       <img
                         src={
-                          !product.image_url || product.image_url === "/images/placeholder-product.png" || product.image_url === "/images/placeholder-product.svg"
-                            ? theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png"
+                          !product.image_url || product.image_url === "/images/placeholder-product.webp" || product.image_url === "/images/placeholder-product.webp"
+                            ? theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp"
                             : product.image_url
                         }
                         alt={product.name_es}
