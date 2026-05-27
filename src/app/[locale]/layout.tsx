@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -49,6 +50,7 @@ export default async function RootLayout({
           </ThemeProvider>
         </NextIntlClientProvider>
         <PortraitGuard />
+        <SpeedInsights />
       </body>
     </html>
   );
