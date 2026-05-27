@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import CouponCard from "@/components/CouponCard";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 interface Coupon {
   id: number;
@@ -19,23 +18,6 @@ interface Coupon {
 export default function CuponesClient({ initialCoupons }: { initialCoupons: Coupon[] }) {
   const t = useTranslations("coupon");
   const tc = useTranslations("common");
-  const [simulatedLoading, setSimulatedLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSimulatedLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (simulatedLoading) {
-    return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
-        <div className="w-10 h-10 border-3 border-accent-cyan border-t-transparent rounded-full animate-spin shadow-neon-mint" />
-        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          {tc("loadingCoupons")}
-        </span>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">

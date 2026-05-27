@@ -1,15 +1,33 @@
+// src/app/api/admin/payment-settings/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+
+const DEFAULT_SETTINGS = {
+  bank_name: "",
+  account_holder: "",
+  interbank_key: "",
+  min_percentage: 50,
+  accept_cash: false,
+};
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
   if (authError) return authError;
 
   const supabase = createServiceClient();
-  const { data, error } = await supabase.from("payment_settings").select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json(data);
+  const { data, error } = await supabase
+    .from("payment_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle(); // no lanza error si no existe
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  // Si no hay fila, devolvemos los valores por defecto
+  return NextResponse.json(data || DEFAULT_SETTINGS);
 }
 
 export async function PUT(request: NextRequest) {
@@ -18,8 +36,16 @@ export async function PUT(request: NextRequest) {
 
   const supabase = createServiceClient();
   const body = await request.json();
+
+  // Quitamos el id (si viene) y forzamos id=1 con upsert
   const { id, ...fields } = body;
-  const { error } = await supabase.from("payment_settings").update(fields).eq("id", 1);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const { error } = await supabase
+    .from("payment_settings")
+    .upsert({ id: 1, ...fields }, { onConflict: "id" });
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
   return NextResponse.json({ success: true });
 }

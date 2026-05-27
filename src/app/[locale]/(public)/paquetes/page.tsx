@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
@@ -31,7 +31,7 @@ interface Bundle {
   image_url?: string;
   active: boolean;
   items: BundleItem[];
-  bundle_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }>;
+  bundle_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } | null }>;
 }
 
 export default function PaquetesPage() {
@@ -45,30 +45,65 @@ export default function PaquetesPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const supabase = useMemo(() => createClient(), []);
+  const [error, setError] = useState<string | null>(null);
+
+  const supabase = createClient();
 
   useEffect(() => {
     let cancelled = false;
+    let retryCount = 0;
+    const maxRetries = 3;
+
     const fetchData = async () => {
+      setLoading(true);
+      setError(null);
+
       try {
-        // Cargar categorías
-        const { data: cats } = await supabase
+        // Cargar categorías (no crítico, puede fallar)
+        const { data: cats, error: catsError } = await supabase
           .from("categories")
           .select("*")
           .order("id", { ascending: true });
-        
-        if (cats && !cancelled) {
-          setCategories(cats);
+
+        if (!cancelled) {
+          if (catsError) {
+            console.warn("Error cargando categorías:", catsError);
+            setCategories([]);
+          } else {
+            setCategories(cats || []);
+          }
         }
 
-        // Cargar paquetes con sus categorías
+        // Cargar paquetes activos con sus categorías (incluyendo las que pueden ser null)
         const { data: bundlesData, error: bundlesError } = await supabase
           .from("bundles")
           .select("*, bundle_categories(category_id, categories(name_es, name_en))")
-          .eq("active", true);
+          .eq("active", true)
+          .order("id", { ascending: true });
 
-        if (bundlesError || !bundlesData) {
-          console.error("Error fetching bundles from database:", bundlesError);
+        if (bundlesError) {
+          if (
+            retryCount < maxRetries &&
+            (bundlesError.message?.includes("timeout") ||
+              bundlesError.message?.includes("fetch") ||
+              bundlesError.code === "PGRST301")
+          ) {
+            retryCount++;
+            console.warn(`Reintentando carga de paquetes (${retryCount}/${maxRetries})...`);
+            await new Promise((resolve) => setTimeout(resolve, 1000 * retryCount));
+            return fetchData();
+          }
+
+          console.error("Error fatal cargando paquetes:", bundlesError);
+          if (!cancelled) {
+            setError("No pudimos cargar los paquetes. Intenta recargar la página.");
+            setBundles([]);
+            setLoading(false);
+          }
+          return;
+        }
+
+        if (!bundlesData || bundlesData.length === 0) {
           if (!cancelled) {
             setBundles([]);
             setLoading(false);
@@ -76,18 +111,17 @@ export default function PaquetesPage() {
           return;
         }
 
-        if (bundlesData.length > 0) {
-          const { data: allItems, error: itemsError } = await supabase
-            .from("bundle_items")
-            .select("*, products(name_es, price, image_url)")
-            .in("bundle_id", bundlesData.map((b) => b.id));
+        // Cargar items de los paquetes
+        const bundleIds = bundlesData.map((b) => b.id);
+        const { data: allItems, error: itemsError } = await supabase
+          .from("bundle_items")
+          .select("*, products(name_es, price, image_url)")
+          .in("bundle_id", bundleIds);
 
+        if (!cancelled) {
           if (itemsError) {
-            console.error("Error fetching bundle items:", itemsError);
-            if (!cancelled) {
-              setBundles(bundlesData.map((b) => ({ ...b, items: [] })));
-              setLoading(false);
-            }
+            console.warn("Error cargando items de paquetes:", itemsError);
+            setBundles(bundlesData.map((b) => ({ ...b, items: [] })));
           } else {
             const itemsByBundle = new Map<number, BundleItem[]>();
             (allItems || []).forEach((item: any) => {
@@ -95,48 +129,38 @@ export default function PaquetesPage() {
               if (!itemsByBundle.has(bid)) itemsByBundle.set(bid, []);
               itemsByBundle.get(bid)!.push(item);
             });
-            if (!cancelled) {
-              setBundles(
-                bundlesData.map((bundle) => ({
-                  ...bundle,
-                  items: itemsByBundle.get(bundle.id) || [],
-                }))
-              );
-              setLoading(false);
-            }
+
+            setBundles(
+              bundlesData.map((bundle) => ({
+                ...bundle,
+                items: itemsByBundle.get(bundle.id) || [],
+              }))
+            );
           }
-        } else {
-          if (!cancelled) {
-            setBundles([]);
-            setLoading(false);
-          }
+          setLoading(false);
         }
       } catch (err) {
-        console.error("General error loading bundles:", err);
+        console.error("Error inesperado en paquetes:", err);
         if (!cancelled) {
+          setError("Ocurrió un error inesperado. Por favor, recarga la página.");
           setBundles([]);
           setLoading(false);
         }
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     };
 
-    setLoading(true);
     fetchData();
     return () => {
       cancelled = true;
     };
   }, [supabase]);
 
-  const filteredBundles = useMemo(() => {
-    return bundles.filter((bundle) => {
-      const matchesCategory =
-        selectedCategory === null ||
-        bundle.bundle_categories?.some((bc) => bc.category_id === selectedCategory);
-      return matchesCategory;
-    });
-  }, [bundles, selectedCategory]);
+  const filteredBundles =
+    selectedCategory === null
+      ? bundles
+      : bundles.filter((bundle) =>
+          bundle.bundle_categories?.some((bc) => bc.category_id === selectedCategory)
+        );
 
   const handleAddBundleToCart = (bundle: Bundle) => {
     addItem({
@@ -151,6 +175,23 @@ export default function PaquetesPage() {
     addToast(`¡Paquete "${bundle.name_es}" agregado al carrito!`, "success");
   };
 
+  // Estado de error
+  if (error) {
+    return (
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
+        <PackageIcon size={48} className="text-accent-magenta/60 mb-2" />
+        <p className="text-text-primary font-mono text-lg">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-6 py-2 bg-accent-mint text-bg-primary rounded-xl hover:shadow-neon-mint transition-all font-bold"
+        >
+          {tb("retry") || "Recargar página"}
+        </button>
+      </div>
+    );
+  }
+
+  // Estado de carga
   if (loading) {
     return (
       <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
@@ -184,13 +225,11 @@ export default function PaquetesPage() {
               {t("bundles")}{" "}
               <span className="text-accent-mint font-mono text-glow">{t("bundles")}</span>
             </h1>
-            <p className="text-text-secondary text-sm md:text-lg max-w-xl">
-              {tb("bannerDesc")}
-            </p>
+            <p className="text-text-secondary text-sm md:text-lg max-w-xl">{tb("bannerDesc")}</p>
           </div>
         </div>
 
-        {/* Category Filters */}
+        {/* Filtros de categoría */}
         <div className="flex items-center gap-3 overflow-x-auto py-4 px-3 -mx-3 scrollbar-none">
           <button
             onClick={() => setSelectedCategory(null)}
@@ -202,21 +241,19 @@ export default function PaquetesPage() {
           >
             {t("all")}
           </button>
-          {categories.map((cat) => {
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer whitespace-nowrap ${
-                  selectedCategory === cat.id
-                    ? "bg-accent-mint text-bg-primary border-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-105"
-                    : "bg-bg-secondary border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-neon"
-                }`}
-              >
-                {locale === "en" ? cat.name_en : cat.name_es}
-              </button>
-            );
-          })}
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer whitespace-nowrap ${
+                selectedCategory === cat.id
+                  ? "bg-accent-mint text-bg-primary border-accent-mint hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-105"
+                  : "bg-bg-secondary border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-neon"
+              }`}
+            >
+              {locale === "en" ? cat.name_en : cat.name_es}
+            </button>
+          ))}
         </div>
 
         {filteredBundles.length === 0 ? (
@@ -232,15 +269,11 @@ export default function PaquetesPage() {
                 bundle.original_price && bundle.original_price > bundle.price;
               const discountPercent = hasDiscount
                 ? Math.round(
-                    ((bundle.original_price! - bundle.price) /
-                      bundle.original_price!) *
-                      100
+                    ((bundle.original_price! - bundle.price) / bundle.original_price!) * 100
                   )
                 : 0;
               const description =
-                locale === "en"
-                  ? bundle.description_en
-                  : bundle.description_es;
+                locale === "en" ? bundle.description_en : bundle.description_es;
 
               return (
                 <div
@@ -254,8 +287,7 @@ export default function PaquetesPage() {
                     <img
                       src={
                         !bundle.image_url ||
-                        bundle.image_url ===
-                          "/images/placeholder-product.png" ||
+                        bundle.image_url === "/images/placeholder-product.png" ||
                         bundle.image_url === "/images/placeholder-product.svg"
                           ? theme === "dark"
                             ? "/images/placeholder-product-dark.jpg"
@@ -283,18 +315,37 @@ export default function PaquetesPage() {
 
                   <div className="flex-1 p-6 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
+                      {/* 🔧 AQUÍ LA CORRECCIÓN: protección contra bc.categories null */}
                       <div className="flex flex-wrap gap-1.5 items-center mb-1 text-[9px] font-bold text-text-secondary uppercase tracking-wider">
                         <Tag size={10} className="text-accent-mint shrink-0" />
-                        {bundle.bundle_categories && bundle.bundle_categories.length > 0 ? (
-                          bundle.bundle_categories.map((bc, idx) => (
-                            <span key={idx} className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">
-                              {locale === "en" ? bc.categories.name_en || bc.categories.name_es : bc.categories.name_es}
+                        {bundle.bundle_categories && bundle.bundle_categories.length > 0
+                          ? bundle.bundle_categories
+                              .filter((bc) => bc.categories !== null) // ✅ Filtra los que tengan categories null
+                              .map((bc, idx) => (
+                                <span
+                                  key={idx}
+                                  className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none"
+                                >
+                                  {locale === "en"
+                                    ? bc.categories!.name_en || bc.categories!.name_es
+                                    : bc.categories!.name_es}
+                                </span>
+                              ))
+                          : null}
+                        {bundle.bundle_categories &&
+                          bundle.bundle_categories.length > 0 &&
+                          bundle.bundle_categories.every((bc) => bc.categories === null) && (
+                            <span className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">
+                              {tb("bundleTag")}
                             </span>
-                          ))
-                        ) : (
-                          <span className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">{tb("bundleTag")}</span>
+                          )}
+                        {(!bundle.bundle_categories || bundle.bundle_categories.length === 0) && (
+                          <span className="bg-bg-primary/60 border border-border-subtle/50 px-1.5 py-0.5 rounded-md leading-none">
+                            {tb("bundleTag")}
+                          </span>
                         )}
                       </div>
+
                       <h3 className="font-extrabold text-text-primary text-lg font-mono line-clamp-1 group-hover:text-accent-mint transition-colors">
                         {bundle.name_es}
                       </h3>
@@ -320,8 +371,7 @@ export default function PaquetesPage() {
                               {item.quantity}x
                             </span>
                             <span className="truncate">
-                              {item.products?.name_es ||
-                                `Componente #${item.product_id}`}
+                              {item.products?.name_es || `Componente #${item.product_id}`}
                             </span>
                           </li>
                         ))}

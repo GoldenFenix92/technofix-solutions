@@ -1,57 +1,67 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap");
 
 @import "tailwindcss";
 
 @layer base {
   :root {
-    --bg-primary: #F8FAFC;
-    --bg-secondary: #E2E8F0;
-    --bg-elevated: #FFFFFF;
-    --text-primary: #0F172A;
+    /* Tema claro – blancos más opacos */
+    --bg-primary: #eef2f6; /* antes #f8fafc, ahora un gris azulado muy claro */
+    --bg-secondary: #d9dfe8; /* antes #e2e8f0, ligeramente más oscuro */
+    --bg-elevated: #f8fafc; /* antes #ffffff, ahora un blanco roto */
+    --text-primary: #0f172a; /* sin cambios, contraste suficiente */
     --text-secondary: #475569;
-    --accent-mint: #00A878;
-    --accent-mint-glow: #10B981;
-    --accent-cyan: #0E7490;
-    --accent-magenta: #C026D3;
-    --border-subtle: #CBD5E1;
-    --border-neon: #00A878;
-    --success: #10B981;
-    --error: #EF4444;
+    --accent-mint: #00a878;
+    --accent-mint-glow: #10b981;
+    --accent-cyan: #0e7490;
+    --accent-magenta: #c026d3;
+    --border-subtle: #cbd5e1;
+    --border-neon: #00a878;
+    --success: #10b981;
+    --error: #ef4444;
     --glow-text-mint: drop-shadow(0 0 1.5px rgba(0, 168, 120, 0.4));
     --glow-text-magenta: drop-shadow(0 0 1.5px rgba(192, 38, 211, 0.4));
   }
 
   .dark {
-    --bg-primary: #0B0E14;
+    --bg-primary: #0b0e14;
     --bg-secondary: #131820;
-    --bg-elevated: #1A2332;
-    --text-primary: #E2E8F0;
-    --text-secondary: #94A3B8;
-    --accent-mint: #00F5A0;
-    --accent-mint-glow: #00FFCC;
-    --accent-cyan: #06B6D4;
-    --accent-magenta: #D946EF;
-    --border-subtle: #1E293B;
-    --border-neon: #00F5A0;
-    --success: #10B981;
-    --error: #EF4444;
+    --bg-elevated: #1a2332;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --accent-mint: #00f5a0;
+    --accent-mint-glow: #00ffcc;
+    --accent-cyan: #06b6d4;
+    --accent-magenta: #d946ef;
+    --border-subtle: #1e293b;
+    --border-neon: #00f5a0;
+    --success: #10b981;
+    --error: #ef4444;
     --glow-text-mint: drop-shadow(0 0 4px var(--accent-mint-glow));
     --glow-text-magenta: drop-shadow(0 0 4px #d946ef);
   }
 
-  html, body {
+  html,
+  body {
     height: 100%;
   }
 
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    font-family: 'Montserrat', sans-serif;
-    transition: background-color 1s ease, color 1s ease;
+    font-family: "Montserrat", sans-serif;
+    transition:
+      background-color 1s ease,
+      color 1s ease;
   }
 
-  *, *::before, *::after {
-    transition: background-color 1s ease, border-color 1s ease, color 1s ease, box-shadow 1s ease;
+  *,
+  *::before,
+  *::after {
+    transition:
+      background-color 1s ease,
+      border-color 1s ease,
+      color 1s ease,
+      box-shadow 1s ease;
   }
 
   a {
@@ -77,16 +87,24 @@
   --color-success: var(--success);
   --color-error: var(--error);
 
-  --font-sans: 'Montserrat', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: "Montserrat", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 
-  --shadow-neon-mint: 0 0 9px var(--accent-mint-glow), 0 0 27px var(--accent-mint-glow);
+  --shadow-neon-mint:
+    0 0 9px var(--accent-mint-glow), 0 0 27px var(--accent-mint-glow);
   --shadow-neon-magenta: 0 0 9px #d946ef, 0 0 27px #d946ef;
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 5px var(--accent-mint-glow); }
-  50% { box-shadow: 0 0 20px var(--accent-mint-glow), 0 0 40px var(--accent-mint-glow); }
+  0%,
+  100% {
+    box-shadow: 0 0 5px var(--accent-mint-glow);
+  }
+  50% {
+    box-shadow:
+      0 0 20px var(--accent-mint-glow),
+      0 0 40px var(--accent-mint-glow);
+  }
 }
 
 @utility animate-pulse-glow {

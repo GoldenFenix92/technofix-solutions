@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import ProductCard from "@/components/ProductCard";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 interface Product {
   id: number;
@@ -23,24 +22,6 @@ interface Product {
 export default function PromocionesClient({ initialProducts }: { initialProducts: Product[] }) {
   const t = useTranslations("promo");
   const tc = useTranslations("common");
-  const [products] = useState<Product[]>(initialProducts);
-  const [simulatedLoading, setSimulatedLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSimulatedLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (simulatedLoading) {
-    return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
-        <div className="w-10 h-10 border-3 border-accent-magenta border-t-transparent rounded-full animate-spin shadow-neon-magenta" />
-        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          {tc("loadingPromos")}
-        </span>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
@@ -56,7 +37,7 @@ export default function PromocionesClient({ initialProducts }: { initialProducts
         </div>
 
         {/* Promo grid */}
-        {products.length === 0 ? (
+        {initialProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border-subtle rounded-3xl bg-bg-secondary/10">
             <Sparkles size={48} className="text-text-secondary/40 mb-4" />
             <h3 className="text-lg font-bold text-text-primary mb-1">{t("noPromosTitle")}</h3>
@@ -64,7 +45,7 @@ export default function PromocionesClient({ initialProducts }: { initialProducts
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {products.map((product: Product) => (
+            {initialProducts.map((product: Product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

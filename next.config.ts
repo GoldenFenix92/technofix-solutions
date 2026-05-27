@@ -3,6 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -16,6 +18,11 @@ const nextConfig: NextConfig = {
   },
   turbopack: {},
   async headers() {
+    // CSP base (sin unsafe-eval)
+    const scriptSrc = isDevelopment
+      ? "'self' 'unsafe-inline' 'unsafe-eval'"
+      : "'self' 'unsafe-inline'";
+
     return [
       {
         source: "/(.*)",
@@ -26,12 +33,13 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; " +
-              "script-src 'self' 'unsafe-inline'; " +
+            value:
+              "default-src 'self'; " +
+              `script-src ${scriptSrc}; ` +
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
               "font-src 'self' https://fonts.gstatic.com; " +
               "img-src 'self' data: blob: https://*.supabase.co; " +
-              "connect-src 'self' https://*.supabase.co;"
+              "connect-src 'self' https://*.supabase.co;",
           },
         ],
       },

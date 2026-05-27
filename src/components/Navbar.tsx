@@ -106,14 +106,14 @@ export default function Navbar() {
             <NotificationBell />
             <button onClick={() => setShowCart(true)} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
-              {totalItems > 0 && (
+              {mounted && totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono shadow-neon-magenta">
                   {totalItems}
                 </span>
               )}
             </button>
 
-            {/* Menú de usuario con clic */}
+            {/* Menú de usuario */}
             {user ? (
               <div className="relative" ref={userMenuRef}>
                 <button
@@ -180,7 +180,7 @@ export default function Navbar() {
             <NotificationBell />
             <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
-              {totalItems > 0 && (
+              {mounted && totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono">
                   {totalItems}
                 </span>

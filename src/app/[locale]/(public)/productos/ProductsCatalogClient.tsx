@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import ProductCard from "@/components/ProductCard";
-import { Search, SlidersHorizontal, ArrowUpDown, Loader2 } from "lucide-react";
+import { Search, SlidersHorizontal, ArrowUpDown } from "lucide-react";
 
 interface Product {
   id: number;
@@ -44,12 +44,6 @@ export default function ProductsCatalogClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc">("newest");
-  const [simulatedLoading, setSimulatedLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSimulatedLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
 
   const filteredProducts = initialProducts
     .filter((product) => {
@@ -68,17 +62,6 @@ export default function ProductsCatalogClient({
       if (sortBy === "price-desc") return b.price - a.price;
       return b.id - a.id;
     });
-
-  if (simulatedLoading) {
-    return (
-      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center py-20 gap-4">
-        <div className="w-10 h-10 border-3 border-accent-mint border-t-transparent rounded-full animate-spin shadow-neon-mint" />
-        <span className="text-text-secondary font-mono text-sm uppercase tracking-widest animate-pulse">
-          {t("loadingCatalog")}
-        </span>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
