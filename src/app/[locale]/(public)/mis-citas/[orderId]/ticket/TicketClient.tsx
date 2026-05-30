@@ -118,7 +118,7 @@ export default function TicketClient({
 🔔 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
 Cliente: ${clientProfile?.full_name || clientProfile?.email || "Cliente"}
 Teléfono: ${addr.phone}
-Dirección: ${addr.address}, ${addr.city}, ${addr.state}, CP ${addr.zip}
+Dirección: ${addr.service_type === "remote" ? "SERVICIO REMOTO" : `${addr.address}, ${addr.city}, ${addr.state}, CP ${addr.zip}`}
 Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
 Productos: ${itemsList.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)}
@@ -134,9 +134,11 @@ Estado: ${updatedOrder.status}
   };
 
   const shippingAddress = order?.shipping_address || {};
+  const isRemote = shippingAddress?.service_type === "remote";
 
   return (
-    <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
+    <>
+      <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8 print:hidden">
       <div className="max-w-4xl mx-auto space-y-8">
         <Link
           href="/mis-citas"
@@ -430,5 +432,162 @@ Estado: ${updatedOrder.status}
         </Modal>
       </div>
     </div>
+
+    {/* PLANTILLA DE TICKET LIMPIA PARA IMPRESIÓN (Visible solo en PDF / papel) */}
+    {order && (
+      <div className="hidden print:block bg-white text-black p-8 font-sans w-full max-w-[800px] mx-auto text-sm leading-relaxed border border-gray-300 rounded-xl shadow-sm">
+        {/* Cabecera */}
+        <div className="flex items-center justify-between border-b-2 border-gray-300 pb-4 mb-6">
+          <div>
+            <img src="/images/logo-light.svg" alt="TechnoFix" className="h-10 w-auto mb-1" />
+            <p className="text-xs text-gray-500 font-mono">Tu Socio Tecnológico Confidente</p>
+          </div>
+          <div className="text-right text-xs text-gray-600 font-mono">
+            <h2 className="font-bold text-black text-lg">TECHNOFIX SOLUTIONS</h2>
+            <p>Soporte Técnico Especializado</p>
+            <p>https://web-technofix-solutions.vercel.app</p>
+          </div>
+        </div>
+
+        <div className="text-center mb-6">
+          <h1 className="text-2xl font-bold text-black uppercase tracking-wider">
+            {t("ticketTitle")} #{order.id}
+          </h1>
+          <p className="text-xs text-gray-500 font-mono mt-1">
+            Fecha de Orden: {new Date(order.created_at).toLocaleDateString("es-MX", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit"
+            })}
+          </p>
+        </div>
+
+        {/* Información del Cliente e Historial */}
+        <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="border border-gray-200 rounded-xl p-4">
+            <h3 className="font-bold text-black border-b border-gray-200 pb-1 mb-2 text-xs uppercase tracking-wider">
+              Datos del Cliente
+            </h3>
+            <div className="space-y-1 text-xs">
+              <p><span className="text-gray-500">Nombre:</span> <strong className="text-black">{clientProfile?.full_name || "N/A"}</strong></p>
+              <p><span className="text-gray-500">Email:</span> <span className="text-black">{clientProfile?.email || "N/A"}</span></p>
+              <p><span className="text-gray-500">Teléfono:</span> <span className="text-black">{shippingAddress.phone || "N/A"}</span></p>
+              <p>
+                <span className="text-gray-500">Método de Pago:</span>{" "}
+                <strong className="text-black">
+                  {order.payment_method === "cash" ? t("cash") : t("transfer")}
+                </strong>
+              </p>
+            </div>
+          </div>
+
+          <div className="border border-gray-200 rounded-xl p-4">
+            <h3 className="font-bold text-black border-b border-gray-200 pb-1 mb-2 text-xs uppercase tracking-wider">
+              Detalles del Servicio
+            </h3>
+            <div className="space-y-1 text-xs">
+              <p>
+                <span className="text-gray-500">Tipo de Servicio:</span>{" "}
+                <strong className="text-black">
+                  {isRemote ? "SERVICIO REMOTO" : "A DOMICILIO / PRESENCIAL"}
+                </strong>
+              </p>
+              {order.appointment_date && (
+                <p>
+                  <span className="text-gray-500">Cita Agendada:</span>{" "}
+                  <strong className="text-black">
+                    {new Date(order.appointment_date + "T00:00:00").toLocaleDateString(
+                      "es-MX",
+                      { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+                    )}
+                  </strong>
+                </p>
+              )}
+              {order.appointment_time && (
+                <p><span className="text-gray-500">Horario:</span> <span className="text-black">{order.appointment_time}</span></p>
+              )}
+              <p>
+                <span className="text-gray-500">Estado de Orden:</span>{" "}
+                <strong className="text-black uppercase">{t(`status_${order.status}` as any) || order.status}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Dirección */}
+        <div className="border border-gray-200 rounded-xl p-4 mb-6">
+          <h3 className="font-bold text-black border-b border-gray-200 pb-1 mb-2 text-xs uppercase tracking-wider">
+            Ubicación de Atención
+          </h3>
+          <p className="text-sm font-semibold text-black">
+            {isRemote ? "SERVICIO REMOTO" : shippingAddress.address}
+          </p>
+          {!isRemote && (
+            <p className="text-xs text-gray-500 font-mono mt-1">
+              {[shippingAddress.city, shippingAddress.state, shippingAddress.zip]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+          )}
+        </div>
+
+        {/* Tabla de Productos */}
+        <div className="mb-6">
+          <h3 className="font-bold text-black text-xs uppercase tracking-wider mb-2">
+            Artículos Contratados
+          </h3>
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-gray-300 text-gray-500 font-mono">
+                <th className="py-2">Descripción</th>
+                <th className="py-2 text-center">Cantidad</th>
+                <th className="py-2 text-right">Precio Unitario</th>
+                <th className="py-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id} className="border-b border-gray-100 text-black">
+                  <td className="py-2.5 font-medium">{item.products?.name_es || "Producto"}</td>
+                  <td className="py-2.5 text-center">{item.quantity}</td>
+                  <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)}</td>
+                  <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Desglose de Totales */}
+        <div className="flex justify-end mb-8">
+          <div className="w-64 space-y-1.5 text-xs text-right border-t border-gray-200 pt-3">
+            <div className="flex justify-between text-gray-500">
+              <span>Subtotal:</span>
+              <span className="text-black">${order.total.toFixed(2)}</span>
+            </div>
+            {order.coupon_id && (
+              <div className="flex justify-between text-gray-500">
+                <span>Descuento Cupón:</span>
+                <span className="text-black">—</span>
+              </div>
+            )}
+            <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">
+              <span>Total a Cobrar:</span>
+              <span className="text-black text-base">${order.total.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Pie de página del ticket */}
+        <div className="border-t border-gray-300 pt-6 text-center text-[10px] text-gray-500 font-mono leading-relaxed">
+          <p className="font-bold text-black mb-1">¡Gracias por tu preferencia!</p>
+          <p>Este comprobante de servicio sirve como registro de orden. Conserva este documento para cualquier aclaración técnica.</p>
+          <p className="mt-1">© 2026 TechnoFix Solutions - Tu Socio Tecnológico Confidente</p>
+        </div>
+      </div>
+    )}
+  </>
   );
 }

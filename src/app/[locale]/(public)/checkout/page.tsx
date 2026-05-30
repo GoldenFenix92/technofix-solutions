@@ -177,6 +177,7 @@ export default function CheckoutPage() {
           phone: `${countryCode}${phone}`,
           address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
           comments,
+          serviceType: serviceType,
         },
         appointmentDate,
         appointmentTime

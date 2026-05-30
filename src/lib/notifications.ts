@@ -4,13 +4,17 @@ export function generateTicketText(order: any, items: any[], shippingAddress: an
     return `${item.quantity}x ${item.name}${varText} - $${(item.quantity * item.price).toFixed(2)} MXN`;
   }).join("\n");
 
+  const addressToShow = (shippingAddress?.serviceType === "remote" || shippingAddress?.service_type === "remote")
+    ? "SERVICIO REMOTO"
+    : (shippingAddress?.address || "N/A");
+
   return `
 🧾 TECHNOFIX SOLUTIONS - NUEVO PEDIDO
 Pedido #${order.id || "N/A"}
 Fecha: ${new Date().toLocaleDateString("es-MX")}
 Cliente: ${shippingAddress?.fullName || "N/A"}
 Teléfono: ${shippingAddress?.phone || "N/A"}
-Dirección: ${shippingAddress?.address || "Remoto"}
+Dirección: ${addressToShow}
 Cita: ${appointmentDate ? new Date(appointmentDate + "T00:00:00").toLocaleDateString("es-MX") : "No especificada"} ${appointmentTime || ""}
 -----------------------------------------------
 ${itemsText}
@@ -30,13 +34,17 @@ export function generateTicketTextFromOrder(order: any, items: any[], shippingAd
     return `${item.quantity}x ${name}${varText} - $${(item.quantity * item.price_at_time || item.quantity * item.price).toFixed(2)} MXN`;
   }).join("\n");
 
+  const addressToShow = (shippingAddress?.service_type === "remote" || shippingAddress?.serviceType === "remote")
+    ? "SERVICIO REMOTO"
+    : (shippingAddress?.address || "N/A");
+
   return `
 🧾 TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
 Pedido #${order.id}
 Fecha: ${new Date(order.created_at).toLocaleDateString("es-MX", { dateStyle: "long" })}
 Cliente: ${shippingAddress?.fullName || "N/A"}
 Teléfono: ${shippingAddress?.phone || "N/A"}
-Dirección: ${shippingAddress?.address || "Remoto"}
+Dirección: ${addressToShow}
 Cita: ${order.appointment_date ? new Date(order.appointment_date + "T00:00:00").toLocaleDateString("es-MX") : "N/A"} ${order.appointment_time || ""}
 Método de pago: ${order.payment_method || "Transferencia"}
 -----------------------------------------------

@@ -135,7 +135,7 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
 Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0]}
 Teléfono: ${updatedAddress.phone}
-Dirección: ${updatedAddress.address}, ${updatedAddress.city}, ${updatedAddress.state}, CP ${updatedAddress.zip}
+Dirección: ${updatedAddress.service_type === "remote" ? "SERVICIO REMOTO" : `${updatedAddress.address}, ${updatedAddress.city}, ${updatedAddress.state}, CP ${updatedAddress.zip}`}
 Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
 Productos: ${items.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)}
