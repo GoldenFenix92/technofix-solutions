@@ -117,12 +117,25 @@ erDiagram
 #### 1. `profiles`
 Almacena la información de perfil asociada a los usuarios de Supabase Auth.
 * `id` (UUID, PK): Referencia a `auth.users(id)`.
-* `full_name` (TEXT): Nombre completo.
+* `full_name` (TEXT): Nombre completo (si está vacío, el sistema asigna el valor localizado "Usuario" en español o "User" en inglés).
 * `avatar_url` (TEXT): Enlace a la imagen de perfil.
 * `phone` (TEXT): Teléfono de contacto.
 * `role` (TEXT): Rol de usuario (`customer` o `admin`).
 * **RLS:** El usuario puede leer y modificar únicamente su propio perfil (`auth.uid() = id`).
 * **Trigger automático:** La función `handle_new_user()` inserta un perfil en esta tabla inmediatamente después de que un usuario se registra a través de Supabase Auth.
+* **Control de Duplicados (Índices & RPC)**:
+  - **Índice Único**: `unique_profile_phone_idx` evita de forma absoluta números de teléfono duplicados en perfiles distintos, permitiendo valores nulos o vacíos sin causar conflictos.
+  - **Validación Previa (RPC)**: La función segura `check_user_exists(p_email TEXT, p_phone TEXT)` permite verificar de manera remota y segura si un correo electrónico o teléfono ya existen registrados en el sistema antes de iniciar flujos de registro o actualización de perfiles.
+
+#### Índices de Optimización (Supabase Free tier)
+Para optimizar el rendimiento y evitar escaneos de tabla completos (full table scans) que consumen CPU excesiva en la capa gratuita de Supabase, se crearon los siguientes índices de llave foránea:
+* `idx_orders_user_id` sobre `public.orders(user_id)`
+* `idx_order_items_order_id` sobre `public.order_items(order_id)`
+* `idx_order_items_product_id` sobre `public.order_items(product_id)`
+* `idx_bundle_items_bundle_id` sobre `public.bundle_items(bundle_id)`
+* `idx_bundle_items_product_id` sobre `public.bundle_items(product_id)`
+
+---
 
 #### 2. `categories`
 Categorías de productos disponibles.
@@ -427,7 +440,7 @@ Esta función extrae las cookies seguras de la petición y realiza la llamada `s
 Contamos con tres clientes de conexión diferenciados bajo `src/lib/supabase/`:
 
 * **`client.ts` (Browser Client):** Utilizado únicamente en componentes de React ejecutados en el cliente (`"use client"`). Se conecta con las credenciales públicas y respeta las políticas RLS.
-* **`server.ts` (Server Client):** Ejecutado en Server Components y Server Actions de Next.js. Lee y escribe cookies de sesión automáticamente para autorizar llamadas a Supabase respetando RLS.
+* **`server.ts` (Server Client):** Ejecutado en Server Components y Server Actions de Next.js. Lee y escribe cookies de sesión automáticamente para autorizar llamadas a Supabase respetando RLS. Cuenta con protección `try/catch` al escribir cookies para evitar excepciones fatales y estados de carga colgados durante el renderizado de Server Components (donde las cookies son de solo lectura).
 * **`service.ts` (Service Client):** Inicializado con la clave secreta `SUPABASE_SERVICE_ROLE_KEY`. **Bypassea por completo las políticas RLS**. Se usa exclusivamente en API de Next.js para ejecutar acciones en nombre del sistema (como crear pedidos, actualizar contadores de uso de cupones, consultar perfiles sin sesión, o inicializar buckets de almacenamiento). *Nunca se debe importar ni utilizar este cliente en componentes de cliente o archivos del navegador.*
 
 ### 4. Capas Adicionales de Seguridad del Panel de Base de Datos
@@ -461,6 +474,16 @@ Están disponibles en Tailwind mediante directivas `@utility`:
 
 ### 1. Estado Global: Zustand Store
 El estado del carrito de compras y cupones se administra en [cartStore.ts](file:///g:/Proyectos/web-technofix-solutions/src/store/cartStore.ts) empleando el middleware `persist` para mantener el estado sincronizado con el almacenamiento local del navegador (`localStorage`).
+
+### 2. Contexto de Autenticación (`AuthContext.tsx`)
+El proveedor `AuthProvider` gestiona de forma centralizada la sesión de Supabase y el perfil extendido del usuario activo (incluyendo `role`, `fullName` y `avatarUrl`).
+* **Optimización de Arranque**: En el montaje, utiliza `supabase.auth.getSession()` de forma sincrónica. Al leer del almacenamiento local, evita peticiones redundantes de red a Supabase Auth y acelera la carga inicial del sitio, mitigando bloqueos por arranques en frío (cold starts) de servidores gratuitos de Supabase.
+* **Separación de Reactividad y Cargas de Red (Prevención de Deadlocks)**:
+  - El listener `onAuthStateChange` actualiza exclusivamente los estados locales de sesión y de usuario de forma directa y síncrona.
+  - La carga del perfil extendido (`profiles`) se ejecuta en un `useEffect` aislado e independiente que reacciona a los cambios de `user?.id` únicamente cuando se cambia el usuario (evitando volver a consultar en actualizaciones recurrentes de tokens).
+  - Esta arquitectura desacoplada previene ciclos de actualización infinita y bloqueos de red (deadlocks) al realizar consultas de base de datos durante eventos del ciclo de vida interno del Auth client de Supabase, garantizando que el inicio de sesión resuelva instantáneamente.
+* **Estabilización de Interfaz (Navbar / Sidebar)**: Al mantener cargados los datos del perfil en memoria y no reestablecerlos a `null` de forma transitoria en las actualizaciones del token, se elimina por completo el parpadeo de datos del Navbar y la desaparición temporal de la opción "Administrador".
+* **Nombre de Fallback**: Si el usuario no tiene configurado un nombre completo (`full_name`) en su perfil, el sistema autodefine el nombre visible como **"Usuario"** en español y **"User"** en inglés en el Navbar y la barra lateral de administración.
 
 #### Estructura del Carrito
 * **`items`**: Colección de objetos `CartItem` que contienen: ID de producto, cantidad, precio (absoluto), imagen, slug, la bandera `isBundle` para distinguir productos de paquetes, y opcionalmente `selectedVariation` con la variante elegida.
