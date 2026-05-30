@@ -85,10 +85,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         } else {
           const { data: { session } } = await supabase.auth.getSession();
+          
+          // Obtener datos del perfil antes de actualizar el estado del usuario para evitar desajustes en el UI
+          const { data: profileData, error: profileError } = await supabase
+            .from("profiles")
+            .select("role, full_name, avatar_url")
+            .eq("id", user.id)
+            .single();
+
           if (active) {
             setSession(session);
             setUser(user);
-            await fetchProfile(user.id);
+            if (!profileError && profileData) {
+              setRole(profileData.role as UserRole);
+              setFullName(profileData.full_name);
+              setAvatarUrl(profileData.avatar_url || null);
+            } else {
+              setRole("customer");
+              setFullName(null);
+              setAvatarUrl(null);
+            }
           }
         }
       } catch (err) {
@@ -105,15 +121,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       async (event, currentSession) => {
         try {
           const prevUser = userRef.current;
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
           
           if (currentSession?.user) {
-            await fetchProfile(currentSession.user.id);
+            const userIdChanged = !prevUser || prevUser.id !== currentSession.user.id;
+            
+            if (userIdChanged) {
+              // Cargar perfil antes de actualizar sesión/usuario para evitar parpadeos en renderizados intermedios
+              const { data: profileData, error: profileError } = await supabase
+                .from("profiles")
+                .select("role, full_name, avatar_url")
+                .eq("id", currentSession.user.id)
+                .single();
+
+              if (active) {
+                setSession(currentSession);
+                setUser(currentSession.user);
+                if (!profileError && profileData) {
+                  setRole(profileData.role as UserRole);
+                  setFullName(profileData.full_name);
+                  setAvatarUrl(profileData.avatar_url || null);
+                } else {
+                  setRole("customer");
+                  setFullName(null);
+                  setAvatarUrl(null);
+                }
+              }
+            } else {
+              // Si el ID de usuario no cambió (ej: actualización de token), solo actualizamos la sesión y objeto de usuario sin alterar/parpadear el perfil
+              if (active) {
+                setSession(currentSession);
+                setUser(currentSession.user);
+              }
+            }
           } else {
-            setRole(null);
-            setFullName(null);
-            setAvatarUrl(null);
+            if (active) {
+              setSession(null);
+              setUser(null);
+              setRole(null);
+              setFullName(null);
+              setAvatarUrl(null);
+            }
           }
 
           // Si el estado de sesión cambia (login/logout), forzamos refresco del router para limpiar caché de Next.js
