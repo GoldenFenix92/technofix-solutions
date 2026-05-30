@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/context/ToastContext";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
@@ -8,7 +8,7 @@ import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3 } from "lucide-react";
+import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Printer } from "lucide-react";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -37,6 +37,19 @@ export default function TicketClient({
   const [clientProfile, setClientProfile] = useState<any>(initialProfile);
 
   const [showReschedule, setShowReschedule] = useState(false);
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("print") === "true") {
+      const timer = setTimeout(() => {
+        window.print();
+        // Limpiar el parámetro de la URL
+        const newUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, newUrl);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, []);
   const [newSlotId, setNewSlotId] = useState<number | null>(null);
   const [newDate, setNewDate] = useState("");
   const [newTime, setNewTime] = useState("");
@@ -127,14 +140,14 @@ Estado: ${updatedOrder.status}
       <div className="max-w-4xl mx-auto space-y-8">
         <Link
           href="/mis-citas"
-          className="flex items-center gap-2 text-text-secondary hover:text-accent-mint text-sm font-semibold uppercase tracking-wider group"
+          className="flex items-center gap-2 text-text-secondary hover:text-accent-mint text-sm font-semibold uppercase tracking-wider group print:hidden"
         >
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           {t("backToAppointments")}
         </Link>
 
         {!order ? (
-          <div className="text-center py-16">
+          <div className="text-center py-16 print:hidden">
             <h2 className="text-xl font-bold text-error mb-2">{t("orderNotFound")}</h2>
             <p className="text-text-secondary mb-4">{t("orderNotFoundDesc")}</p>
             <Link
@@ -147,21 +160,42 @@ Estado: ${updatedOrder.status}
         ) : (
           <>
             <div className="flex items-center justify-between">
-              <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint">
+              <h1 className="text-3xl font-bold font-mono text-text-primary glow-text-mint print:text-black">
                 {t("ticketTitle")} #{order.id}
               </h1>
-              {!isFinal(order.status) && (
+              <div className="flex items-center gap-2 print:hidden">
                 <button
-                  onClick={openReschedule}
-                  className="px-4 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-sm font-semibold flex items-center gap-2"
+                  onClick={() => window.print()}
+                  className="px-4 py-2 bg-accent-mint/10 text-accent-mint rounded-xl hover:bg-accent-mint hover:text-bg-primary transition-all text-sm font-semibold flex items-center gap-2 cursor-pointer"
                 >
-                  <Edit3 size={16} /> {t("modify")}
+                  <Printer size={16} /> {t("printTicket")}
                 </button>
-              )}
+                {!isFinal(order.status) && (
+                  <button
+                    onClick={openReschedule}
+                    className="px-4 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                  >
+                    <Edit3 size={16} /> {t("modify")}
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl space-y-8">
-              <div className="bg-bg-primary rounded-xl p-4">
+            <div className="bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl space-y-8 print:bg-transparent print:border-none print:shadow-none print:p-0">
+              {/* Cabecera exclusiva para impresión con logo */}
+              <div className="hidden print:flex items-center justify-between border-b border-gray-300 pb-4 mb-6">
+                <div>
+                  <img src="/images/logo-dark.svg" alt="TechnoFix" className="h-8 w-auto mb-1" />
+                  <p className="text-[10px] text-gray-500 font-mono">Tu Socio Tecnológico Confidente</p>
+                </div>
+                <div className="text-right text-[10px] text-gray-600 font-mono leading-tight">
+                  <p className="font-bold text-black text-xs">TECHNOFIX SOLUTIONS</p>
+                  <p>Soporte Técnico Especializado</p>
+                  <p>Comprobante de Orden #{order.id}</p>
+                </div>
+              </div>
+
+              <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
                 <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
                   <User size={18} className="text-accent-mint" /> {t("clientData")}
                 </h3>
@@ -213,36 +247,36 @@ Estado: ${updatedOrder.status}
               </div>
 
               {shippingAddress.address && (
-                <div className="bg-bg-primary rounded-xl p-4">
+                <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
                   <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
                     <MapPin size={18} className="text-accent-cyan" /> {t("shippingAddress")}
                   </h3>
                   <div className="text-sm space-y-1">
-                    <p className="text-text-primary">{shippingAddress.address}</p>
-                    <p className="text-text-secondary">
+                    <p className="text-text-primary print:text-black">{shippingAddress.address}</p>
+                    <p className="text-text-secondary print:text-gray-600">
                       {[shippingAddress.city, shippingAddress.state, shippingAddress.zip]
                         .filter(Boolean)
                         .join(", ")}
                     </p>
                     {shippingAddress.country && (
-                      <p className="text-text-secondary">{shippingAddress.country}</p>
+                      <p className="text-text-secondary print:text-gray-600">{shippingAddress.country}</p>
                     )}
                   </div>
                 </div>
               )}
 
               {order.appointment_date && (
-                <div className="bg-bg-primary rounded-xl p-4">
+                <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
                   <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
                     <Package size={18} className="text-accent-magenta" /> {t("appointment")}
                   </h3>
-                  <p className="text-sm text-text-primary">
+                  <p className="text-sm text-text-primary print:text-black">
                     {new Date(order.appointment_date + "T00:00:00").toLocaleDateString(
                       "es-MX",
                       { weekday: "long", year: "numeric", month: "long", day: "numeric" }
                     )}
                   </p>
-                  <p className="text-sm text-text-secondary">{order.appointment_time}</p>
+                  <p className="text-sm text-text-secondary print:text-gray-600">{order.appointment_time}</p>
                 </div>
               )}
 
@@ -267,21 +301,21 @@ Estado: ${updatedOrder.status}
                         : productImage;
 
                     return (
-                      <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
+                      <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3 print:border print:border-gray-200 print:bg-transparent">
                         <img
                           src={src}
                           alt={item.products?.name_es}
-                          className="w-12 h-12 object-cover rounded-lg"
+                          className="w-12 h-12 object-cover rounded-lg print:hidden"
                         />
                         <div className="flex-1">
-                          <p className="text-text-primary text-sm">
+                          <p className="text-text-primary text-sm print:text-black">
                             {item.products?.name_es || "Producto"}
                           </p>
-                          <p className="text-text-secondary text-xs">
+                          <p className="text-text-secondary text-xs print:text-gray-600">
                             {t("quantity")} {item.quantity} × ${item.price_at_time}
                           </p>
                         </div>
-                        <p className="font-medium text-text-primary">
+                        <p className="font-medium text-text-primary print:text-black">
                           ${(item.quantity * item.price_at_time).toFixed(2)}
                         </p>
                       </div>
@@ -290,7 +324,7 @@ Estado: ${updatedOrder.status}
                 </div>
               </div>
 
-              <div className="bg-bg-primary rounded-xl p-4">
+              <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-text-secondary">
                     <span>{t("subtotal")}</span>

@@ -240,6 +240,7 @@
     "rescheduleSuccess": "Appointment updated successfully",
     "rescheduleError": "Error updating appointment",
     "ticketTitle": "Purchase receipt",
+    "printTicket": "Print / PDF",
     "sendEmail": "Send by email",
     "sendWhatsApp": "Send by WhatsApp",
     "emailPlaceholder": "your@email.com",

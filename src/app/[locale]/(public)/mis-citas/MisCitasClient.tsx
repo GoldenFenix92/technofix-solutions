@@ -7,7 +7,7 @@ import { useToast } from "@/context/ToastContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle } from "lucide-react";
+import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Printer } from "lucide-react";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -242,12 +242,20 @@ Estado: ${updatedOrder.status}
                   <Eye size={14} /> {t("viewTicket")}
                 </Link>
                 {!isFinal(cita.status) && (
-                  <button
-                    onClick={() => openReschedule(cita)}
-                    className="px-3 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-xs font-semibold flex items-center gap-1"
-                  >
-                    <Edit3 size={14} /> {t("modify")}
-                  </button>
+                  <>
+                    <Link
+                      href={`/mis-citas/${cita.id}/ticket?print=true`}
+                      className="px-3 py-2 bg-accent-magenta/10 text-accent-magenta rounded-xl hover:bg-accent-magenta hover:text-white transition-all text-xs font-semibold flex items-center gap-1"
+                    >
+                      <Printer size={14} /> {t("printTicket")}
+                    </Link>
+                    <button
+                      onClick={() => openReschedule(cita)}
+                      className="px-3 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit3 size={14} /> {t("modify")}
+                    </button>
+                  </>
                 )}
                 {isFinal(cita.status) && (
                   <button

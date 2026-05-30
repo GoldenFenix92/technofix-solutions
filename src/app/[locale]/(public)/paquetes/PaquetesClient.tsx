@@ -74,15 +74,6 @@ export default function PaquetesClient({
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8 transition-all duration-1000">
       <div className="max-w-7xl mx-auto space-y-10">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/productos"
-            className="flex items-center gap-2 text-text-secondary hover:text-accent-mint transition-colors text-sm font-semibold uppercase tracking-wider group"
-          >
-            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-            {tb("backToBundles")}
-          </Link>
-        </div>
 
         {/* Banner */}
         <div className="relative rounded-3xl overflow-hidden bg-bg-secondary/40 backdrop-blur-md border border-border-subtle p-8 md:p-12 shadow-lg flex flex-col justify-center min-h-[220px]">
