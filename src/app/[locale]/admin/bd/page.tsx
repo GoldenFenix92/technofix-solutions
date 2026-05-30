@@ -15,6 +15,7 @@ import {
   Eye,
   CheckSquare,
   Wrench,
+  Trash2,
 } from "lucide-react";
 
 interface TableMeta {
@@ -390,6 +391,13 @@ export default function AdminBD() {
                   <Download size={14} />
                   {t("download")}
                 </button>
+                <button
+                  onClick={() => { setExportPreviewScript(""); setShowExportPreview(false); }}
+                  className="px-3 py-1.5 bg-error/20 border border-error/40 text-error rounded-lg text-xs font-semibold hover:bg-error/30 transition-all flex items-center gap-1"
+                >
+                  <Trash2 size={14} />
+                  {t("clear")}
+                </button>
               </div>
             </div>
             <pre className="bg-bg-primary border border-border-subtle rounded-xl p-4 text-text-primary text-xs font-mono max-h-96 overflow-y-auto whitespace-pre-wrap">
@@ -482,6 +490,13 @@ export default function AdminBD() {
                   <Download size={14} />
                   {t("download")}
                 </button>
+                <button
+                  onClick={() => { setAdminPreviewScript(""); setShowAdminPreview(false); }}
+                  className="px-3 py-1.5 bg-error/20 border border-error/40 text-error rounded-lg text-xs font-semibold hover:bg-error/30 transition-all flex items-center gap-1"
+                >
+                  <Trash2 size={14} />
+                  {t("clear")}
+                </button>
               </div>
             </div>
             <pre className="bg-bg-primary border border-border-subtle rounded-xl p-4 text-text-primary text-xs font-mono max-h-96 overflow-y-auto whitespace-pre-wrap">
@@ -519,6 +534,15 @@ export default function AdminBD() {
             <Play size={16} />
             {loading ? t("executing") : t("execute")}
           </button>
+          {query.trim() && (
+            <button
+              onClick={() => { setQuery(""); setResult(null); setColumns([]); setError(""); }}
+              className="flex items-center gap-2 px-5 py-2 bg-error/20 border border-error/40 text-error rounded-xl hover:bg-error/30 transition-all"
+            >
+              <Trash2 size={16} />
+              {t("clear")}
+            </button>
+          )}
           {result && result.length > 0 && (
             <button
               onClick={downloadCSV}

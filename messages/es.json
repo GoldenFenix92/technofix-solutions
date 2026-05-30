@@ -325,7 +325,8 @@
       "unlockTitle": "Acceso Restringido",
       "unlockMessage": "Ingresa la clave de seguridad para acceder al panel de base de datos.",
       "unlock": "Desbloquear",
-      "invalidKey": "Clave inválida o expirada"
+      "invalidKey": "Clave inválida o expirada",
+      "clear": "Limpiar"
     },
     "keys": {
       "title": "Claves de Seguridad",

@@ -6,6 +6,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { Mail, Lock, X, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { createClient } from "@/lib/supabase/client";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const t = useTranslations("auth");
   const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { theme } = useTheme();
+  const supabase = createClient();
   
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
@@ -31,13 +33,45 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const { error } = isLogin
-      ? await signInWithEmail(email, password)
-      : await signUpWithEmail(email, password, { full_name: fullName, phone });
-    setLoading(false);
-    
-    if (error) setError(error.message);
-    else onClose();
+    try {
+      if (!isLogin) {
+        const { data: checkData, error: checkError } = await supabase.rpc(
+          "check_user_exists",
+          { p_email: email.trim(), p_phone: phone.trim() }
+        );
+
+        if (checkError) {
+          console.error("Error al validar datos duplicados:", checkError);
+        } else if (checkData && checkData.length > 0) {
+          const result = checkData[0];
+          if (result.email_exists) {
+            setError("Esta dirección de correo ya está registrada en otra cuenta.");
+            setLoading(false);
+            return;
+          }
+          if (result.phone_exists) {
+            setError("Este número de teléfono ya está registrado en otra cuenta.");
+            setLoading(false);
+            return;
+          }
+        }
+      }
+
+      const { error: authError } = isLogin
+        ? await signInWithEmail(email, password)
+        : await signUpWithEmail(email, password, { full_name: fullName, phone });
+
+      if (authError) {
+        setError(authError.message);
+      } else {
+        onClose();
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Ocurrió un error inesperado al procesar la solicitud.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -60,7 +60,7 @@ export default function Navbar() {
     { href: "/mis-citas", label: t("misCitas") },
   ];
 
-  const displayName = fullName || (user?.email ? user.email.split("@")[0] : "");
+  const displayName = fullName || (locale === "es" ? "Usuario" : "User");
 
   return (
     <>

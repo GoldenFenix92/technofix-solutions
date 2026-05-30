@@ -325,7 +325,8 @@
       "unlockTitle": "Restricted Access",
       "unlockMessage": "Enter the security key to access the database panel.",
       "unlock": "Unlock",
-      "invalidKey": "Invalid or expired key"
+      "invalidKey": "Invalid or expired key",
+      "clear": "Clear"
     },
     "keys": {
       "title": "Security Keys",

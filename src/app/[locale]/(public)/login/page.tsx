@@ -5,12 +5,14 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { Mail, Lock, User, Phone } from "lucide-react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter, useSearchParams } from "next/navigation";
 
 function LoginForm() {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { theme } = useTheme();
+  const supabase = createClient();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,15 +29,44 @@ function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const { error: authError } = isLogin
-      ? await signInWithEmail(email, password)
-      : await signUpWithEmail(email, password, { full_name: fullName, phone });
-    setLoading(false);
-    
-    if (authError) {
-      setError(authError.message);
-    } else {
-      router.push(redirect);
+    try {
+      if (!isLogin) {
+        const { data: checkData, error: checkError } = await supabase.rpc(
+          "check_user_exists",
+          { p_email: email.trim(), p_phone: phone.trim() }
+        );
+
+        if (checkError) {
+          console.error("Error al validar datos duplicados:", checkError);
+        } else if (checkData && checkData.length > 0) {
+          const result = checkData[0];
+          if (result.email_exists) {
+            setError("Esta dirección de correo ya está registrada en otra cuenta.");
+            setLoading(false);
+            return;
+          }
+          if (result.phone_exists) {
+            setError("Este número de teléfono ya está registrado en otra cuenta.");
+            setLoading(false);
+            return;
+          }
+        }
+      }
+
+      const { error: authError } = isLogin
+        ? await signInWithEmail(email, password)
+        : await signUpWithEmail(email, password, { full_name: fullName, phone });
+
+      if (authError) {
+        setError(authError.message);
+      } else {
+        router.push(redirect);
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Ocurrió un error inesperado al procesar la solicitud.");
+    } finally {
+      setLoading(false);
     }
   };
 

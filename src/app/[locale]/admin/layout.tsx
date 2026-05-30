@@ -32,8 +32,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const locale = useLocale();
-  const { user, signOut } = useAuth();
+  const { user, signOut, fullName } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const displayName = fullName || (locale === "es" ? "Usuario" : "User");
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = useTranslations("admin.sidebar");
@@ -149,7 +150,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               >
                 <User size={18} />
                 <span className="text-xs font-semibold max-w-[80px] truncate">
-                  {user?.email?.split("@")[0] ?? "Admin"}
+                  {displayName}
                 </span>
               </button>
               {showUserMenu && (
