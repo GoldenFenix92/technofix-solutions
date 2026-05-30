@@ -536,7 +536,73 @@ Al desplegar en Vercel, recuerda configurar obligatoriamente las siguientes vari
 
 ---
 
-## 📝 11. Convenciones y Buenas Prácticas de Código
+## 🖨️ 11. Sistema de Impresión / Generación de PDF
+
+TechnoFix genera tickets de alta calidad sin ninguna dependencia externa de PDF. La solución se basa en `window.print()` del navegador en combinación con una plantilla HTML oculta en pantalla pero visible exclusivamente durante la impresión mediante las clases de Tailwind CSS `hidden print:block`.
+
+### Estrategia de Implementación
+
+En lugar de renderizar el HTML de la UI con todos sus estilos oscuros y elementos de navegación, se construye un bloque de plantilla independiente al final del JSX, con estilos explícitos de fondo blanco y texto negro, totalmente desacoplado del tema cyberpunk:
+
+```tsx
+{/* Solo visible al imprimir — completamente oculto en pantalla */}
+<div className="hidden print:block bg-white text-black p-8 font-sans ...">
+  {/* Cabecera, datos del cliente, tabla de productos, totales... */}
+</div>
+```
+
+Mientras que todos los elementos de la interfaz de usuario normal llevan la clase `print:hidden` para desaparecer durante la impresión.
+
+### Componente `Modal` con `headerExtra`
+
+El componente [`Modal.tsx`](file:///d:/Respaldos/Web/web-technofix-solutions/src/components/admin/Modal.tsx) fue extendido con la prop opcional `headerExtra?: React.ReactNode`. Esto permite inyectar el botón de impresión directamente dentro del encabezado del modal, junto al botón de cierre `X`, sin modificar la estructura global del componente:
+
+```tsx
+<Modal
+  isOpen={viewModal}
+  onClose={closeModals}
+  title="Detalle de Orden #42"
+  headerExtra={
+    <button onClick={() => window.print()} className="print:hidden ...">
+      <Printer size={14} /> Imprimir / PDF
+    </button>
+  }
+>
+  {/* contenido del modal */}
+</Modal>
+```
+
+### Puntos de Impresión Disponibles
+
+| Origen | Ruta | Cómo activar |
+|:---|:---|:---|
+| **Cliente – Vista de Ticket** | `/mis-citas/[orderId]/ticket` | Botón "Imprimir / PDF" en el encabezado del ticket |
+| **Cliente – Lista de Citas** | `/mis-citas` | Botón con icono `Printer` junto a "Ver Ticket" (solo citas activas) |
+| **Administrador – Ordenes** | `/admin/ordenes` → Modal de visualización | Botón "Imprimir / PDF" en el header del modal |
+
+El acceso desde la lista de citas del cliente redirige a la ruta del ticket con el parámetro `?print=true`, el cual dispara automáticamente el diálogo de impresión vía `window.print()` tras 800ms (tiempo para garantizar que el componente haya montado correctamente).
+
+### Lógica Condicional: Dirección vs. Servicio Remoto
+
+Tanto la plantilla de impresión como los mensajes de WhatsApp detectan el campo `shipping_address.service_type` para mostrar la dirección correcta:
+
+```ts
+// En notifications.ts
+const addressToShow = shippingAddress?.service_type === "remote"
+  ? "SERVICIO REMOTO"
+  : (shippingAddress?.address || "N/A");
+```
+
+```tsx
+{/* En la plantilla print de TicketClient.tsx y admin/ordenes/page.tsx */}
+{isRemote ? "SERVICIO REMOTO" : shippingAddress.address}
+```
+
+Este campo es parte del objeto JSONB `shipping_address` que se almacena en la tabla `orders` al momento del checkout.
+
+---
+
+## 📝 12. Convenciones y Buenas Prácticas de Código
 
 Para mantener la base de código limpia y libre de fallos durante el desarrollo, respeta siempre las siguientes convenciones:
 

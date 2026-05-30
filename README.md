@@ -24,6 +24,7 @@
 - 🚫 **Validación de Duplicados**: Verificación automática en tiempo real de números de teléfono y direcciones de correo electrónico duplicadas utilizando una función RPC de base de datos (`check_user_exists`) e índices parciales únicos, protegiendo tanto el registro como la actualización de perfiles.
 - ⚡ **Optimización Supabase Free tier**: Índices específicos en claves foráneas en la base de datos para evitar escaneos de tabla completos, manteniendo un consumo óptimo de CPU en la capa gratuita de Supabase.
 - 🧹 **Consola SQL con Limpieza**: Botones rápidos de "Limpiar" integrados en la consola SQL, previsualización de exportaciones y scripts del panel de base de datos del administrador.
+- 🖨️ **Impresión / PDF de Tickets**: Plantilla limpia de alta fidelidad generada con `window.print()` (sin dependencias externas). Disponible tanto en la vista del ticket del cliente (`/mis-citas/[id]/ticket`) como en el panel de órdenes del administrador. Muestra logo, datos del cliente, detalles del servicio, artículos y totales. Indica automáticamente **"SERVICIO REMOTO"** si el servicio es en línea, o la dirección física completa si es a domicilio. El mismo formato condicional aplica a la notificación de WhatsApp.
 - 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
 - 📅 Sistema de citas con calendario interactivo
 - 💳 Múltiples métodos de pago (transferencia, efectivo)

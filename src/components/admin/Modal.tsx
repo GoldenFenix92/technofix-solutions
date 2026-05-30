@@ -9,9 +9,10 @@ interface ModalProps {
   title: string;
   children: React.ReactNode;
   size?: "sm" | "md" | "lg" | "xl";
+  headerExtra?: React.ReactNode;
 }
 
-export default function Modal({ isOpen, onClose, title, children, size = "md" }: ModalProps) {
+export default function Modal({ isOpen, onClose, title, children, size = "md", headerExtra }: ModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -40,12 +41,15 @@ export default function Modal({ isOpen, onClose, title, children, size = "md" }:
       <div className={`w-full ${sizeClasses[size]} bg-bg-elevated border border-border-subtle rounded-2xl shadow-2xl overflow-hidden transform scale-100 transition-all duration-300`}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
           <h3 className="text-lg font-bold font-mono text-text-primary">{title}</h3>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-all cursor-pointer"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-2">
+            {headerExtra}
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-all cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
         <div className="p-6 max-h-[80vh] overflow-y-auto">
           {children}

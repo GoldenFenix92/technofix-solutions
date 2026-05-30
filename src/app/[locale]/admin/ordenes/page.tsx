@@ -6,7 +6,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
-import { Eye, RefreshCw, Edit3, Trash2, X } from "lucide-react";
+import { Eye, RefreshCw, Edit3, Trash2, X, Printer } from "lucide-react";
 
 interface OrderItem {
   id: number;
@@ -280,7 +280,14 @@ export default function AdminOrdenes() {
       </div>
 
       {/* Modal de visualización */}
-      <Modal isOpen={viewModal} onClose={closeModals} title={`${t("detailTitle")}${selectedOrder?.id}`} size="lg">
+      <Modal isOpen={viewModal} onClose={closeModals} title={`${t("detailTitle")}${selectedOrder?.id}`} size="lg" headerExtra={
+        <button
+          onClick={() => window.print()}
+          className="px-3 py-1.5 bg-accent-mint/10 text-accent-mint rounded-lg hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer print:hidden"
+        >
+          <Printer size={14} /> Imprimir / PDF
+        </button>
+      }>
         {selectedOrder && (
           <div className="space-y-6">
             <div className="bg-bg-primary rounded-xl p-4">
@@ -331,6 +338,151 @@ export default function AdminOrdenes() {
           </div>
         )}
       </Modal>
+
+      {/* PLANTILLA EXCLUSIVA DE IMPRESIÓN PARA ADMIN - Solo visible al imprimir */}
+      {selectedOrder && viewModal && (
+        <div className="hidden print:block bg-white text-black p-8 font-sans w-full max-w-[800px] mx-auto text-sm leading-relaxed">
+          {/* Cabecera */}
+          <div className="flex items-center justify-between border-b-2 border-gray-300 pb-4 mb-6">
+            <div>
+              <img src="/images/logo-light.svg" alt="TechnoFix" className="h-10 w-auto mb-1" />
+              <p className="text-xs text-gray-500 font-mono">Tu Socio Tecnológico Confidente</p>
+            </div>
+            <div className="text-right text-xs text-gray-600 font-mono">
+              <h2 className="font-bold text-black text-lg">TECHNOFIX SOLUTIONS</h2>
+              <p>Soporte Técnico Especializado</p>
+              <p>https://web-technofix-solutions.vercel.app</p>
+            </div>
+          </div>
+
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold text-black uppercase tracking-wider">
+              Comprobante de Orden #{selectedOrder.id}
+            </h1>
+            <p className="text-xs text-gray-500 font-mono mt-1">
+              Fecha de Orden: {formatDate(selectedOrder.created_at)}
+            </p>
+          </div>
+
+          {/* Info cliente y detalles del servicio */}
+          <div className="grid grid-cols-2 gap-6 mb-6">
+            <div className="border border-gray-200 rounded-xl p-4">
+              <h3 className="font-bold text-black border-b border-gray-200 pb-1 mb-2 text-xs uppercase tracking-wider">Datos del Cliente</h3>
+              <div className="space-y-1 text-xs">
+                <p><span className="text-gray-500">Nombre:</span> <strong className="text-black">{selectedOrder.profiles?.full_name || "N/A"}</strong></p>
+                <p><span className="text-gray-500">Teléfono:</span> <span className="text-black">{selectedOrder.profiles?.phone || selectedOrder.shipping_address?.phone || "N/A"}</span></p>
+                {selectedOrder.shipping_address?.phone && selectedOrder.profiles?.phone !== selectedOrder.shipping_address?.phone && (
+                  <p><span className="text-gray-500">Tel. contacto:</span> <span className="text-black">{selectedOrder.shipping_address.phone}</span></p>
+                )}
+                <p><span className="text-gray-500">Método de Pago:</span> <strong className="text-black">{selectedOrder.shipping_address?.payment_method === "cash" ? "Efectivo" : "Transferencia"}</strong></p>
+              </div>
+            </div>
+
+            <div className="border border-gray-200 rounded-xl p-4">
+              <h3 className="font-bold text-black border-b border-gray-200 pb-1 mb-2 text-xs uppercase tracking-wider">Detalles del Servicio</h3>
+              <div className="space-y-1 text-xs">
+                <p>
+                  <span className="text-gray-500">Tipo de Servicio:</span>{" "}
+                  <strong className="text-black">
+                    {selectedOrder.shipping_address?.service_type === "remote" ? "SERVICIO REMOTO" : "A DOMICILIO / PRESENCIAL"}
+                  </strong>
+                </p>
+                {selectedOrder.appointment_date && (
+                  <p>
+                    <span className="text-gray-500">Cita Agendada:</span>{" "}
+                    <strong className="text-black">
+                      {new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString("es-MX", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+                    </strong>
+                  </p>
+                )}
+                {selectedOrder.appointment_time && (
+                  <p><span className="text-gray-500">Horario:</span> <span className="text-black">{selectedOrder.appointment_time}</span></p>
+                )}
+                <p>
+                  <span className="text-gray-500">Estado:</span>{" "}
+                  <strong className="text-black uppercase">{selectedOrder.status}</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Dirección / Servicio */}
+          <div className="border border-gray-200 rounded-xl p-4 mb-6">
+            <h3 className="font-bold text-black border-b border-gray-200 pb-1 mb-2 text-xs uppercase tracking-wider">Ubicación de Atención</h3>
+            {selectedOrder.shipping_address?.service_type === "remote" ? (
+              <p className="text-sm font-bold text-black">SERVICIO REMOTO</p>
+            ) : (
+              <>
+                <p className="text-sm font-semibold text-black">{selectedOrder.shipping_address?.address || "N/A"}</p>
+                <p className="text-xs text-gray-500 font-mono mt-1">
+                  {[selectedOrder.shipping_address?.city, selectedOrder.shipping_address?.state, selectedOrder.shipping_address?.zip].filter(Boolean).join(", ")}
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* Tabla de productos */}
+          <div className="mb-6">
+            <h3 className="font-bold text-black text-xs uppercase tracking-wider mb-2">Artículos Contratados</h3>
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-gray-300 text-gray-500 font-mono">
+                  <th className="py-2">Descripción</th>
+                  <th className="py-2 text-center">Cantidad</th>
+                  <th className="py-2 text-right">Precio Unitario</th>
+                  <th className="py-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {selectedOrder.order_items?.map((item) => (
+                  <tr key={item.id} className="border-b border-gray-100 text-black">
+                    <td className="py-2.5 font-medium">
+                      {item.products?.name_es || "Producto"}
+                      {item.selected_variation && (
+                        <span className="text-gray-500 ml-1">[Var: {item.selected_variation.name_es}]</span>
+                      )}
+                    </td>
+                    <td className="py-2.5 text-center">{item.quantity}</td>
+                    <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)}</td>
+                    <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Totales */}
+          <div className="flex justify-end mb-8">
+            <div className="w-64 space-y-1.5 text-xs text-right border-t border-gray-200 pt-3">
+              <div className="flex justify-between text-gray-500">
+                <span>Subtotal:</span>
+                <span className="text-black">${selectedOrder.total.toFixed(2)} MXN</span>
+              </div>
+              {selectedOrder.coupons && (
+                <div className="flex justify-between text-gray-500">
+                  <span>Cupón ({selectedOrder.coupons.code}):</span>
+                  <span className="text-black">
+                    {selectedOrder.coupons.discount_type === "percentage"
+                      ? `${selectedOrder.coupons.discount_value}% desc.`
+                      : `-$${selectedOrder.coupons.discount_value} MXN`}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">
+                <span>Total a Cobrar:</span>
+                <span className="text-black text-base">${selectedOrder.total.toFixed(2)} MXN</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Pie de página */}
+          <div className="border-t border-gray-300 pt-6 text-center text-[10px] text-gray-500 font-mono leading-relaxed">
+            <p className="font-bold text-black mb-1">¡Gracias por tu preferencia!</p>
+            <p>Este comprobante de servicio sirve como registro de orden. Conserva este documento para cualquier aclaración técnica.</p>
+            <p className="mt-1">© 2026 TechnoFix Solutions - Tu Socio Tecnológico Confidente</p>
+          </div>
+        </div>
+      )}
 
       {/* Modal de edición */}
       <Modal isOpen={editModal} onClose={closeModals} title={`${t("editTitle")}${selectedOrder?.id}`} size="lg">
