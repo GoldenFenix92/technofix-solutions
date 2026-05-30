@@ -41,71 +41,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    const fetchProfile = async (userId: string) => {
-      try {
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("role, full_name, avatar_url")
-          .eq("id", userId)
-          .single();
-
-        if (active) {
-          if (!error && data) {
-            setRole(data.role as UserRole);
-            setFullName(data.full_name);
-            setAvatarUrl(data.avatar_url || null);
-          } else {
-            setRole("customer");
-            setFullName(null);
-            setAvatarUrl(null);
-          }
-        }
-      } catch (err) {
-        console.error("Error fetching user profile:", err);
-        if (active) {
-          setRole("customer");
-          setFullName(null);
-          setAvatarUrl(null);
-        }
-      }
-    };
-
     const getSession = async () => {
       try {
-        // Usamos getUser() para validar de forma segura el JWT en el servidor/API de Supabase
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        
-        if (userError || !user) {
-          if (active) {
-            setSession(null);
-            setUser(null);
-            setRole(null);
-            setFullName(null);
-            setAvatarUrl(null);
-          }
-        } else {
-          const { data: { session } } = await supabase.auth.getSession();
-          
-          // Obtener datos del perfil antes de actualizar el estado del usuario para evitar desajustes en el UI
-          const { data: profileData, error: profileError } = await supabase
-            .from("profiles")
-            .select("role, full_name, avatar_url")
-            .eq("id", user.id)
-            .single();
-
-          if (active) {
-            setSession(session);
-            setUser(user);
-            if (!profileError && profileData) {
-              setRole(profileData.role as UserRole);
-              setFullName(profileData.full_name);
-              setAvatarUrl(profileData.avatar_url || null);
-            } else {
-              setRole("customer");
-              setFullName(null);
-              setAvatarUrl(null);
-            }
-          }
+        const { data: { session } } = await supabase.auth.getSession();
+        if (active) {
+          setSession(session);
+          setUser(session?.user ?? null);
         }
       } catch (err) {
         console.error("Error getting user session:", err);
@@ -122,45 +63,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
           const prevUser = userRef.current;
           
-          if (currentSession?.user) {
-            const userIdChanged = !prevUser || prevUser.id !== currentSession.user.id;
-            
-            if (userIdChanged) {
-              // Cargar perfil antes de actualizar sesión/usuario para evitar parpadeos en renderizados intermedios
-              const { data: profileData, error: profileError } = await supabase
-                .from("profiles")
-                .select("role, full_name, avatar_url")
-                .eq("id", currentSession.user.id)
-                .single();
-
-              if (active) {
-                setSession(currentSession);
-                setUser(currentSession.user);
-                if (!profileError && profileData) {
-                  setRole(profileData.role as UserRole);
-                  setFullName(profileData.full_name);
-                  setAvatarUrl(profileData.avatar_url || null);
-                } else {
-                  setRole("customer");
-                  setFullName(null);
-                  setAvatarUrl(null);
-                }
-              }
-            } else {
-              // Si el ID de usuario no cambió (ej: actualización de token), solo actualizamos la sesión y objeto de usuario sin alterar/parpadear el perfil
-              if (active) {
-                setSession(currentSession);
-                setUser(currentSession.user);
-              }
-            }
-          } else {
-            if (active) {
-              setSession(null);
-              setUser(null);
-              setRole(null);
-              setFullName(null);
-              setAvatarUrl(null);
-            }
+          if (active) {
+            setSession(currentSession);
+            setUser(currentSession?.user ?? null);
           }
 
           // Si el estado de sesión cambia (login/logout), forzamos refresco del router para limpiar caché de Next.js
@@ -185,6 +90,53 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authListener.subscription.unsubscribe();
     };
   }, [supabase, router]);
+
+  // Cargar datos de perfil en un useEffect independiente para evitar deadlocks y bloqueos durante el flujo de auth
+  useEffect(() => {
+    let active = true;
+
+    if (!user) {
+      setRole(null);
+      setFullName(null);
+      setAvatarUrl(null);
+      return;
+    }
+
+    const loadProfile = async () => {
+      try {
+        const { data: profileData, error: profileError } = await supabase
+          .from("profiles")
+          .select("role, full_name, avatar_url")
+          .eq("id", user.id)
+          .single();
+
+        if (active) {
+          if (!profileError && profileData) {
+            setRole(profileData.role as UserRole);
+            setFullName(profileData.full_name);
+            setAvatarUrl(profileData.avatar_url || null);
+          } else {
+            setRole("customer");
+            setFullName(null);
+            setAvatarUrl(null);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching user profile:", err);
+        if (active) {
+          setRole("customer");
+          setFullName(null);
+          setAvatarUrl(null);
+        }
+      }
+    };
+
+    loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, supabase]);
 
   const signInWithEmail = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
