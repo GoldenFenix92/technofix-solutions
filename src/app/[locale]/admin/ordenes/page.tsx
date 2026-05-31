@@ -282,12 +282,6 @@ export default function AdminOrdenes() {
       {/* Modal de visualización */}
       <Modal isOpen={viewModal} onClose={closeModals} title={`${t("detailTitle")}${selectedOrder?.id}`} size="lg" headerExtra={
         <div className="flex gap-2 print:hidden">
-          <button
-            onClick={() => window.print()}
-            className="px-3 py-1.5 bg-accent-cyan/10 text-accent-cyan rounded-lg hover:bg-accent-cyan hover:text-white transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Printer size={14} /> Imprimir / PDF
-          </button>
           <a
             href={`/api/orders/${selectedOrder?.id}/pdf`}
             target="_blank"

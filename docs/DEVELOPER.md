@@ -535,95 +535,40 @@ Al desplegar en Vercel, recuerda configurar obligatoriamente las siguientes vari
 > **Carga Infinita de Paquetes en Despliegues (Vercel):**
 > La página pública de paquetes (`/paquetes`) cuenta con controles robustos contra cargas infinitas en producción. El spinner de carga cyberpunk se oculta de forma garantizada (`setLoading(false)`) ante cualquier error de red, fallo en el mapeo de categorías, o excepciones del cliente de base de datos de Supabase, aplicando tolerancia a fallos y mostrando un estado vacío/fallback elegante sin bloquear la UI.
 
----
-
-## 🖨️ 11. Sistema de Impresión / Generación de PDF
-
-TechnoFix genera tickets de alta calidad sin ninguna dependencia externa de PDF. La solución se basa en `window.print()` del navegador en combinación con una plantilla HTML oculta en pantalla pero visible exclusivamente durante la impresión mediante las clases de Tailwind CSS `hidden print:block`.
-
-### Estrategia de Implementación
-
-En lugar de renderizar el HTML de la UI con todos sus estilos oscuros y elementos de navegación, se construye un bloque de plantilla independiente al final del JSX, con estilos explícitos de fondo blanco y texto negro, totalmente desacoplado del tema cyberpunk:
-
-```tsx
-{/* Solo visible al imprimir — completamente oculto en pantalla */}
-<div className="hidden print:block bg-white text-black p-8 font-sans ...">
-  {/* Cabecera, datos del cliente, tabla de productos, totales... */}
-</div>
-```
-
-Mientras que todos los elementos de la interfaz de usuario normal llevan la clase `print:hidden` para desaparecer durante la impresión.
-
-### Componente `Modal` con `headerExtra`
-
-El componente [`Modal.tsx`](file:///d:/Respaldos/Web/web-technofix-solutions/src/components/admin/Modal.tsx) fue extendido con la prop opcional `headerExtra?: React.ReactNode`. Esto permite inyectar el botón de impresión directamente dentro del encabezado del modal, junto al botón de cierre `X`, sin modificar la estructura global del componente:
-
-```tsx
-<Modal
-  isOpen={viewModal}
-  onClose={closeModals}
-  title="Detalle de Orden #42"
-  headerExtra={
-    <button onClick={() => window.print()} className="print:hidden ...">
-      <Printer size={14} /> Imprimir / PDF
-    </button>
-  }
->
-  {/* contenido del modal */}
-</Modal>
-```
-
-### Puntos de Impresión Disponibles
-
-| Origen | Ruta | Cómo activar |
-|:---|:---|:---|
-| **Cliente – Vista de Ticket** | `/mis-citas/[orderId]/ticket` | Botón "Imprimir / PDF" en el encabezado del ticket |
-| **Cliente – Lista de Citas** | `/mis-citas` | Botón con icono `Printer` junto a "Ver Ticket" (solo citas activas) |
-| **Administrador – Ordenes** | `/admin/ordenes` → Modal de visualización | Botón "Imprimir / PDF" en el header del modal |
-
-El acceso desde la lista de citas del cliente redirige a la ruta del ticket con el parámetro `?print=true`, el cual dispara automáticamente el diálogo de impresión vía `window.print()` tras 800ms (tiempo para garantizar que el componente haya montado correctamente).
-
-### Lógica Condicional: Dirección vs. Servicio Remoto
-
-Tanto la plantilla de impresión como los mensajes de WhatsApp detectan el campo `shipping_address.service_type` para mostrar la dirección correcta:
-
-```ts
-// En notifications.ts
-const addressToShow = shippingAddress?.service_type === "remote"
-  ? "SERVICIO REMOTO"
-  : (shippingAddress?.address || "N/A");
-```
-
-```tsx
-{/* En la plantilla print de TicketClient.tsx y admin/ordenes/page.tsx */}
-{isRemote ? "SERVICIO REMOTO" : shippingAddress.address}
-```
-
-Este campo es parte del objeto JSONB `shipping_address` que se almacena en la tabla `orders` al momento del checkout.
 
 ---
 
-## 13. Integración de Tickets PDF con `@react-pdf/renderer`
+## 📄 11. Sistema de Generación de Tickets en PDF (`@react-pdf/renderer`)
 
-Hemos implementado la generación de PDFs nativa del servidor utilizando `@react-pdf/renderer` sin dependencias de navegadores pesados.
+TechnoFix Solutions cuenta con un sistema nativo y premium de generación de comprobantes en PDF. Toda la renderización de la plantilla se realiza del lado del servidor utilizando la librería `@react-pdf/renderer`, lo que garantiza un archivo de alta fidelidad, de carga instantánea y libre de dependencias pesadas de navegadores (como Chromium/Puppeteer).
 
-### Flujo de Generación
-1. **Endpoint API:** `GET /api/orders/[id]/pdf` (Node.js runtime).
-2. **Seguridad y Control de Acceso:**
-   * La petición valida la sesión del usuario mediante cookies.
-   * Permite el acceso únicamente si el usuario es el **dueño de la orden** O tiene rol de **administrador** (verificado vía `verifyAdminAccess`).
-   * Utiliza el cliente de servicio (`createServiceClient`) para eludir RLS de forma temporal y segura para construir el comprobante final.
-3. **Renderizado de Plantilla:**
-   * Componente `src/components/TicketPDF.tsx`.
-   * Registra y utiliza la fuente *JetBrains Mono* de Google Fonts.
-   * Soporta de forma dinámica el diseño responsivo del PDF, incluyendo la distinción condicional entre dirección física y **"SERVICIO REMOTO"**.
+### 1. Plantilla Visual (`src/components/TicketPDF.tsx`)
+La estructura y diseño del PDF están definidos mediante los componentes nativos de `@react-pdf/renderer` (`Document`, `Page`, `Text`, `View`, `StyleSheet` y `Font`):
+* **Tipografía Premium**: Registra y aplica la fuente monoespaciada de alta fidelidad **JetBrains Mono** directamente desde su CDN de Google Fonts para dar una estética cyberpunk y técnica muy limpia.
+* **Resiliencia Numérica**: Convierte todos los campos decimales provenientes de la base de datos (como `total` y `price_at_time`) de texto a números (`Number(valor) || 0`) antes de aplicar `.toFixed(2)` para evitar excepciones de formateo en tiempo de ejecución.
 
-### Enlaces de Descarga
-* **Detalle del Ticket (Cliente):** `/mis-citas/[orderId]/ticket` → Botón de descarga de PDF.
-* **Historial de Citas (Cliente):** `/mis-citas` → Botón con icono de descarga para citas activas.
-* **Detalle de Orden (Administrador):** `/admin/ordenes` → Botón de descarga integrado en el header del modal de visualización.
+### 2. API Route de Generación (`GET /api/orders/[id]/pdf`)
+Este endpoint de tipo API Route en Next.js corre bajo el entorno **Node.js** nativo:
+* **Flujo de Seguridad**:
+  1. Valida la sesión del usuario mediante cookies seguras.
+  2. Mediante `verifyAdminAccess`, permite la generación del PDF solo si el usuario que lo solicita es el **dueño de la orden** O si tiene un rol de **administrador**.
+  3. Utiliza la clave secreta `SUPABASE_SERVICE_ROLE_KEY` temporalmente a través del Service Client (`createServiceClient`) para eludir RLS de forma segura y leer el perfil del cliente para rellenar los datos.
+* **Integración del Empaquetador (Turbopack)**: Para evitar fallos de empaquetado y envolturas CommonJS/ESM en el compilador de Next.js, se importa explícitamente el método de forma nombrada: `import { renderToBuffer } from "@react-pdf/renderer"`.
+* **Retorno de Flujo**: Devuelve los bytes del PDF directamente en la respuesta HTTP con las cabeceras `"Content-Type": "application/pdf"` y `"Content-Disposition": "inline; filename=..."`.
+
+### 3. Puntos de Descarga Disponibles
+El botón premium de **"Descargar PDF"** con micro-animaciones glow y diseño glassmorphism está integrado en los siguientes puntos:
+* **Cliente – Detalle del Ticket**: `/mis-citas/[orderId]/ticket` → Botón de descarga en el encabezado de la orden.
+* **Cliente – Historial de Citas**: `/mis-citas` → Botón con icono Lucide `Download` para todas las citas activas sin cerrar.
+* **Administrador – Órdenes**: `/admin/ordenes` → Botón en el encabezado del modal de visualización de detalles de orden para los administradores.
+
+### 4. Lógica Condicional: Dirección de Envío vs. Servicio Remoto
+Tanto la plantilla del PDF como las notificaciones de WhatsApp analizan el objeto JSONB `shipping_address` almacenado en la orden para determinar dinámicamente qué mostrar:
+* Si `shipping_address.service_type === "remote"`, el PDF imprime de forma destacada en color verde neón la leyenda **"SERVICIO REMOTO"**.
+* Si el servicio es presencial/a domicilio, imprime la dirección física estructurada completa (`address`, `city`, `state`, `zip`).
 
 ---
+
 
 ## 14. Entorno de Base de Datos de Depuración (Debug)
 

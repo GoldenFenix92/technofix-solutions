@@ -243,12 +243,6 @@ Estado: ${updatedOrder.status}
                 </Link>
                 {!isFinal(cita.status) && (
                   <>
-                    <Link
-                      href={`/mis-citas/${cita.id}/ticket?print=true`}
-                      className="px-3 py-2 bg-accent-magenta/10 text-accent-magenta rounded-xl hover:bg-accent-magenta hover:text-white transition-all text-xs font-semibold flex items-center gap-1"
-                    >
-                      <Printer size={14} /> {t("printTicket")}
-                    </Link>
                     <a
                       href={`/api/orders/${cita.id}/pdf`}
                       target="_blank"

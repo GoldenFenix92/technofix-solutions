@@ -166,12 +166,6 @@ Estado: ${updatedOrder.status}
                 {t("ticketTitle")} #{order.id}
               </h1>
               <div className="flex items-center gap-2 print:hidden">
-                <button
-                  onClick={() => window.print()}
-                  className="px-4 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-sm font-semibold flex items-center gap-2 cursor-pointer animate-pulse-glow"
-                >
-                  <Printer size={16} /> {t("printTicket")}
-                </button>
                 <a
                   href={`/api/orders/${order.id}/pdf`}
                   target="_blank"
