@@ -317,3 +317,38 @@ CREATE POLICY "Usuarios ven sus lecturas" ON public.notification_reads
 
 CREATE POLICY "Usuarios insertan sus lecturas" ON public.notification_reads
   FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- ============================================================
+-- 13. FUNCIONES ADICIONALES Y PROCEDIMIENTOS ALMACENADOS (RPC)
+-- ============================================================
+
+-- Función para verificar si un usuario ya existe por email o teléfono
+CREATE OR REPLACE FUNCTION public.check_user_exists(p_email text, p_phone text)
+ RETURNS TABLE(email_exists boolean, phone_exists boolean)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+AS $$
+BEGIN
+  RETURN QUERY
+  SELECT
+    EXISTS(SELECT 1 FROM auth.users WHERE email = p_email) AS email_exists,
+    EXISTS(SELECT 1 FROM public.profiles WHERE phone = p_phone AND p_phone != '') AS phone_exists;
+END;
+$$;
+
+-- Función y disparador para asegurar que el rol no sea modificado por el usuario
+CREATE OR REPLACE FUNCTION public.preserve_role_on_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.role := OLD.role;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trigger_preserve_role ON public.profiles;
+CREATE TRIGGER trigger_preserve_role
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.preserve_role_on_update();
