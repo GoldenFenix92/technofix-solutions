@@ -1,0 +1,247 @@
+import React from "react";
+import { Document, Page, Text, View, StyleSheet, Font } from "@react-pdf/renderer";
+
+// Registrar fuente JetBrains Mono
+Font.register({
+  family: "JetBrains Mono",
+  src: "https://fonts.gstatic.com/s/jetbrainsmono/v18/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTOlOV.woff2",
+});
+
+const styles = StyleSheet.create({
+  page: {
+    padding: 40,
+    fontSize: 11,
+    fontFamily: "Helvetica",
+    color: "#0f172a",
+    backgroundColor: "#ffffff",
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 2,
+    borderBottomColor: "#00a878",
+    paddingBottom: 15,
+    marginBottom: 20,
+  },
+  headerLeft: {
+    flexDirection: "column",
+  },
+  header: {
+    fontSize: 22,
+    fontFamily: "JetBrains Mono",
+    fontWeight: "bold",
+    color: "#00a878",
+  },
+  slogan: {
+    fontSize: 9,
+    color: "#64748b",
+    marginTop: 2,
+  },
+  headerRight: {
+    textAlign: "right",
+  },
+  ticketNo: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  section: {
+    marginBottom: 16,
+  },
+  title: {
+    fontSize: 13,
+    fontWeight: "bold",
+    marginBottom: 6,
+    color: "#00a878",
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+    paddingBottom: 3,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 4,
+  },
+  label: {
+    color: "#475569",
+    width: "30%",
+  },
+  value: {
+    color: "#0f172a",
+    fontWeight: "bold",
+    width: "70%",
+  },
+  tableRow: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+    paddingVertical: 6,
+  },
+  tableHeader: {
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "#475569",
+    flex: 1,
+  },
+  tableCell: {
+    fontSize: 10,
+    flex: 1,
+  },
+  totalContainer: {
+    marginTop: 15,
+    borderTopWidth: 2,
+    borderTopColor: "#00a878",
+    paddingTop: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  paymentMethod: {
+    fontSize: 10,
+    color: "#64748b",
+  },
+  total: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  footer: {
+    position: "absolute",
+    bottom: 30,
+    left: 40,
+    right: 40,
+    textAlign: "center",
+    fontSize: 8,
+    color: "#94a3b8",
+    borderTopWidth: 1,
+    borderTopColor: "#f1f5f9",
+    paddingTop: 8,
+  },
+});
+
+interface OrderData {
+  id: number;
+  created_at: string;
+  appointment_date: string | null;
+  appointment_time: string | null;
+  status: string;
+  total: number;
+  payment_method: string;
+  shipping_address?: {
+    fullName?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    zip?: string;
+    phone?: string;
+    service_type?: string;
+  };
+  order_items: Array<{
+    quantity: number;
+    price_at_time: number;
+    products?: { name_es: string };
+  }>;
+  client: {
+    full_name: string;
+    email: string;
+    phone: string;
+  };
+}
+
+export default function TicketPDF({ order }: { order: OrderData }) {
+  const addr = order.shipping_address || {};
+  const isRemote = addr.service_type === "remote";
+
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Cabecera con logo text y datos */}
+        <View style={styles.headerContainer}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.header}>TechnoFix Solutions</Text>
+            <Text style={styles.slogan}>Soporte Técnico Especializado e Informático</Text>
+          </View>
+          <View style={styles.headerRight}>
+            <Text style={styles.ticketNo}>TICKET #{order.id}</Text>
+            <Text style={{ fontSize: 9, color: "#64748b" }}>
+              Fecha: {new Date(order.created_at).toLocaleDateString("es-MX")}
+            </Text>
+          </View>
+        </View>
+
+        {/* Datos del cliente */}
+        <View style={styles.section}>
+          <Text style={styles.title}>Datos del cliente</Text>
+          <View style={styles.row}>
+            <Text style={styles.label}>Nombre:</Text>
+            <Text style={styles.value}>{order.client.full_name}</Text>
+          </View>
+          {order.client.email && (
+            <View style={styles.row}>
+              <Text style={styles.label}>Email:</Text>
+              <Text style={styles.value}>{order.client.email}</Text>
+            </View>
+          )}
+          <View style={styles.row}>
+            <Text style={styles.label}>Teléfono:</Text>
+            <Text style={styles.value}>{addr.phone || order.client.phone || "N/A"}</Text>
+          </View>
+        </View>
+
+        {/* Dirección de envío / Tipo de servicio */}
+        <View style={styles.section}>
+          <Text style={styles.title}>Dirección de Servicio</Text>
+          {isRemote ? (
+            <Text style={{ fontWeight: "bold", color: "#00a878" }}>SERVICIO REMOTO</Text>
+          ) : addr.address ? (
+            <Text>{addr.address}, {addr.city || ""}, {addr.state || ""} CP {addr.zip || ""}</Text>
+          ) : (
+            <Text>No especificada</Text>
+          )}
+        </View>
+
+        {/* Cita */}
+        {order.appointment_date && (
+          <View style={styles.section}>
+            <Text style={styles.title}>Detalles de la Cita</Text>
+            <Text style={{ marginBottom: 2 }}>
+              Fecha: {new Date(order.appointment_date + "T00:00:00").toLocaleDateString("es-MX", {
+                weekday: "long", year: "numeric", month: "long", day: "numeric"
+              })}
+            </Text>
+            <Text>Hora: {order.appointment_time}</Text>
+          </View>
+        )}
+
+        {/* Productos */}
+        <View style={styles.section}>
+          <Text style={styles.title}>Productos / Servicios</Text>
+          <View style={[styles.tableRow, { borderTopWidth: 1, borderTopColor: "#e2e8f0" }]}>
+            <Text style={[styles.tableHeader, { flex: 2 }]}>Producto</Text>
+            <Text style={styles.tableHeader}>Cant.</Text>
+            <Text style={styles.tableHeader}>Precio</Text>
+            <Text style={[styles.tableHeader, { textAlign: "right" }]}>Subtotal</Text>
+          </View>
+          {order.order_items.map((item, i) => (
+            <View key={i} style={styles.tableRow}>
+              <Text style={[styles.tableCell, { flex: 2 }]}>{item.products?.name_es || "Producto/Servicio"}</Text>
+              <Text style={styles.tableCell}>{item.quantity}</Text>
+              <Text style={styles.tableCell}>${item.price_at_time.toFixed(2)}</Text>
+              <Text style={[styles.tableCell, { textAlign: "right" }]}>${(item.quantity * item.price_at_time).toFixed(2)}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.totalContainer}>
+          <Text style={styles.paymentMethod}>
+            Método de Pago: {order.payment_method === "cash" ? "Efectivo" : "Transferencia"}
+          </Text>
+          <Text style={styles.total}>Total: ${order.total.toFixed(2)}</Text>
+        </View>
+
+        <Text style={styles.footer}>TechnoFix Solutions – ¡Gracias por tu confianza!</Text>
+      </Page>
+    </Document>
+  );
+}

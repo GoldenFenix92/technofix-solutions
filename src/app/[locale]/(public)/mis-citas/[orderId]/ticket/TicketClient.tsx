@@ -8,7 +8,7 @@ import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Printer } from "lucide-react";
+import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Printer, Download } from "lucide-react";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -168,10 +168,18 @@ Estado: ${updatedOrder.status}
               <div className="flex items-center gap-2 print:hidden">
                 <button
                   onClick={() => window.print()}
-                  className="px-4 py-2 bg-accent-mint/10 text-accent-mint rounded-xl hover:bg-accent-mint hover:text-bg-primary transition-all text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-sm font-semibold flex items-center gap-2 cursor-pointer animate-pulse-glow"
                 >
                   <Printer size={16} /> {t("printTicket")}
                 </button>
+                <a
+                  href={`/api/orders/${order.id}/pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 bg-accent-mint/10 text-accent-mint rounded-xl hover:bg-accent-mint hover:text-bg-primary transition-all text-sm font-semibold flex items-center gap-2"
+                >
+                  <Download size={16} /> {t("downloadPDF") || "Descargar PDF"}
+                </a>
                 {!isFinal(order.status) && (
                   <button
                     onClick={openReschedule}

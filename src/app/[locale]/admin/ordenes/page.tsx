@@ -6,7 +6,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
-import { Eye, RefreshCw, Edit3, Trash2, X, Printer } from "lucide-react";
+import { Eye, RefreshCw, Edit3, Trash2, X, Printer, Download } from "lucide-react";
 
 interface OrderItem {
   id: number;
@@ -281,12 +281,22 @@ export default function AdminOrdenes() {
 
       {/* Modal de visualización */}
       <Modal isOpen={viewModal} onClose={closeModals} title={`${t("detailTitle")}${selectedOrder?.id}`} size="lg" headerExtra={
-        <button
-          onClick={() => window.print()}
-          className="px-3 py-1.5 bg-accent-mint/10 text-accent-mint rounded-lg hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer print:hidden"
-        >
-          <Printer size={14} /> Imprimir / PDF
-        </button>
+        <div className="flex gap-2 print:hidden">
+          <button
+            onClick={() => window.print()}
+            className="px-3 py-1.5 bg-accent-cyan/10 text-accent-cyan rounded-lg hover:bg-accent-cyan hover:text-white transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+          >
+            <Printer size={14} /> Imprimir / PDF
+          </button>
+          <a
+            href={`/api/orders/${selectedOrder?.id}/pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1.5 bg-accent-mint/10 text-accent-mint rounded-lg hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1.5"
+          >
+            <Download size={14} /> Descargar PDF
+          </a>
+        </div>
       }>
         {selectedOrder && (
           <div className="space-y-6">

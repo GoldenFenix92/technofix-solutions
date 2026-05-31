@@ -44,6 +44,7 @@
 | **Estado**   | Zustand                                 |
 | **I18n**     | next-intl                               |
 | **Iconos**   | Lucide React                            |
+| **PDF Gen**  | @react-pdf/renderer                     |
 
 ---
 
@@ -106,7 +107,16 @@ Ir al **SQL Editor** de tu proyecto en Supabase y pegar el contenido de:
 supabase/schema.sql
 ```
 
-### 5. Iniciar el servidor de desarrollo
+### 5. Configurar Base de Datos Debug (Opcional)
+
+Para auditar y probar la plataforma en un entorno seguro sin alterar producción, contamos con un proyecto de **Supabase Debug** con datos aleatorios ya poblados (clientes de prueba, órdenes reales y de servicio remoto, cupones activos, etc.):
+
+* **URL del Proyecto Debug:** `https://ezrcdjjnatxzrfaekctr.supabase.co`
+* **Anon Key Debug:** `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6cmNkampuYXR4enJmYWVrY3RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNzIxODYsImV4cCI6MjA5NTc0ODE4Nn0.hAasowchcoUJff0ye5LtWKG1XoSleaxt7DS6qEExyV8`
+
+Para utilizar esta base de datos, simplemente actualiza las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en tu `.env.local` con las credenciales anteriores.
+
+### 6. Iniciar el servidor de desarrollo
 
 ```bash
 npm run dev

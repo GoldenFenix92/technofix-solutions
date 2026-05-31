@@ -7,7 +7,7 @@ import { useToast } from "@/context/ToastContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Printer } from "lucide-react";
+import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Printer, Download } from "lucide-react";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -249,6 +249,14 @@ Estado: ${updatedOrder.status}
                     >
                       <Printer size={14} /> {t("printTicket")}
                     </Link>
+                    <a
+                      href={`/api/orders/${cita.id}/pdf`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2 bg-accent-mint/10 text-accent-mint rounded-xl hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1"
+                    >
+                      <Download size={14} /> {t("downloadPDF") || "Descargar PDF"}
+                    </a>
                     <button
                       onClick={() => openReschedule(cita)}
                       className="px-3 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-xs font-semibold flex items-center gap-1 cursor-pointer"

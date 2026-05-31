@@ -241,6 +241,7 @@
     "rescheduleError": "Error al actualizar la cita",
     "ticketTitle": "Comprobante de compra",
     "printTicket": "Imprimir / PDF",
+    "downloadPDF": "Descargar PDF",
     "sendEmail": "Enviar por correo",
     "sendWhatsApp": "Enviar por WhatsApp",
     "emailPlaceholder": "tu@email.com",

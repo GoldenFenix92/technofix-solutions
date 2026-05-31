@@ -30,6 +30,7 @@ El proyecto se compone de las siguientes tecnologías core:
 | **Estado Global** | Zustand 5.0.13 | Gestión de carrito, persistencia local (localStorage) |
 | **Localización** | next-intl 4.12.0 | Traducciones estructuradas por archivo JSON |
 | **Icons** | Lucide React 1.16.0 | Conjunto consistente de íconos vectoriales |
+| **Generador PDF** | @react-pdf/renderer | Renderizado de plantillas de tickets de órdenes en el servidor |
 
 ---
 
@@ -599,6 +600,48 @@ const addressToShow = shippingAddress?.service_type === "remote"
 ```
 
 Este campo es parte del objeto JSONB `shipping_address` que se almacena en la tabla `orders` al momento del checkout.
+
+---
+
+## 13. Integración de Tickets PDF con `@react-pdf/renderer`
+
+Hemos implementado la generación de PDFs nativa del servidor utilizando `@react-pdf/renderer` sin dependencias de navegadores pesados.
+
+### Flujo de Generación
+1. **Endpoint API:** `GET /api/orders/[id]/pdf` (Node.js runtime).
+2. **Seguridad y Control de Acceso:**
+   * La petición valida la sesión del usuario mediante cookies.
+   * Permite el acceso únicamente si el usuario es el **dueño de la orden** O tiene rol de **administrador** (verificado vía `verifyAdminAccess`).
+   * Utiliza el cliente de servicio (`createServiceClient`) para eludir RLS de forma temporal y segura para construir el comprobante final.
+3. **Renderizado de Plantilla:**
+   * Componente `src/components/TicketPDF.tsx`.
+   * Registra y utiliza la fuente *JetBrains Mono* de Google Fonts.
+   * Soporta de forma dinámica el diseño responsivo del PDF, incluyendo la distinción condicional entre dirección física y **"SERVICIO REMOTO"**.
+
+### Enlaces de Descarga
+* **Detalle del Ticket (Cliente):** `/mis-citas/[orderId]/ticket` → Botón de descarga de PDF.
+* **Historial de Citas (Cliente):** `/mis-citas` → Botón con icono de descarga para citas activas.
+* **Detalle de Orden (Administrador):** `/admin/ordenes` → Botón de descarga integrado en el header del modal de visualización.
+
+---
+
+## 14. Entorno de Base de Datos de Depuración (Debug)
+
+Para evitar modificar o corromper los datos del entorno de producción (`technofix-db`), hemos creado un proyecto de base de datos exclusivo para depuración: **`technofix-debug`**.
+
+### Detalles del Proyecto Debug
+* **ID / Ref del Proyecto:** `ezrcdjjnatxzrfaekctr`
+* **URL del Proyecto:** `https://ezrcdjjnatxzrfaekctr.supabase.co`
+* **Anon Key:** `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6cmNkampuYXR4enJmYWVrY3RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNzIxODYsImV4cCI6MjA5NTc0ODE4Nn0.hAasowchcoUJff0ye5LtWKG1XoSleaxt7DS6qEExyV8`
+
+### Réplica y Semilla de Datos
+El proyecto tiene replicado el esquema de tablas completo de producción (`supabase/schema.sql`) y se encuentra precargado con datos ficticios realistas para auditoría integral de la web:
+* **Categorías y Productos:** Sincronizados exactamente con los de producción.
+* **Citas y Slots:** Slots autogenerados para las próximas 2 semanas.
+* **Perfiles y Órdenes:** Incluye perfiles de prueba cliente (`customer`) y administrador (`admin`), órdenes en estado `pending`, `processing`, `delivered`, así como servicios a domicilio y remotos listos para auditar.
+
+### Uso
+Para auditar la web en modo debug, actualiza tu archivo local `.env.local` con las credenciales descritas anteriormente.
 
 ---
 
