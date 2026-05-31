@@ -223,21 +223,25 @@ export default function TicketPDF({ order }: { order: OrderData }) {
             <Text style={styles.tableHeader}>Precio</Text>
             <Text style={[styles.tableHeader, { textAlign: "right" }]}>Subtotal</Text>
           </View>
-          {order.order_items.map((item, i) => (
-            <View key={i} style={styles.tableRow}>
-              <Text style={[styles.tableCell, { flex: 2 }]}>{item.products?.name_es || "Producto/Servicio"}</Text>
-              <Text style={styles.tableCell}>{item.quantity}</Text>
-              <Text style={styles.tableCell}>${item.price_at_time.toFixed(2)}</Text>
-              <Text style={[styles.tableCell, { textAlign: "right" }]}>${(item.quantity * item.price_at_time).toFixed(2)}</Text>
-            </View>
-          ))}
+          {order.order_items.map((item, i) => {
+            const price = Number(item.price_at_time) || 0;
+            const subtotal = (item.quantity || 0) * price;
+            return (
+              <View key={i} style={styles.tableRow}>
+                <Text style={[styles.tableCell, { flex: 2 }]}>{item.products?.name_es || "Producto/Servicio"}</Text>
+                <Text style={styles.tableCell}>{item.quantity}</Text>
+                <Text style={styles.tableCell}>${price.toFixed(2)}</Text>
+                <Text style={[styles.tableCell, { textAlign: "right" }]}>${subtotal.toFixed(2)}</Text>
+              </View>
+            );
+          })}
         </View>
 
         <View style={styles.totalContainer}>
           <Text style={styles.paymentMethod}>
             Método de Pago: {order.payment_method === "cash" ? "Efectivo" : "Transferencia"}
           </Text>
-          <Text style={styles.total}>Total: ${order.total.toFixed(2)}</Text>
+          <Text style={styles.total}>Total: ${(Number(order.total) || 0).toFixed(2)}</Text>
         </View>
 
         <Text style={styles.footer}>TechnoFix Solutions – ¡Gracias por tu confianza!</Text>

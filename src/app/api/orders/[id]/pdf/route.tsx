@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
-import ReactPDF from "@react-pdf/renderer";
+import { renderToBuffer } from "@react-pdf/renderer";
 import TicketPDF from "@/components/TicketPDF";
 import React from "react";
 
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 
 // Función auxiliar para renderizar PDF a buffer en Node.js
 async function renderPDFToBuffer(element: any): Promise<Buffer> {
-  const buffer = await ReactPDF.renderToBuffer(element);
+  const buffer = await renderToBuffer(element);
   return buffer;
 }
 
