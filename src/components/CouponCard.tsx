@@ -79,7 +79,7 @@ export default function CouponCard({ coupon, user }: { coupon: Coupon; user?: an
     return "text-accent-mint font-bold font-mono";
   };
 
-  const remainingGlobal = coupon.usage_limit !== null ? Math.max(0, coupon.usage_limit - coupon.used_count) : null;
+  const remainingGlobal = coupon.usage_limit !== null ? Math.max(0, coupon.usage_limit - coupon.used_count) : 0;
 
   return (
     <div className="bg-bg-secondary/60 backdrop-blur-md border border-border-subtle rounded-2xl p-6 hover:border-accent-cyan hover:shadow-[0_0_15px_var(--accent-cyan)] transition-all duration-300 flex flex-col gap-4">
