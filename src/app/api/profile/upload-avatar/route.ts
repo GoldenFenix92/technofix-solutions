@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { v4 as uuidv4 } from "uuid";
 
 export async function POST(request: NextRequest) {
@@ -23,13 +24,16 @@ export async function POST(request: NextRequest) {
     // Guardar el avatar bajo el ID del usuario para orden y seguridad
     const fileName = `${user.id}/${uuidv4()}.${fileExt}`;
 
+    // Usar el cliente con la clave de servicio (service_role) para saltarse las restricciones de RLS y buckets en Storage
+    const serviceSupabase = createServiceClient();
+
     // Asegurarse de que el bucket de avatares exista y sea público
-    await supabase.storage.createBucket("avatars", { public: true }).catch(() => {});
+    await serviceSupabase.storage.createBucket("avatars", { public: true }).catch(() => {});
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const { data, error: uploadError } = await supabase.storage
+    const { data, error: uploadError } = await serviceSupabase.storage
       .from("avatars")
       .upload(fileName, buffer, {
         cacheControl: "3600",
@@ -41,7 +45,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: uploadError.message }, { status: 500 });
     }
 
-    const { data: publicUrlData } = supabase.storage
+    const { data: publicUrlData } = serviceSupabase.storage
       .from("avatars")
       .getPublicUrl(data.path);
 
