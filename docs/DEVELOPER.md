@@ -124,6 +124,7 @@ Almacena la información de perfil asociada a los usuarios de Supabase Auth.
 * `role` (TEXT): Rol de usuario (`customer` o `admin`).
 * **RLS:** El usuario puede leer y modificar únicamente su propio perfil (`auth.uid() = id`).
 * **Trigger automático:** La función `handle_new_user()` inserta un perfil en esta tabla inmediatamente después de que un usuario se registra a través de Supabase Auth.
+* **Control de Modificación de Roles (Trigger SQL):** El disparador `trigger_preserve_role` y la función `preserve_role_on_update()` previenen que un usuario cambie su propio rol desde la API del cliente (`auth.uid() = NEW.id`), pero permiten que un administrador actualice el rol de forma externa mediante consultas directas en la base de datos o en la consola de Supabase.
 * **Control de Duplicados (Índices & RPC)**:
   - **Índice Único**: `unique_profile_phone_idx` evita de forma absoluta números de teléfono duplicados en perfiles distintos, permitiendo valores nulos o vacíos sin causar conflictos.
   - **Validación Previa (RPC)**: La función segura `check_user_exists(p_email TEXT, p_phone TEXT)` permite verificar de manera remota y segura si un correo electrónico o teléfono ya existen registrados en el sistema antes de iniciar flujos de registro o actualización de perfiles.
@@ -342,6 +343,19 @@ Obtiene las notificaciones pendientes de leer del usuario actual.
 #### `PATCH /api/notifications`
 Marca una notificación específica o todas las notificaciones como leídas.
 * **Body:** `{ "id": 5 }` (si se omite `id`, se marcan todas como leídas).
+
+#### `POST /api/profile/upload-avatar`
+Procesa y sube la imagen de avatar del usuario autenticado actual.
+* **Headers:** Requiere cookie de sesión activa.
+* **Body:** `FormData` conteniendo el archivo bajo la clave `file`.
+* **Comportamiento:**
+  1. Valida la sesión del usuario mediante el Server Client (`createClient`).
+  2. Genera un nombre de archivo único bajo la carpeta del ID del usuario (`user.id/uuid.webp`) para mayor orden y aislamiento.
+  3. Sube la imagen usando el Service Client (`createServiceClient`) al bucket público `avatars` para eludir restricciones de permisos de RLS de Storage y automatizar la creación del bucket en caso de no existir.
+* **Response:**
+  ```json
+  { "url": "https://xxxxx.supabase.co/storage/v1/object/public/avatars/userId/uuid.webp" }
+  ```
 
 ---
 
