@@ -50,6 +50,26 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  if (coupon.max_uses_per_user) {
+    if (!user) {
+      return NextResponse.json({ valid: false, error: "Debes iniciar sesión para usar este cupón" });
+    }
+    const { count, error: countError } = await supabase
+      .from("coupon_usages")
+      .select("*", { count: "exact", head: true })
+      .eq("coupon_id", coupon.id)
+      .eq("user_id", user.id);
+
+    if (countError) {
+      console.error("Error al contar usos del cupón:", countError);
+    } else if (count !== null && count >= coupon.max_uses_per_user) {
+      return NextResponse.json({
+        valid: false,
+        error: `Ya has alcanzado el límite de usos permitidos para este cupón (${coupon.max_uses_per_user})`,
+      });
+    }
+  }
+
   let discount = 0;
   if (coupon.discount_type === "percentage") {
     discount = cartTotal * (coupon.discount_value / 100);

@@ -26,6 +26,13 @@
 - 🧹 **Consola SQL con Limpieza**: Botones rápidos de "Limpiar" integrados en la consola SQL, previsualización de exportaciones y scripts del panel de base de datos del administrador.
 - 📄 **Generación de Tickets en PDF**: Plantilla premium limpia de alta fidelidad generada en el servidor mediante `@react-pdf/renderer` con tipografía JetBrains Mono y descarga directa. Disponible tanto en la vista del ticket del cliente (`/mis-citas/[id]/ticket`) como en el listado de citas activas del cliente y en el panel de órdenes del administrador. Muestra logo, datos del cliente, detalles del servicio, artículos y totales. Indica automáticamente **"SERVICIO REMOTO"** si el servicio es en línea, o la dirección física completa si es a domicilio. El mismo formato condicional aplica a la notificación de WhatsApp.
 - 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
+- 🎟️ **Cupones con Control de Uso**: Gestión avanzada de cupones con límite de usos por usuario (`max_uses_per_user`), tracking en tabla `coupon_usages` con RLS, y validación de exclusividad por cliente.
+- ✅ **Validación Inteligente de Checkout**: El botón de confirmar pedido se habilita solo cuando los campos requeridos están completos: teléfono + fecha/hora (remoto) o dirección completa (domicilio, excepto No. Interior).
+- 📜 **Términos y Condiciones (LFPDPPP)**: Página bilingüe de Aviso de Privacidad conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de México.
+- 🖥️ **Soporte Remoto TeamViewer**: Banner condicional en checkout con enlace oficial de descarga, visible solo para servicios remotos.
+- 📧 **Verificación de Email Obligatoria**: Bloqueo de inicio de sesión si el correo no ha sido verificado, con invalidación automática de sesión y aviso de confirmación tras el registro.
+- 🔑 **Recuperación de Contraseña**: Flujo completo (`/recuperar-password` → `/reset-password`) con indicador interactivo de fortaleza de contraseña (`PasswordStrength`).
+- 💳 **Métodos de Pago Públicos**: Endpoint público `/api/payment-settings` que carga la configuración de pago sin requerir autenticación administrativa.
 - 📅 Sistema de citas con calendario interactivo
 - 💳 Múltiples métodos de pago (transferencia, efectivo)
 - 📱 Totalmente responsive (móvil, tablet, escritorio)
@@ -150,11 +157,23 @@ Abrir [http://localhost:3000](http://localhost:3000) 🎉
 
 ```
 src/
-├── app/          # Enrutamiento y páginas (App Router)
-├── components/   # Componentes UI reutilizables
-├── context/      # Proveedores de contexto globales (ej: autenticación)
-├── lib/supabase/ # Clientes y funciones del SDK de Supabase
-└── store/        # Estados compartidos mediante Zustand
+├── app/
+│   ├── [locale]/(public)/          # Páginas públicas localizadas
+│   │   ├── terminos/               # Aviso de Privacidad (LFPDPPP)
+│   │   ├── recuperar-password/     # Solicitud de restablecimiento
+│   │   └── reset-password/         # Formulario de nueva contraseña
+│   ├── api/
+│   │   ├── payment-settings/       # Configuración pública de métodos de pago
+│   │   ├── coupons/validate/       # Validación de cupones con control de uso
+│   │   └── orders/                 # Creación de pedidos con tracking de cupones
+│   └── admin/                      # Panel de administración
+├── components/
+│   ├── BundleCard.tsx              # Tarjeta reutilizable de paquetes
+│   ├── PasswordStrength.tsx        # Indicador de fortaleza de contraseña
+│   └── TicketPDF.tsx               # Plantilla PDF con logo vectorizado
+├── context/                        # AuthContext, ThemeContext, ToastContext
+├── lib/supabase/                   # Clientes (Client, Server, Service)
+└── store/                          # Zustand (carrito, cupones)
 ```
 
 ---

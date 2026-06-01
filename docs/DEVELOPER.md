@@ -45,7 +45,10 @@ src/
 │   │   ├── (public)/       # Vistas de la tienda (catálogo, cupones, citas, checkout)
 │   │   │   ├── page.tsx    # Landing page principal
 │   │   │   ├── productos/  # Páginas de detalle y catálogo de productos
-│   │   │   └── paquetes/   # Páginas de paquetes promocionales (bundles)
+│   │   │   ├── paquetes/   # Páginas de paquetes promocionales (bundles)
+│   │   │   ├── terminos/   # Aviso de Privacidad (LFPDPPP)
+│   │   │   ├── recuperar-password/ # Solicitud de restablecimiento de contraseña
+│   │   │   └── reset-password/     # Formulario de nueva contraseña
 │   │   ├── admin/          # Panel de control de administración
 │   │   │   ├── layout.tsx  # Layout con barra lateral administrativa
 │   │   │   ├── bd/         # Panel de Base de Datos y Consola SQL (protegido)
@@ -62,17 +65,20 @@ src/
 │   │   │   ├── check-master-password/ # Comprobar presencia de clave maestra
 │   │   │   └── verify-master-password/ # Verificar clave maestra de llaves
 │   │   ├── appointments/   # Manejo de citas públicas
-│   │   ├── coupons/        # Validación y aplicación de cupones
+│   │   ├── coupons/        # Validación y aplicación de cupones (con control de uso por usuario)
 │   │   ├── notifications/  # Consulta y estado de alertas de usuario
-│   │   └── orders/         # Creación y consulta de pedidos
+│   │   ├── orders/         # Creación y consulta de pedidos (con tracking de cupones)
+│   │   └── payment-settings/ # Configuración pública de métodos de pago
 │   ├── auth/               # Endpoint callback para Google OAuth
 │   ├── globals.css         # Configuración del sistema de diseño y temas
 │   ├── robots.ts           # Configuración dinámica para indexación de buscadores
 │   └── sitemap.ts          # Generador de sitemap dinámico para productos y paquetes
 ├── components/             # Componentes UI reutilizables
 │   ├── admin/              # Componentes especializados para CRUD y tablas del admin
-│   ├── AuthModal.tsx       # Modal de inicio de sesión / registro
+│   ├── AuthModal.tsx       # Modal de inicio de sesión / registro (con verificación de email)
+│   ├── BundleCard.tsx      # Tarjeta reutilizable de paquetes promocionales
 │   ├── CartOffcanvas.tsx   # Panel lateral deslizante del carrito de compras
+│   ├── PasswordStrength.tsx # Indicador visual interactivo de fortaleza de contraseña
 │   └── PortraitGuard.tsx   # Bloqueador de orientación para pantallas móviles
 ├── context/                # Proveedores de contexto de React (React Context API)
 │   ├── AuthContext.tsx     # Estado de sesión de Supabase y roles de usuario
@@ -179,10 +185,20 @@ Cupones de descuento aplicables a compras.
 * `discount_type` (TEXT): Tipo de descuento (`percentage` o `fixed`).
 * `discount_value` (NUMERIC): Porcentaje o monto fijo de descuento.
 * `min_order_amount` (NUMERIC): Compra mínima requerida.
-* `usage_limit` / `used_count` (INTEGER): Límites de uso.
+* `usage_limit` / `used_count` (INTEGER): Límites de uso global.
+* `max_uses_per_user` (INTEGER, DEFAULT 1): Límite máximo de usos del cupón por cada usuario individual. Se valida contra la tabla `coupon_usages`.
 * `user_id` (UUID, FK, Opcional): Cupón asignado exclusivamente a un usuario.
 * `active` (BOOLEAN): Estado del cupón.
 * **RLS:** Lectura pública para cupones activos cuya fecha de expiración no haya pasado.
+
+#### 4b. `coupon_usages`
+Registro de uso de cupones por usuario para controlar límites individuales.
+* `id` (UUID, PK): Identificador único generado automáticamente.
+* `coupon_id` (INTEGER, FK): Referencia a `coupons(id)`.
+* `user_id` (UUID, FK): Referencia a `auth.users(id)` — usuario que utilizó el cupón.
+* `order_id` (INTEGER, FK): Referencia a `orders(id)` — orden donde se aplicó.
+* `used_at` (TIMESTAMPTZ): Fecha y hora del uso.
+* **RLS:** Cada usuario autenticado solo puede leer sus propios registros (`auth.uid() = user_id`). La inserción se realiza desde el Service Client al crear la orden.
 
 #### 5. `bundles`
 Paquetes promocionales compuestos por varios productos con descuento acumulado.
@@ -275,6 +291,17 @@ Las API de Next.js interactúan con Supabase mediante el rol de cliente correspo
 
 ### Endpoints Públicos / Clientes
 
+#### `GET /api/payment-settings`
+Obtiene la configuración de métodos de pago disponibles sin requerir autenticación.
+* **Comportamiento:** Retorna los métodos de pago configurados (transferencia, efectivo) y el porcentaje de prepago requerido.
+* **Response:**
+  ```json
+  {
+    "methods": ["transfer", "cash"],
+    "prepayment_percent": 50
+  }
+  ```
+
 #### `POST /api/coupons/validate`
 Valida si un cupón de descuento es aplicable al carrito actual.
 * **Body:**
@@ -286,9 +313,10 @@ Valida si un cupón de descuento es aplicable al carrito actual.
   ```
 * **Comportamiento:**
   1. Verifica la existencia del cupón (en mayúsculas) y que esté activo.
-  2. Valida la fecha de vigencia (`valid_until`) y límites de uso (`usage_limit`).
+  2. Valida la fecha de vigencia (`valid_until`) y límites de uso global (`usage_limit`).
   3. Verifica si el monto mínimo de compra (`min_order_amount`) se cumple.
   4. Valida si el cupón está asignado a un usuario específico (`user_id`).
+  5. **Nuevo:** Consulta `coupon_usages` para verificar que el usuario no haya excedido `max_uses_per_user`.
 * **Response (Válido):**
   ```json
   {
@@ -334,6 +362,7 @@ Crea un nuevo pedido de compra en el sistema. Requiere sesión de usuario inicia
   2. Inserta el registro en la tabla `orders` usando el cliente administrativo (`service_role`) para omitir restricciones RLS durante la creación del flujo de venta.
   3. Inserta los correspondientes items en la tabla `order_items`. En caso de fallo en este punto, realiza un rollback eliminando la orden creada para evitar inconsistencias.
   4. Si existe `coupon_id`, incrementa el campo `used_count` en la tabla `coupons`.
+  5. **Nuevo:** Inserta un registro en `coupon_usages` vinculando el cupón, usuario y orden para el tracking de uso individual.
 * **Response:** `201 Created` con el objeto del pedido insertado.
 
 #### `GET /api/notifications`
@@ -493,6 +522,7 @@ El estado del carrito de compras y cupones se administra en [cartStore.ts](file:
 ### 2. Contexto de Autenticación (`AuthContext.tsx`)
 El proveedor `AuthProvider` gestiona de forma centralizada la sesión de Supabase y el perfil extendido del usuario activo (incluyendo `role`, `fullName` y `avatarUrl`).
 * **Optimización de Arranque**: En el montaje, utiliza `supabase.auth.getSession()` de forma sincrónica. Al leer del almacenamiento local, evita peticiones redundantes de red a Supabase Auth y acelera la carga inicial del sitio, mitigando bloqueos por arranques en frío (cold starts) de servidores gratuitos de Supabase.
+* **Verificación de Email Obligatoria**: La función `signInWithEmail` verifica si `email_confirmed_at` es nulo tras un inicio de sesión exitoso. Si el correo no está verificado, cierra la sesión automáticamente y retorna un error descriptivo solicitando la verificación. En el registro, los componentes `AuthModal.tsx` y `login/page.tsx` muestran un aviso de confirmación enviada.
 * **Separación de Reactividad y Cargas de Red (Prevención de Deadlocks)**:
   - El listener `onAuthStateChange` actualiza exclusivamente los estados locales de sesión y de usuario de forma directa y síncrona.
   - La carga del perfil extendido (`profiles`) se ejecuta en un `useEffect` aislado e independiente que reacciona a los cambios de `user?.id` únicamente cuando se cambia el usuario (evitando volver a consultar en actualizaciones recurrentes de tokens).
@@ -580,6 +610,46 @@ El botón premium de **"Descargar PDF"** con micro-animaciones glow y diseño gl
 Tanto la plantilla del PDF como las notificaciones de WhatsApp analizan el objeto JSONB `shipping_address` almacenado en la orden para determinar dinámicamente qué mostrar:
 * Si `shipping_address.service_type === "remote"`, el PDF imprime de forma destacada en color verde neón la leyenda **"SERVICIO REMOTO"**.
 * Si el servicio es presencial/a domicilio, imprime la dirección física estructurada completa (`address`, `city`, `state`, `zip`).
+
+---
+
+## 🔑 12. Flujo de Recuperación de Contraseña
+
+El sistema proporciona un flujo completo de recuperación de contraseña integrado con Supabase Auth:
+
+### 1. Solicitud (`/recuperar-password`)
+* El usuario ingresa su correo electrónico registrado.
+* Se invoca `supabase.auth.resetPasswordForEmail()` con un `redirectTo` apuntando a `/reset-password`.
+* Se muestra un mensaje de confirmación informando que el enlace fue enviado.
+
+### 2. Restablecimiento (`/reset-password`)
+* El usuario llega desde el enlace de correo con un token en la URL.
+* Supabase Auth detecta el token automáticamente en el evento `PASSWORD_RECOVERY` del listener `onAuthStateChange`.
+* El formulario permite ingresar una nueva contraseña con confirmación y un indicador visual de fortaleza.
+* Se invoca `supabase.auth.updateUser({ password })` para actualizar.
+
+### 3. Componente `PasswordStrength`
+Indicador interactivo reutilizable (`src/components/PasswordStrength.tsx`) que evalúa:
+* Longitud mínima (≥ 8 caracteres)
+* Presencia de mayúsculas
+* Presencia de números
+* Presencia de caracteres especiales
+* Muestra una barra de progreso con color y texto según el nivel (Débil / Media / Fuerte / Muy fuerte).
+* Integrado en los formularios de registro (`AuthModal.tsx`, `login/page.tsx`) y en la página de restablecimiento.
+
+---
+
+## 📜 13. Página de Términos y Condiciones
+
+La página `/terminos` presenta un Aviso de Privacidad bilingüe (español/inglés) conforme a la **Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)** de México.
+
+### Contenido
+* Identificación del responsable (TechnoFix Solutions)
+* Datos personales recabados y finalidades
+* Fundamento legal y derechos ARCO
+* Medidas de seguridad implementadas
+* Política de cookies y uso de servicios de terceros
+* Mecanismos de actualización del aviso
 
 ---
 

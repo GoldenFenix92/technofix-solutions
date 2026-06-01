@@ -8,11 +8,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocale } from "next-intl";
+import PasswordStrength from "@/components/PasswordStrength";
 
 function LoginForm() {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const { theme } = useTheme();
   const supabase = createClient();
+  const locale = useLocale();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,6 +23,7 @@ function LoginForm() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [registeredSuccess, setRegisteredSuccess] = useState(false);
   
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -60,7 +64,11 @@ function LoginForm() {
       if (authError) {
         setError(authError.message);
       } else {
-        router.push(redirect);
+        if (!isLogin) {
+          setRegisteredSuccess(true);
+        } else {
+          router.push(redirect);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -72,21 +80,47 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-md bg-bg-elevated/70 backdrop-blur-xl border border-border-neon/40 rounded-2xl p-8 shadow-neon-mint transition-all duration-300">
-      {/* Logo y título */}
-      <div className="flex justify-center mb-2">
-        <Link href="/">
-          <Image
-            src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
-            alt="TechnoFix"
-            width={140}
-            height={40}
-            className="mx-auto h-10 w-auto cursor-pointer"
-          />
-        </Link>
-      </div>
-      <p className="text-text-secondary text-sm text-center mt-1">
-        {isLogin ? "Inicia sesión en tu cuenta" : "Crea una nueva cuenta"}
-      </p>
+      {registeredSuccess ? (
+        <div className="text-center py-6 space-y-4">
+          <div className="w-16 h-16 bg-accent-mint/10 text-accent-mint rounded-full flex items-center justify-center mx-auto shadow-neon-mint">
+            <Mail size={32} className="text-accent-mint" />
+          </div>
+          <h3 className="text-xl font-bold font-mono text-text-primary uppercase tracking-wider">
+            {locale === "en" ? "Registration Successful!" : "¡Registro Exitoso!"}
+          </h3>
+          <p className="text-xs text-text-secondary leading-relaxed">
+            {locale === "en"
+              ? `We have sent a verification email to ${email}. Please check your inbox and click the confirmation link before signing in.`
+              : `Hemos enviado un correo de confirmación a ${email}. Por favor, revisa tu buzón y haz clic en el enlace para verificar tu cuenta antes de iniciar sesión.`}
+          </p>
+          <button
+            onClick={() => {
+              setRegisteredSuccess(false);
+              setIsLogin(true);
+              setPassword("");
+            }}
+            className="w-full mt-4 py-3 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all cursor-pointer text-xs uppercase tracking-wider"
+          >
+            {locale === "en" ? "Go to Sign In" : "Ir a Iniciar Sesión"}
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Logo y título */}
+          <div className="flex justify-center mb-2">
+            <Link href="/">
+              <Image
+                src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
+                alt="TechnoFix"
+                width={140}
+                height={40}
+                className="mx-auto h-10 w-auto cursor-pointer"
+              />
+            </Link>
+          </div>
+          <p className="text-text-secondary text-sm text-center mt-1">
+            {isLogin ? (locale === "en" ? "Sign in to your account" : "Inicia sesión en tu cuenta") : (locale === "en" ? "Create a new account" : "Crea una nueva cuenta")}
+          </p>
 
       {/* Pestañas */}
       <div className="flex mt-6 bg-bg-secondary/80 rounded-lg p-1">
@@ -166,13 +200,28 @@ function LoginForm() {
           />
           <input
             type="password"
-            placeholder="Contraseña"
+            placeholder={locale === "en" ? "Password" : "Contraseña"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
           />
         </div>
+
+        {isLogin && (
+          <div className="text-right">
+            <Link
+              href="/recuperar-password"
+              className="text-xs text-accent-cyan hover:underline transition-colors font-medium"
+            >
+              {locale === "en" ? "Forgot your password?" : "¿Olvidaste tu contraseña?"}
+            </Link>
+          </div>
+        )}
+
+        {!isLogin && (
+          <PasswordStrength password={password} locale={locale} />
+        )}
 
         {error && (
           <p className="text-sm text-error bg-error/10 px-3 py-2 rounded-lg font-semibold">
@@ -228,8 +277,10 @@ function LoginForm() {
       </button>
 
       <p className="text-text-secondary text-[10px] text-center mt-5 leading-normal uppercase font-semibold">
-        Al continuar aceptas nuestros términos y condiciones.
+        {locale === "en" ? "By continuing you accept our terms and conditions." : "Al continuar aceptas nuestros términos y condiciones."}
       </p>
+        </>
+      )}
     </div>
   );
 }

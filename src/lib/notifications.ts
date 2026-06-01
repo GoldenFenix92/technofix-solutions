@@ -9,7 +9,7 @@ export function generateTicketText(order: any, items: any[], shippingAddress: an
     : (shippingAddress?.address || "N/A");
 
   return `
-🧾 TECHNOFIX SOLUTIONS - NUEVO PEDIDO
+TECHNOFIX SOLUTIONS - NUEVO PEDIDO
 Pedido #${order.id || "N/A"}
 Fecha: ${new Date().toLocaleDateString("es-MX")}
 Cliente: ${shippingAddress?.fullName || "N/A"}

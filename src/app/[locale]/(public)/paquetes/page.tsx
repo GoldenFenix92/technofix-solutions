@@ -9,7 +9,7 @@ export default async function PaquetesPage() {
   const [bundlesRes, categoriesRes] = await Promise.all([
     supabase
       .from("bundles")
-      .select("*, bundle_categories(category_id, categories(name_es, name_en))")
+      .select("*, bundle_categories(category_id, categories(name_es, name_en)), bundle_items(quantity, products(name_es, name_en, price, image_url))")
       .eq("active", true)
       .order("id", { ascending: true }),
     supabase

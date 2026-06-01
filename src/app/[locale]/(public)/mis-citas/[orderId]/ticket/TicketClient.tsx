@@ -250,7 +250,7 @@ Estado: ${updatedOrder.status}
                 </div>
               </div>
 
-              {shippingAddress.address && (
+              {!isRemote && shippingAddress.address && (
                 <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
                   <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
                     <MapPin size={18} className="text-accent-cyan" /> {t("shippingAddress")}

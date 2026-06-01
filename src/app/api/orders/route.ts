@@ -170,6 +170,15 @@ export async function POST(request: NextRequest) {
         .from("coupons")
         .update({ used_count: (coupon.used_count || 0) + 1 })
         .eq("id", body.coupon_id);
+
+      // Registrar el uso en la tabla coupon_usages para límites por usuario
+      await serviceClient
+        .from("coupon_usages")
+        .insert({
+          coupon_id: body.coupon_id,
+          user_id: user.id,
+          order_id: newOrder.id
+        });
     }
   }
 

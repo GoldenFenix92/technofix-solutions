@@ -24,19 +24,32 @@ interface Product {
 export default async function PromocionesPage() {
   const supabase = createServiceClient();
 
-  const { data, error } = await supabase
-    .from("products")
-    .select("*, categories!category_id(name_es, name_en)")
-    .eq("active", true)
-    .not("original_price", "is", null);
+  const [productsRes, bundlesRes] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*, categories!category_id(name_es, name_en)")
+      .eq("active", true)
+      .not("original_price", "is", null),
+    supabase
+      .from("bundles")
+      .select("*, bundle_categories(category_id, categories(name_es, name_en)), bundle_items(quantity, products(name_es, name_en, price, image_url))")
+      .eq("active", true)
+      .not("original_price", "is", null)
+  ]);
 
   let discountedProducts: Product[] = [];
-  if (!error && data) {
-    // Filter products where price is actually lower than original_price
-    discountedProducts = (data as unknown as Product[]).filter(
+  if (!productsRes.error && productsRes.data) {
+    discountedProducts = (productsRes.data as unknown as Product[]).filter(
       (p) => p.original_price && p.original_price > p.price
     );
   }
 
-  return <PromocionesClient initialProducts={discountedProducts} />;
+  let discountedBundles: any[] = [];
+  if (!bundlesRes.error && bundlesRes.data) {
+    discountedBundles = bundlesRes.data.filter(
+      (b) => b.original_price && b.original_price > b.price
+    );
+  }
+
+  return <PromocionesClient initialProducts={discountedProducts} initialBundles={discountedBundles} />;
 }

@@ -25,7 +25,7 @@ export default async function BundleDetailPage({ params }: PageProps) {
 
   const { data: items } = await supabase
     .from("bundle_items")
-    .select("*, products(name_es, price, image_url)")
+    .select("*, products(name_es, name_en, price, image_url)")
     .eq("bundle_id", bundle.id);
 
   return <BundleDetailClient bundle={bundle} items={items || []} />;

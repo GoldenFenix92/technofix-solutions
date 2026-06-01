@@ -1,5 +1,5 @@
 import React from "react";
-import { Document, Page, Text, View, StyleSheet, Font } from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Font, Svg, Path, G } from "@react-pdf/renderer";
 
 // Registrar fuente JetBrains Mono
 Font.register({
@@ -156,11 +156,19 @@ export default function TicketPDF({ order }: { order: OrderData }) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Cabecera con logo text y datos */}
+        {/* Cabecera con logo vectorial y datos */}
         <View style={styles.headerContainer}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.header}>TechnoFix Solutions</Text>
-            <Text style={styles.slogan}>Soporte Técnico Especializado e Informático</Text>
+          <View style={[styles.headerLeft, { flexDirection: "row", alignItems: "center", gap: 10 }]}>
+            <Svg width="40" height="30" viewBox="0 0 100 80">
+              <G transform="translate(5, 2) scale(0.9)">
+                <Path fill="#143029" stroke="#00F5A0" strokeWidth="3" strokeLinejoin="round" d="M 15,33 L 60,18 L 63,25 L 48,30 L 29,75 L 19,75 L 38,33 L 18,40 Z" />
+                <Path fill="#143029" stroke="#00F5A0" strokeWidth="3" strokeLinejoin="round" d="M 46,38 L 76,28 L 78,34 L 59,40 L 55,50 L 69,45 L 71,51 L 53,57 L 45,75 L 35,75 L 52,36 Z" />
+              </G>
+            </Svg>
+            <View>
+              <Text style={{ fontSize: 18, fontWeight: "bold", color: "#00a878", fontFamily: "JetBrains Mono" }}>TECHNOFIX</Text>
+              <Text style={{ fontSize: 8, letterSpacing: 2, color: "#475569", fontWeight: "bold", marginTop: -2 }}>SOLUTIONS</Text>
+            </View>
           </View>
           <View style={styles.headerRight}>
             <Text style={styles.ticketNo}>TICKET #{order.id}</Text>

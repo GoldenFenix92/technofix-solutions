@@ -82,6 +82,18 @@ export default function CheckoutPage() {
   const selectedCountry = countryCodes.find((c) => c.code === countryCode) || countryCodes[0];
   const maxDigits = selectedCountry.maxDigits;
 
+  const isFormValid = () => {
+    if (!phone || phone.length < maxDigits) return false;
+    if (!appointmentDate || !appointmentTime || !appointmentSlotId) return false;
+    if (serviceType === "local") {
+      if (!calle.trim()) return false;
+      if (!colonia.trim()) return false;
+      if (!numExt.trim()) return false;
+      if (!zip.trim()) return false;
+    }
+    return true;
+  };
+
   useEffect(() => {
     if (!user) return;
     const fetchProfile = async () => {
@@ -96,7 +108,7 @@ export default function CheckoutPage() {
       }
     };
     const fetchPayment = async () => {
-      const res = await fetch("/api/admin/payment-settings");
+      const res = await fetch("/api/payment-settings");
       if (res.ok) setPaymentSettings(await res.json());
     };
     fetchProfile();
@@ -248,6 +260,29 @@ export default function CheckoutPage() {
                 </button>
               </div>
             </div>
+
+            {/* TeamViewer Info (Condicional para Servicio Remoto) */}
+            {serviceType === "remote" && (
+              <div className="rounded-2xl p-6 border border-accent-cyan/30 bg-accent-cyan/5 space-y-3 animate-in fade-in zoom-in duration-300">
+                <h3 className="text-base font-bold text-accent-cyan flex items-center gap-2">
+                  <Globe size={18} />
+                  {locale === "en" ? "Remote Support via TeamViewer" : "Soporte Remoto a través de TeamViewer"}
+                </h3>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  {locale === "en"
+                    ? "To carry out the remote service, it is necessary to have TeamViewer installed on your device. If you do not have it yet, you can download it for free from the official site and install it before the appointment time."
+                    : "Para realizar el servicio remoto, es necesario que tengas instalado TeamViewer en tu equipo. Si aún no lo tienes, puedes descargarlo de forma gratuita desde el sitio oficial e instalarlo antes de la hora acordada."}
+                </p>
+                <a
+                  href={locale === "en" ? "https://www.teamviewer.com/en/download/windows/" : "https://www.teamviewer.com/es-mx/descarga/windows/"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-accent-cyan hover:underline"
+                >
+                  {locale === "en" ? "Download Official TeamViewer →" : "Descargar TeamViewer Oficial →"}
+                </a>
+              </div>
+            )}
 
             {/* Teléfono */}
             <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
@@ -511,7 +546,7 @@ export default function CheckoutPage() {
               </button>
               <button
                 type="submit"
-                disabled={submitting || items.length === 0}
+                disabled={submitting || items.length === 0 || !isFormValid()}
                 className="w-full mt-3 py-4 bg-accent-mint text-bg-primary font-extrabold uppercase tracking-widest rounded-xl hover:shadow-[0_0_20px_var(--accent-mint-glow)] transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
               >
                 {submitting ? t("processing") : t("confirm")}

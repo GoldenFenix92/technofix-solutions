@@ -5,8 +5,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { Mail, Lock, X, User, Phone } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import PasswordStrength from "./PasswordStrength";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -19,6 +21,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const { theme } = useTheme();
   const supabase = createClient();
   
+  const locale = useLocale();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,6 +29,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [registeredSuccess, setRegisteredSuccess] = useState(false);
 
   if (!isOpen) return null;
 
@@ -64,7 +68,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       if (authError) {
         setError(authError.message);
       } else {
-        onClose();
+        if (!isLogin) {
+          setRegisteredSuccess(true);
+        } else {
+          onClose();
+        }
       }
     } catch (err) {
       console.error(err);
@@ -87,8 +95,34 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <X size={20} className="text-text-secondary" />
         </button>
 
-        {/* Logo y título original */}
-        <div className="flex justify-center mb-2">
+        {registeredSuccess ? (
+          <div className="text-center py-6 space-y-4">
+            <div className="w-16 h-16 bg-accent-mint/10 text-accent-mint rounded-full flex items-center justify-center mx-auto shadow-neon-mint">
+              <Mail size={32} />
+            </div>
+            <h3 className="text-xl font-bold font-mono text-text-primary uppercase tracking-wider">
+              {locale === "en" ? "Registration Successful!" : "¡Registro Exitoso!"}
+            </h3>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              {locale === "en"
+                ? `We have sent a verification email to ${email}. Please check your inbox and click the confirmation link before signing in.`
+                : `Hemos enviado un correo de confirmación a ${email}. Por favor, revisa tu buzón y haz clic en el enlace para verificar tu cuenta antes de iniciar sesión.`}
+            </p>
+            <button
+              onClick={() => {
+                setRegisteredSuccess(false);
+                setIsLogin(true);
+                setPassword("");
+              }}
+              className="w-full mt-4 py-3 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all cursor-pointer text-xs uppercase tracking-wider"
+            >
+              {locale === "en" ? "Go to Sign In" : "Ir a Iniciar Sesión"}
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Logo y título original */}
+            <div className="flex justify-center mb-2">
           <Image
             src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
             alt="TechnoFix"
@@ -189,6 +223,22 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             />
           </div>
 
+          {isLogin && (
+            <div className="text-right">
+              <Link
+                href="/recuperar-password"
+                onClick={onClose}
+                className="text-xs text-accent-cyan hover:underline transition-colors font-medium"
+              >
+                {locale === "en" ? "Forgot your password?" : "¿Olvidaste tu contraseña?"}
+              </Link>
+            </div>
+          )}
+
+          {!isLogin && (
+            <PasswordStrength password={password} locale={locale} />
+          )}
+
           {error && (
             <p className="text-sm text-error bg-error/10 px-3 py-2 rounded-lg font-semibold">
               {error}
@@ -233,6 +283,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         <p className="text-text-secondary text-xs text-center mt-4">
           {t("terms")}
         </p>
+          </>
+        )}
       </div>
     </div>
   );

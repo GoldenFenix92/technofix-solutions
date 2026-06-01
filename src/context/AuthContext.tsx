@@ -15,7 +15,7 @@ interface AuthContextValue {
   avatarUrl: string | null;
   signingOut: boolean;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
-  signUpWithEmail: (email: string, password: string, metadata?: { full_name: string; phone: string }) => Promise<{ error: any }>;
+  signUpWithEmail: (email: string, password: string, metadata?: { full_name: string; phone: string }) => Promise<{ data?: any, error: any }>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   loading: boolean;
@@ -139,7 +139,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user?.id, supabase]);
 
   const signInWithEmail = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error && data?.user) {
+      if (!data.user.email_confirmed_at) {
+        await supabase.auth.signOut();
+        return { error: { message: "Debes verificar tu correo electrónico antes de iniciar sesión. Hemos enviado un enlace de confirmación a tu correo." } };
+      }
+    }
     return { error };
   };
 
@@ -159,7 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
     }
 
-    return { error };
+    return { data, error };
   };
 
   const signInWithGoogle = async () => {

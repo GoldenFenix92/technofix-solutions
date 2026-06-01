@@ -10,7 +10,7 @@ import AddBundleToCartButton from "@/components/AddBundleToCartButton";
 interface BundleItem {
   product_id: number;
   quantity: number;
-  products?: { name_es: string; price: number; image_url?: string };
+  products?: { name_es: string; name_en: string; price: number; image_url?: string };
 }
 
 interface Bundle {
@@ -83,7 +83,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
             <span>/</span>
             <Link href="/paquetes" className="hover:text-accent-mint transition-colors">{t("backToBundles")}</Link>
             <span>/</span>
-            <span className="text-text-primary font-bold">{bundle.name_es}</span>
+            <span className="text-text-primary font-bold">{locale === "en" ? bundle.name_en : bundle.name_es}</span>
           </div>
         </div>
 
@@ -101,7 +101,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
             <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 src={imageSrc}
-                alt={bundle.name_es}
+                alt={locale === "en" ? bundle.name_en : bundle.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
@@ -122,7 +122,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
                 <span>{t("bundleTag")}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-                {bundle.name_es}
+                {locale === "en" ? bundle.name_en : bundle.name_es}
               </h1>
               <div className="flex items-baseline gap-3 py-2">
                 <span className="text-3xl font-extrabold text-text-primary font-mono">
@@ -148,7 +148,7 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-bg-secondary shrink-0">
                         <Image
                           src={item.products?.image_url || "/images/placeholder-product.png"}
-                          alt={item.products?.name_es || "Producto"}
+                          alt={locale === "en" ? (item.products?.name_en || item.products?.name_es || "Product") : (item.products?.name_es || "Producto")}
                           width={48}
                           height={48}
                           className="object-cover w-full h-full"
@@ -156,7 +156,9 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-text-primary truncate">
-                          {item.products?.name_es || `Producto #${item.product_id}`}
+                          {locale === "en"
+                            ? (item.products?.name_en || item.products?.name_es || `Product #${item.product_id}`)
+                            : (item.products?.name_es || `Producto #${item.product_id}`)}
                         </p>
                         <p className="text-xs text-text-secondary">
                           {t("quantity")} {item.quantity} × ${item.products?.price || "—"} MXN
