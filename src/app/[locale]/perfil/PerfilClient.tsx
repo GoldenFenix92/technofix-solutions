@@ -238,7 +238,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
           const formData = new FormData();
           formData.append("file", blob, "avatar.webp");
 
-          const res = await fetch("/api/admin/upload-image", {
+          const res = await fetch("/api/profile/upload-avatar", {
             method: "POST",
             body: formData,
           });

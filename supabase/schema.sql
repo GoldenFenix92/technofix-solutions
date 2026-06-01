@@ -342,7 +342,10 @@ CREATE OR REPLACE FUNCTION public.preserve_role_on_update()
  LANGUAGE plpgsql
 AS $$
 BEGIN
-  NEW.role := OLD.role;
+  -- Solo preserva el rol si la actualización la realiza el propio usuario
+  IF auth.uid() = NEW.id THEN
+    NEW.role := OLD.role;
+  END IF;
   RETURN NEW;
 END;
 $$;
