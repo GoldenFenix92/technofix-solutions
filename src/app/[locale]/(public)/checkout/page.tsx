@@ -77,7 +77,7 @@ export default function CheckoutPage() {
   const [appointmentTime, setAppointmentTime] = useState("");
 
   const [paymentSettings, setPaymentSettings] = useState<any>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "cash">("transfer");
+  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "cash" | "paypal" | "mercadopago">("transfer");
 
   const selectedCountry = countryCodes.find((c) => c.code === countryCode) || countryCodes[0];
   const maxDigits = selectedCountry.maxDigits;
@@ -409,48 +409,115 @@ export default function CheckoutPage() {
               </h2>
               {paymentSettings ? (
                 <>
-                  <div className="flex gap-4 mb-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                     <button
                       type="button"
                       onClick={() => setPaymentMethod("transfer")}
-                      className={`flex-1 p-4 rounded-xl border-2 transition-all ${
+                      className={`p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
                         paymentMethod === "transfer"
-                          ? "border-accent-mint bg-accent-mint/10"
-                          : "border-border-subtle"
+                          ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_12px_var(--accent-mint-glow)]"
+                          : "border-border-subtle hover:border-accent-cyan"
                       }`}
                     >
                       <Banknote size={24} className="mx-auto mb-2 text-accent-mint" />
-                      <p className="font-medium text-text-primary text-sm">Transferencia</p>
-                      <p className="text-text-secondary text-xs mt-1">Mínimo {paymentSettings.min_percentage}%</p>
+                      <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">Transferencia</p>
+                      <p className="text-text-secondary text-[10px] mt-1">Mínimo {paymentSettings.min_percentage}%</p>
                     </button>
                     {paymentSettings.accept_cash && (
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("cash")}
-                        className={`flex-1 p-4 rounded-xl border-2 transition-all ${
+                        className={`p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
                           paymentMethod === "cash"
-                            ? "border-accent-mint bg-accent-mint/10"
-                            : "border-border-subtle"
+                            ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_12px_var(--accent-mint-glow)]"
+                            : "border-border-subtle hover:border-accent-cyan"
                         }`}
                       >
                         <Banknote size={24} className="mx-auto mb-2 text-accent-magenta" />
-                        <p className="font-medium text-text-primary text-sm">Efectivo</p>
-                        <p className="text-text-secondary text-xs mt-1">50% anticipo</p>
+                        <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">Efectivo</p>
+                        <p className="text-text-secondary text-[10px] mt-1">50% anticipo</p>
+                      </button>
+                    )}
+                    {paymentSettings.accept_paypal && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("paypal")}
+                        className={`p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                          paymentMethod === "paypal"
+                            ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_12px_var(--accent-mint-glow)]"
+                            : "border-border-subtle hover:border-accent-cyan"
+                        }`}
+                      >
+                        <CreditCard size={24} className="mx-auto mb-2 text-blue-400" />
+                        <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">PayPal</p>
+                        <p className="text-text-secondary text-[10px] mt-1">Pago Completo</p>
+                      </button>
+                    )}
+                    {paymentSettings.accept_mercadopago && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("mercadopago")}
+                        className={`p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                          paymentMethod === "mercadopago"
+                            ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_12px_var(--accent-mint-glow)]"
+                            : "border-border-subtle hover:border-accent-cyan"
+                        }`}
+                      >
+                        <CreditCard size={24} className="mx-auto mb-2 text-accent-cyan" />
+                        <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">Mercado Pago</p>
+                        <p className="text-text-secondary text-[10px] mt-1">Tarjeta / Oxxo</p>
                       </button>
                     )}
                   </div>
-                  <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-1">
-                    <p className="text-text-primary font-semibold">{paymentSettings.bank_name}</p>
-                    <p className="text-text-secondary">Titular: {paymentSettings.account_holder}</p>
-                    <p className="text-text-secondary">CLABE: {paymentSettings.interbank_key}</p>
-                    <p className="text-accent-mint font-bold mt-2">
-                      Debes transferir al menos el {paymentSettings.min_percentage}%: $
-                      {(total * paymentSettings.min_percentage / 100).toFixed(2)}
-                    </p>
-                    <p className="text-text-secondary text-xs mt-1 italic">
-                      * El anticipo del {paymentSettings.min_percentage}% cubre la compra de materiales y asegura la prestación del servicio, garantizando calidad y cumplimiento.
-                    </p>
-                  </div>
+
+                  {paymentMethod === "transfer" && (
+                    <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-1">
+                      <p className="text-text-primary font-semibold">{paymentSettings.bank_name}</p>
+                      <p className="text-text-secondary">Titular: {paymentSettings.account_holder}</p>
+                      <p className="text-text-secondary">CLABE: {paymentSettings.interbank_key}</p>
+                      <p className="text-accent-mint font-bold mt-2">
+                        Debes transferir al menos el {paymentSettings.min_percentage}%: $
+                        {(total * paymentSettings.min_percentage / 100).toFixed(2)} MXN
+                      </p>
+                      <p className="text-text-secondary text-xs mt-1 italic">
+                        * El anticipo del {paymentSettings.min_percentage}% cubre la compra de materiales y asegura la prestación del servicio.
+                      </p>
+                    </div>
+                  )}
+
+                  {paymentMethod === "cash" && (
+                    <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-1">
+                      <p className="text-text-primary font-semibold">Pago en Efectivo</p>
+                      <p className="text-text-secondary">Se requiere liquidar un anticipo del 50% en sitio al iniciar la labor técnica.</p>
+                      <p className="text-accent-mint font-bold mt-2">
+                        Anticipo: ${(total * 0.5).toFixed(2)} MXN
+                      </p>
+                    </div>
+                  )}
+
+                  {paymentMethod === "paypal" && (
+                    <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-2 border border-blue-500/30 bg-blue-500/5">
+                      <p className="text-text-primary font-semibold text-blue-400">Pago en Línea vía PayPal</p>
+                      <p className="text-text-secondary text-xs leading-relaxed">
+                        Serás redirigido de forma automática a la pasarela oficial de PayPal para concretar tu pago de manera 100% segura.
+                      </p>
+                      <div className="py-1.5 px-3 bg-blue-500/10 text-blue-400 font-mono text-[10px] rounded border border-blue-500/20 w-fit">
+                        PREPARADO: Simulando cobro total de ${total.toFixed(2)} MXN
+                      </div>
+                    </div>
+                  )}
+
+                  {paymentMethod === "mercadopago" && (
+                    <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-2 border border-accent-cyan/30 bg-accent-cyan/5">
+                      <p className="text-text-primary font-semibold text-accent-cyan">Pago en Línea con Mercado Pago</p>
+                      <p className="text-text-secondary text-xs leading-relaxed">
+                        Paga con tarjetas de débito/crédito, transferencias bancarias o depósitos físicos (Oxxo).
+                      </p>
+                      <div className="py-1.5 px-3 bg-accent-cyan/10 text-accent-cyan font-mono text-[10px] rounded border border-accent-cyan/20 w-fit">
+                        PREPARADO: Simulando cobro total de ${total.toFixed(2)} MXN
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 <p className="text-text-secondary text-sm">Cargando configuración de pago...</p>

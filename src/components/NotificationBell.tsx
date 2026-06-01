@@ -88,7 +88,6 @@ export default function NotificationBell() {
             className="fixed inset-0 z-40"
             onClick={() => {
               setOpen(false);
-              if (expandedId) markAsRead(expandedId);
             }}
           />
           <div className="absolute right-0 md:right-0 left-auto md:left-auto mt-2 w-72 md:w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in"

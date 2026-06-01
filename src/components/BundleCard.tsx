@@ -165,11 +165,11 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
         <div className="pt-2 border-t border-border-subtle/40 space-y-3">
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-text-primary font-mono">
-              ${bundle.price.toFixed(2)}
+              ${bundle.price.toFixed(2)} MXN
             </span>
             {hasDiscount && (
               <span className="text-xs text-text-secondary line-through font-mono">
-                ${bundle.original_price!.toFixed(2)}
+                ${bundle.original_price!.toFixed(2)} MXN
               </span>
             )}
           </div>

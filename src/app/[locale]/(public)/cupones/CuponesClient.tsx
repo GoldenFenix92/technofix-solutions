@@ -12,10 +12,15 @@ interface Coupon {
   min_order_amount: number;
   valid_from: string;
   valid_until: string | null;
+  usage_limit: number | null;
+  used_count: number;
+  max_uses_per_user: number | null;
+  user_id: string | null;
   active: boolean;
+  personal_uses?: number;
 }
 
-export default function CuponesClient({ initialCoupons }: { initialCoupons: Coupon[] }) {
+export default function CuponesClient({ initialCoupons, user }: { initialCoupons: Coupon[]; user: any }) {
   const t = useTranslations("coupon");
   const tc = useTranslations("common");
 
@@ -42,7 +47,7 @@ export default function CuponesClient({ initialCoupons }: { initialCoupons: Coup
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {initialCoupons.map((coupon) => (
-              <CouponCard key={coupon.id} coupon={coupon} />
+              <CouponCard key={coupon.id} coupon={coupon} user={user} />
             ))}
           </div>
         )}

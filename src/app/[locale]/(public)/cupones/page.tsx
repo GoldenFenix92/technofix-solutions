@@ -1,8 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/service";
+import { createClient } from "@/lib/supabase/server";
 import CuponesClient from "./CuponesClient";
 
-// Incremental Static Regeneration (ISR) - revalidate coupons every 60 seconds
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 interface Coupon {
   id: number;
@@ -12,19 +12,51 @@ interface Coupon {
   min_order_amount: number;
   valid_from: string;
   valid_until: string | null;
+  usage_limit: number | null;
+  used_count: number;
+  max_uses_per_user: number | null;
+  user_id: string | null;
   active: boolean;
+  personal_uses?: number;
 }
 
 export default async function CuponesPublicPage() {
-  const supabase = createServiceClient();
-  
-  const { data: couponsRes } = await supabase
+  const serviceSupabase = createServiceClient();
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let query = serviceSupabase
     .from("coupons")
     .select("*")
-    .eq("active", true)
-    .order("created_at", { ascending: false });
+    .eq("active", true);
 
-  const coupons: Coupon[] = (couponsRes || []) as Coupon[];
+  if (user) {
+    query = query.or(`user_id.is.null,user_id.eq.${user.id}`);
+  } else {
+    query = query.is("user_id", null);
+  }
 
-  return <CuponesClient initialCoupons={coupons} />;
+  const { data: couponsRes } = await query.order("created_at", { ascending: false });
+  let coupons: Coupon[] = (couponsRes || []) as Coupon[];
+
+  if (user && coupons.length > 0) {
+    const couponIds = coupons.map((c) => c.id);
+    const { data: usages } = await serviceSupabase
+      .from("coupon_usages")
+      .select("coupon_id")
+      .eq("user_id", user.id)
+      .in("coupon_id", couponIds);
+
+    const usageCounts: Record<number, number> = {};
+    (usages || []).forEach((u: any) => {
+      usageCounts[u.coupon_id] = (usageCounts[u.coupon_id] || 0) + 1;
+    });
+
+    coupons = coupons.map((c) => ({
+      ...c,
+      personal_uses: usageCounts[c.id] || 0,
+    }));
+  }
+
+  return <CuponesClient initialCoupons={coupons} user={user} />;
 }

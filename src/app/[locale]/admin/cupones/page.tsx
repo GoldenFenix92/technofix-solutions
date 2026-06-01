@@ -18,6 +18,7 @@ interface Coupon {
   valid_from: string;
   valid_until: string | null;
   usage_limit: number | null;
+  max_uses_per_user: number | null;
   used_count: number;
   active: boolean;
   user_id?: string | null;
@@ -31,6 +32,7 @@ const emptyCoupon = {
   valid_from: new Date().toISOString().split("T")[0],
   valid_until: "",
   usage_limit: null as number | null,
+  max_uses_per_user: null as number | null,
   user_id: "" as string,
 };
 
@@ -78,12 +80,14 @@ export default function AdminCupones() {
           ...form,
           valid_until: form.valid_until || null,
           usage_limit: form.usage_limit || null,
+          max_uses_per_user: form.max_uses_per_user || null,
           user_id: form.user_id || null,
         }
       : {
           ...form,
           valid_until: form.valid_until || null,
           usage_limit: form.usage_limit || null,
+          max_uses_per_user: form.max_uses_per_user || null,
           user_id: form.user_id || null,
         };
 
@@ -132,6 +136,7 @@ export default function AdminCupones() {
         valid_from: coupon.valid_from,
         valid_until: coupon.valid_until ?? "",
         usage_limit: coupon.usage_limit,
+        max_uses_per_user: coupon.max_uses_per_user,
         user_id: coupon.user_id || "",
       });
     } else {
@@ -147,8 +152,14 @@ export default function AdminCupones() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    
+    let processedValue: any = value;
+    if (type === "number") {
+      processedValue = value === "" ? null : Number(value);
+    }
+
+    setForm((prev) => ({ ...prev, [name]: processedValue }));
   };
 
   const formatDate = (dateStr: string | null) => {
@@ -184,6 +195,7 @@ export default function AdminCupones() {
               <th className="text-left p-3">{t("validFrom")}</th>
               <th className="text-left p-3">{t("validUntil")}</th>
               <th className="text-left p-3">{t("uses")}</th>
+              <th className="text-left p-3">{t("clientLimit")}</th>
               <th className="text-left p-3">{t("status")}</th>
               <th className="text-left p-3">{t("actions")}</th>
             </tr>
@@ -191,7 +203,7 @@ export default function AdminCupones() {
           <tbody>
             {coupons.length === 0 ? (
               <tr>
-                <td colSpan={8} className="p-8 text-center text-text-secondary">
+                <td colSpan={9} className="p-8 text-center text-text-secondary">
                   {t("noCoupons")}
                 </td>
               </tr>
@@ -210,6 +222,9 @@ export default function AdminCupones() {
                   <td className="p-3 text-text-primary">
                     {coupon.used_count}
                     {coupon.usage_limit ? ` / ${coupon.usage_limit}` : ""}
+                  </td>
+                  <td className="p-3 text-text-primary">
+                    {coupon.max_uses_per_user ? t("usesMax", { count: coupon.max_uses_per_user }) : t("noLimitLabel")}
                   </td>
                   <td className="p-3"><StatusBadge active={coupon.active} /></td>
                   <td className="p-3">
@@ -251,15 +266,18 @@ export default function AdminCupones() {
             <FormField label={t("validFromField")} name="valid_from" type="date" value={form.valid_from} onChange={handleChange} required />
             <FormField label={t("validUntilField")} name="valid_until" type="date" value={form.valid_until} onChange={handleChange} />
           </div>
-          <FormField label={t("usageLimit")} name="usage_limit" type="number" value={form.usage_limit ?? ""} onChange={handleChange} placeholder={t("placeholderNoLimit")} />
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label={t("globalUsageLimit")} name="usage_limit" type="number" value={form.usage_limit ?? ""} onChange={handleChange} placeholder={t("placeholderNoLimit")} />
+            <FormField label={t("maxUsesPerClient")} name="max_uses_per_user" type="number" value={form.max_uses_per_user ?? ""} onChange={handleChange} placeholder={t("placeholderNoLimit")} />
+          </div>
           <FormField
-            label="Usuario exclusivo (opcional)"
+            label={t("exclusiveUser")}
             name="user_id"
             type="select"
             value={form.user_id || ""}
             onChange={handleChange}
             options={[
-              { value: "", label: "Público" },
+              { value: "", label: t("public") },
               ...users.map((u: any) => ({ value: u.id, label: u.email })),
             ]}
           />

@@ -1,6 +1,7 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default async function PublicLayout({
   children,
@@ -12,8 +13,11 @@ export default async function PublicLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <Navbar />
-      <main>{children}</main>
+      <div className="flex flex-col min-h-screen">
+        <Navbar />
+        <main className="flex-grow">{children}</main>
+        <Footer />
+      </div>
     </NextIntlClientProvider>
   );
 }

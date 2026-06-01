@@ -60,15 +60,32 @@ export default function PromocionesClient({
             <p className="text-text-secondary text-sm">{t("noPromosDesc")}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {/* Products */}
-            {initialProducts.map((product: Product) => (
-              <ProductCard key={`prod-${product.id}`} product={product} />
-            ))}
-            {/* Bundles */}
-            {initialBundles.map((bundle: any) => (
-              <BundleCard key={`bundle-${bundle.id}`} bundle={bundle} />
-            ))}
+          <div className="space-y-12">
+            {initialProducts.length > 0 && (
+              <div className="space-y-6">
+                <h2 className="text-2xl font-bold font-mono text-text-primary border-b border-border-subtle pb-2 flex items-center gap-2">
+                  <span className="text-accent-mint">&#9670;</span> {tc("products")}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  {initialProducts.map((product: Product) => (
+                    <ProductCard key={`prod-${product.id}`} product={product} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {initialBundles.length > 0 && (
+              <div className="space-y-6">
+                <h2 className="text-2xl font-bold font-mono text-text-primary border-b border-border-subtle pb-2 flex items-center gap-2">
+                  <span className="text-accent-magenta">&#9670;</span> {tc("bundles")}
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {initialBundles.map((bundle: any) => (
+                    <BundleCard key={`bundle-${bundle.id}`} bundle={bundle} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

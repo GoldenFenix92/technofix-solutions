@@ -26,19 +26,22 @@
 - 🧹 **Consola SQL con Limpieza**: Botones rápidos de "Limpiar" integrados en la consola SQL, previsualización de exportaciones y scripts del panel de base de datos del administrador.
 - 📄 **Generación de Tickets en PDF**: Plantilla premium limpia de alta fidelidad generada en el servidor mediante `@react-pdf/renderer` con tipografía JetBrains Mono y descarga directa. Disponible tanto en la vista del ticket del cliente (`/mis-citas/[id]/ticket`) como en el listado de citas activas del cliente y en el panel de órdenes del administrador. Muestra logo, datos del cliente, detalles del servicio, artículos y totales. Indica automáticamente **"SERVICIO REMOTO"** si el servicio es en línea, o la dirección física completa si es a domicilio. El mismo formato condicional aplica a la notificación de WhatsApp.
 - 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
-- 🎟️ **Cupones con Control de Uso**: Gestión avanzada de cupones con límite de usos por usuario (`max_uses_per_user`), tracking en tabla `coupon_usages` con RLS, y validación de exclusividad por cliente.
+- 🎟️ **Cupones con Control de Uso**: Gestión avanzada de cupones con límite de usos por usuario (`max_uses_per_user`), tracking en tabla `coupon_usages` con RLS, y validación de exclusividad por cliente. **Todos los textos de cupones son completamente bilingües** (español/inglés) usando el sistema de traducciones `next-intl`, incluyendo etiquetas del panel de administración, tarjetas públicas y contadores de uso.
 - ✅ **Validación Inteligente de Checkout**: El botón de confirmar pedido se habilita solo cuando los campos requeridos están completos: teléfono + fecha/hora (remoto) o dirección completa (domicilio, excepto No. Interior).
-- 📜 **Términos y Condiciones (LFPDPPP)**: Página bilingüe de Aviso de Privacidad conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de México.
+- 📜 **Términos y Condiciones (LFPDPPP)**: Página bilingüe de Aviso de Privacidad conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de México. Los textos de "Términos y Condiciones" y "Política de Privacidad" son enlaces clicables a `/terminos` en todas las páginas del sitio donde aparecen (login, footer). Se eliminó la mención de facturación al no ser un servicio activo.
+- 🦶 **Footer Minimalista**: Footer global simplificado que muestra únicamente copyright, enlace a Términos de Uso, enlace a Política de Privacidad y correo de contacto. Sin logo redundante ni duplicar enlaces del Navbar. Totalmente bilingüe.
 - 🖥️ **Soporte Remoto TeamViewer**: Banner condicional en checkout con enlace oficial de descarga, visible solo para servicios remotos.
 - 📧 **Verificación de Email Obligatoria**: Bloqueo de inicio de sesión si el correo no ha sido verificado, con invalidación automática de sesión y aviso de confirmación tras el registro.
 - 🔑 **Recuperación de Contraseña**: Flujo completo (`/recuperar-password` → `/reset-password`) con indicador interactivo de fortaleza de contraseña (`PasswordStrength`).
 - 💳 **Métodos de Pago Públicos**: Endpoint público `/api/payment-settings` que carga la configuración de pago sin requerir autenticación administrativa.
-- 📅 Sistema de citas con calendario interactivo
-- 💳 Múltiples métodos de pago (transferencia, efectivo)
+- 💳 **PayPal y Mercado Pago**: Integración de interfaz lista para PayPal y Mercado Pago, editable dinámicamente desde el panel del administrador y disponible en checkout.
+- 🇲🇽 **Moneda Principal MXN**: Estandarización de toda la plataforma a Pesos Mexicanos (MXN) para precios, cupones y cobros.
+- 📅 Citas con calendario interactivo y persistencia de notificaciones (marcado explícito).
 - 📱 Totalmente responsive (móvil, tablet, escritorio)
 - 🔔 Notificaciones en tiempo real para usuarios
 - 👥 Panel de administración completo
 - 🔒 Autenticación segura (email + Google)
+
 
 ---
 

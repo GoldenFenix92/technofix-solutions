@@ -14,6 +14,8 @@ export default function AdminCobros() {
     interbank_key: "",
     min_percentage: 50,
     accept_cash: false,
+    accept_paypal: false,
+    accept_mercadopago: false,
   });
   const [saving, setSaving] = useState(false);
 
@@ -100,16 +102,38 @@ export default function AdminCobros() {
           value={settings.min_percentage}
           onChange={handleChange}
         />
-        <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
-          <input
-            type="checkbox"
-            name="accept_cash"
-            checked={settings.accept_cash}
-            onChange={handleChange}
-            className="rounded accent-accent-mint"
-          />
-          {t("acceptCash")}
-        </label>
+        <div className="flex flex-col gap-2 pt-2 border-t border-border-subtle/30">
+          <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
+            <input
+              type="checkbox"
+              name="accept_cash"
+              checked={settings.accept_cash}
+              onChange={handleChange}
+              className="rounded accent-accent-mint"
+            />
+            {t("acceptCash")}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
+            <input
+              type="checkbox"
+              name="accept_paypal"
+              checked={settings.accept_paypal}
+              onChange={handleChange}
+              className="rounded accent-accent-mint"
+            />
+            Activar PayPal (Simulación)
+          </label>
+          <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
+            <input
+              type="checkbox"
+              name="accept_mercadopago"
+              checked={settings.accept_mercadopago}
+              onChange={handleChange}
+              className="rounded accent-accent-mint"
+            />
+            Activar Mercado Pago (Simulación)
+          </label>
+        </div>
         <button
           onClick={handleSave}
           disabled={saving}

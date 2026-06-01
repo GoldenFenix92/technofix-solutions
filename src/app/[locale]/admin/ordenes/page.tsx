@@ -304,12 +304,18 @@ export default function AdminOrdenes() {
             </div>
             {selectedOrder.shipping_address && (
               <div className="bg-bg-primary rounded-xl p-4">
-                <h3 className="font-semibold text-text-primary mb-3">{t("shippingAddress")}</h3>
-                <div className="text-sm space-y-1">
-                  {selectedOrder.shipping_address.address && <p className="text-text-primary">{selectedOrder.shipping_address.address}</p>}
-                  <p className="text-text-secondary">{[selectedOrder.shipping_address.city, selectedOrder.shipping_address.state, selectedOrder.shipping_address.zip].filter(Boolean).join(", ")}</p>
-                  {selectedOrder.shipping_address.country && <p className="text-text-secondary">{selectedOrder.shipping_address.country}</p>}
-                </div>
+                <h3 className="font-semibold text-text-primary mb-3">
+                  {selectedOrder.shipping_address.service_type === "remote" ? "Ubicación / Modalidad" : t("shippingAddress")}
+                </h3>
+                {selectedOrder.shipping_address.service_type === "remote" ? (
+                  <p className="text-sm font-bold text-accent-cyan font-mono">SERVICIO REMOTO (TeamViewer)</p>
+                ) : (
+                  <div className="text-sm space-y-1">
+                    {selectedOrder.shipping_address.address && <p className="text-text-primary">{selectedOrder.shipping_address.address}</p>}
+                    <p className="text-text-secondary">{[selectedOrder.shipping_address.city, selectedOrder.shipping_address.state, selectedOrder.shipping_address.zip].filter(Boolean).join(", ")}</p>
+                    {selectedOrder.shipping_address.country && <p className="text-text-secondary">{selectedOrder.shipping_address.country}</p>}
+                  </div>
+                )}
               </div>
             )}
             <div>
@@ -447,8 +453,8 @@ export default function AdminOrdenes() {
                       )}
                     </td>
                     <td className="py-2.5 text-center">{item.quantity}</td>
-                    <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)}</td>
-                    <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)}</td>
+                    <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)} MXN</td>
+                    <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)} MXN</td>
                   </tr>
                 ))}
               </tbody>
@@ -501,10 +507,14 @@ export default function AdminOrdenes() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label={t("phone")} name="phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
-              <FormField label={t("address")} name="address" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
-              <FormField label={t("city")} name="city" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
-              <FormField label={t("state")} name="state" value={editState} onChange={(e) => setEditState(e.target.value)} />
-              <FormField label={t("zip")} name="zip" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
+              {selectedOrder.shipping_address?.service_type !== "remote" && (
+                <>
+                  <FormField label={t("address")} name="address" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
+                  <FormField label={t("city")} name="city" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
+                  <FormField label={t("state")} name="state" value={editState} onChange={(e) => setEditState(e.target.value)} />
+                  <FormField label={t("zip")} name="zip" value={editZip} onChange={(e) => setEditZip(e.target.value)} />
+                </>
+              )}
             </div>
             <div>
               <h3 className="font-semibold text-text-primary mb-2">{t("products")}</h3>

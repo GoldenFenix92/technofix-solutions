@@ -8,7 +8,7 @@ import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Printer, Download } from "lucide-react";
+import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Printer, Download, Globe } from "lucide-react";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -121,7 +121,7 @@ Teléfono: ${addr.phone}
 Dirección: ${addr.service_type === "remote" ? "SERVICIO REMOTO" : `${addr.address}, ${addr.city}, ${addr.state}, CP ${addr.zip}`}
 Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
 Productos: ${itemsList.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
-Total: $${updatedOrder.total.toFixed(2)}
+Total: $${updatedOrder.total.toFixed(2)} MXN
 Estado: ${updatedOrder.status}
         `.trim();
         window.open(getWhatsAppLink("529935180334", msg), "_blank");
@@ -250,23 +250,43 @@ Estado: ${updatedOrder.status}
                 </div>
               </div>
 
-              {!isRemote && shippingAddress.address && (
-                <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
-                  <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
-                    <MapPin size={18} className="text-accent-cyan" /> {t("shippingAddress")}
+              {isRemote ? (
+                <div className="bg-bg-primary rounded-xl p-6 border border-accent-cyan/35 bg-accent-cyan/5 space-y-3 print:border print:border-gray-200 print:bg-transparent">
+                  <h3 className="font-semibold text-text-primary flex items-center gap-2">
+                    <Globe size={18} className="text-accent-cyan" /> Soporte Remoto
                   </h3>
-                  <div className="text-sm space-y-1">
-                    <p className="text-text-primary print:text-black">{shippingAddress.address}</p>
-                    <p className="text-text-secondary print:text-gray-600">
-                      {[shippingAddress.city, shippingAddress.state, shippingAddress.zip]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </p>
-                    {shippingAddress.country && (
-                      <p className="text-text-secondary print:text-gray-600">{shippingAddress.country}</p>
-                    )}
+                  <div className="text-sm space-y-2 text-text-secondary leading-relaxed">
+                    <p className="text-text-primary font-bold">Modalidad: Soporte Técnico Remoto a través de TeamViewer</p>
+                    <p>Para llevar a cabo el servicio remoto, es indispensable contar con TeamViewer instalado en tu dispositivo. Puedes descargarlo de forma oficial y gratuita a continuación:</p>
+                    <a
+                      href="https://www.teamviewer.com/es-mx/descarga/windows/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-xs font-bold text-accent-cyan hover:underline"
+                    >
+                      Descargar TeamViewer Oficial &rarr;
+                    </a>
                   </div>
                 </div>
+              ) : (
+                shippingAddress.address && (
+                  <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
+                    <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
+                      <MapPin size={18} className="text-accent-cyan" /> {t("shippingAddress")}
+                    </h3>
+                    <div className="text-sm space-y-1">
+                      <p className="text-text-primary print:text-black">{shippingAddress.address}</p>
+                      <p className="text-text-secondary print:text-gray-600">
+                        {[shippingAddress.city, shippingAddress.state, shippingAddress.zip]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </p>
+                      {shippingAddress.country && (
+                        <p className="text-text-secondary print:text-gray-600">{shippingAddress.country}</p>
+                      )}
+                    </div>
+                  </div>
+                )
               )}
 
               {order.appointment_date && (
@@ -316,11 +336,11 @@ Estado: ${updatedOrder.status}
                             {item.products?.name_es || "Producto"}
                           </p>
                           <p className="text-text-secondary text-xs print:text-gray-600">
-                            {t("quantity")} {item.quantity} × ${item.price_at_time}
+                            {t("quantity")} {item.quantity} × ${item.price_at_time} MXN
                           </p>
                         </div>
                         <p className="font-medium text-text-primary print:text-black">
-                          ${(item.quantity * item.price_at_time).toFixed(2)}
+                          ${(item.quantity * item.price_at_time).toFixed(2)} MXN
                         </p>
                       </div>
                     );
@@ -332,7 +352,7 @@ Estado: ${updatedOrder.status}
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-text-secondary">
                     <span>{t("subtotal")}</span>
-                    <span>${order.total.toFixed(2)}</span>
+                    <span>${order.total.toFixed(2)} MXN</span>
                   </div>
                   {order.coupon_id && (
                     <div className="flex justify-between text-accent-cyan">
@@ -342,7 +362,7 @@ Estado: ${updatedOrder.status}
                   )}
                   <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle">
                     <span>{t("total")}</span>
-                    <span className="text-accent-mint">${order.total.toFixed(2)}</span>
+                    <span className="text-accent-mint">${order.total.toFixed(2)} MXN</span>
                   </div>
                 </div>
               </div>
@@ -388,30 +408,34 @@ Estado: ${updatedOrder.status}
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
                   />
-                  <FormField
-                    label={t("editAddress")}
-                    name="address"
-                    value={editAddress}
-                    onChange={(e) => setEditAddress(e.target.value)}
-                  />
-                  <FormField
-                    label={t("editCity")}
-                    name="city"
-                    value={editCity}
-                    onChange={(e) => setEditCity(e.target.value)}
-                  />
-                  <FormField
-                    label={t("editState")}
-                    name="state"
-                    value={editState}
-                    onChange={(e) => setEditState(e.target.value)}
-                  />
-                  <FormField
-                    label={t("editZip")}
-                    name="zip"
-                    value={editZip}
-                    onChange={(e) => setEditZip(e.target.value)}
-                  />
+                  {!isRemote && (
+                    <>
+                      <FormField
+                        label={t("editAddress")}
+                        name="address"
+                        value={editAddress}
+                        onChange={(e) => setEditAddress(e.target.value)}
+                      />
+                      <FormField
+                        label={t("editCity")}
+                        name="city"
+                        value={editCity}
+                        onChange={(e) => setEditCity(e.target.value)}
+                      />
+                      <FormField
+                        label={t("editState")}
+                        name="state"
+                        value={editState}
+                        onChange={(e) => setEditState(e.target.value)}
+                      />
+                      <FormField
+                        label={t("editZip")}
+                        name="zip"
+                        value={editZip}
+                        onChange={(e) => setEditZip(e.target.value)}
+                      />
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -554,8 +578,8 @@ Estado: ${updatedOrder.status}
                 <tr key={item.id} className="border-b border-gray-100 text-black">
                   <td className="py-2.5 font-medium">{item.products?.name_es || "Producto"}</td>
                   <td className="py-2.5 text-center">{item.quantity}</td>
-                  <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)}</td>
-                  <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)}</td>
+                  <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)} MXN</td>
+                  <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)} MXN</td>
                 </tr>
               ))}
             </tbody>
@@ -567,7 +591,7 @@ Estado: ${updatedOrder.status}
           <div className="w-64 space-y-1.5 text-xs text-right border-t border-gray-200 pt-3">
             <div className="flex justify-between text-gray-500">
               <span>Subtotal:</span>
-              <span className="text-black">${order.total.toFixed(2)}</span>
+              <span className="text-black">${order.total.toFixed(2)} MXN</span>
             </div>
             {order.coupon_id && (
               <div className="flex justify-between text-gray-500">
@@ -577,7 +601,7 @@ Estado: ${updatedOrder.status}
             )}
             <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">
               <span>Total a Cobrar:</span>
-              <span className="text-black text-base">${order.total.toFixed(2)}</span>
+              <span className="text-black text-base">${order.total.toFixed(2)} MXN</span>
             </div>
           </div>
         </div>

@@ -178,7 +178,13 @@
     "startsIn": "Starts in",
     "expiresIn": "Expires in",
     "upcoming": "Upcoming",
-    "expired": "Expired"
+    "expired": "Expired",
+    "exclusive": "Exclusive",
+    "globalAvailability": "Global availability:",
+    "remaining": "{count} remaining",
+    "yourUses": "Your coupon uses:",
+    "noLimit": " (no limit)",
+    "max": "max"
   },
   "promo": {
     "title": "Promotions",
@@ -482,7 +488,14 @@
       "startsIn": "Starts in",
       "expiresIn": "Expires in",
       "upcoming": "Upcoming",
-      "expired": "Expired"
+      "expired": "Expired",
+      "clientLimit": "Client Limit",
+      "globalUsageLimit": "Global usage limit",
+      "maxUsesPerClient": "Max uses per client",
+      "exclusiveUser": "Exclusive user (optional)",
+      "public": "Public",
+      "usesMax": "{count} uses max",
+      "noLimitLabel": "No limit"
     },
     "bundles": {
       "title": "Bundles",

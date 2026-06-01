@@ -55,7 +55,7 @@ export default function TerminosPage() {
                   <li>Provide technical support and consulting services (remote and on-site).</li>
                   <li>Process orders, appointments, and payments.</li>
                   <li>Send service updates and promotional offers (if authorized).</li>
-                  <li>Issue invoices and technical receipts.</li>
+                  <li>Issue technical receipts.</li>
                 </ul>
                 <p>
                   <strong>ARCO Rights:</strong> You have the right to Access, Rectify, Cancel, or Oppose the treatment of your personal data. To exercise your ARCO rights, you can send an email request to our support department.
@@ -76,7 +76,7 @@ export default function TerminosPage() {
                   <li>Prestar los servicios contratados de soporte técnico y consultoría (tanto remoto como a domicilio).</li>
                   <li>Gestionar pedidos, agendar citas y procesar pagos.</li>
                   <li>Notificar actualizaciones de servicio y ofertas promocionales (si es autorizado).</li>
-                  <li>Emitir facturas y recibos técnicos de compra.</li>
+                  <li>Emitir recibos técnicos de compra.</li>
                 </ul>
                 <p>
                   <strong>Derechos ARCO:</strong> Usted cuenta con el derecho de Acceder, Rectificar, Cancelar u Oponerse al tratamiento de sus datos personales. Para ejercer cualquiera de sus derechos ARCO, puede enviar una solicitud por escrito a nuestro correo de contacto oficial.

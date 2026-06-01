@@ -8,6 +8,8 @@ const DEFAULT_SETTINGS = {
   interbank_key: "",
   min_percentage: 50,
   accept_cash: false,
+  accept_paypal: false,
+  accept_mercadopago: false,
 };
 
 export async function GET() {

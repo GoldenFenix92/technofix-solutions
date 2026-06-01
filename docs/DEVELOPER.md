@@ -78,6 +78,8 @@ src/
 │   ├── AuthModal.tsx       # Modal de inicio de sesión / registro (con verificación de email)
 │   ├── BundleCard.tsx      # Tarjeta reutilizable de paquetes promocionales
 │   ├── CartOffcanvas.tsx   # Panel lateral deslizante del carrito de compras
+│   ├── CouponCard.tsx      # Tarjeta pública de cupón (completamente bilingüe via next-intl)
+│   ├── Footer.tsx          # Footer global minimalista (copyright, términos, privacidad, contacto)
 │   ├── PasswordStrength.tsx # Indicador visual interactivo de fortaleza de contraseña
 │   └── PortraitGuard.tsx   # Bloqueador de orientación para pantallas móviles
 ├── context/                # Proveedores de contexto de React (React Context API)
@@ -187,9 +189,10 @@ Cupones de descuento aplicables a compras.
 * `min_order_amount` (NUMERIC): Compra mínima requerida.
 * `usage_limit` / `used_count` (INTEGER): Límites de uso global.
 * `max_uses_per_user` (INTEGER, DEFAULT 1): Límite máximo de usos del cupón por cada usuario individual. Se valida contra la tabla `coupon_usages`.
-* `user_id` (UUID, FK, Opcional): Cupón asignado exclusivamente a un usuario.
+* `user_id` (UUID, FK, Opcional): Cupón asignado exclusivamente a un usuario (exclusivity filter).
 * `active` (BOOLEAN): Estado del cupón.
 * **RLS:** Lectura pública para cupones activos cuya fecha de expiración no haya pasado.
+* **i18n:** Todos los textos de la UI de cupones (tarjetas públicas, tabla admin, formularios, contadores de usos globales y personales, etiquetas de exclusividad) se gestionan íntegramente a través del namespace `"coupon"` y `"admin.coupons"` en los archivos `messages/es.json` y `messages/en.json`.
 
 #### 4b. `coupon_usages`
 Registro de uso de cupones por usuario para controlar límites individuales.
@@ -607,13 +610,45 @@ El botón premium de **"Descargar PDF"** con micro-animaciones glow y diseño gl
 * **Administrador – Órdenes**: `/admin/ordenes` → Botón en el encabezado del modal de visualización de detalles de orden para los administradores.
 
 ### 4. Lógica Condicional: Dirección de Envío vs. Servicio Remoto
-Tanto la plantilla del PDF como las notificaciones de WhatsApp analizan el objeto JSONB `shipping_address` almacenado en la orden para determinar dinámicamente qué mostrar:
-* Si `shipping_address.service_type === "remote"`, el PDF imprime de forma destacada en color verde neón la leyenda **"SERVICIO REMOTO"**.
-* Si el servicio es presencial/a domicilio, imprime la dirección física estructurada completa (`address`, `city`, `state`, `zip`).
+Tanto la plantilla del PDF, las notificaciones de WhatsApp, la interfaz de cliente y el panel de administración analizan la propiedad `shipping_address.service_type` (con valor `"remote"` o `"on_site"`) para determinar dinámicamente el comportamiento y la visualización de la información:
+* **Cliente - Ticket de la Cita (`TicketClient.tsx`)**: Si es un servicio remoto, se oculta la sección de dirección física de envío, deshabilitando su edición. En su lugar, se renderiza un bloque de soporte interactivo con instrucciones de TeamViewer (incluyendo un enlace directo de descarga oficial de TeamViewer y un aviso para preparar el ID y la contraseña temporal).
+* **Administrador - Modales de Orden (`/admin/ordenes`)**: Los formularios de edición y visualización de detalles ocultan dinámicamente los campos de dirección de envío y muestran los detalles de conexión remota cuando se detecta el tipo de servicio remoto, manteniendo el panel ordenado y limpio.
+* **Comprobante en PDF (`TicketPDF.tsx`)**: En el bloque de dirección, si es un servicio remoto, imprime de forma destacada en color verde neón la leyenda **"SERVICIO REMOTO"**. En caso contrario, imprime la dirección física estructurada completa (`address`, `city`, `state`, `zip`).
 
 ---
 
-## 🔑 12. Flujo de Recuperación de Contraseña
+## 💳 12. Integración de Métodos de Pago y Simulación (PayPal & Mercado Pago)
+
+La plataforma soporta la activación y desactivación dinámica de métodos de pago tradicionales e integraciones virtuales de comercio electrónico:
+
+### 1. Configuración de Base de Datos (`payment_settings`)
+Las configuraciones se guardan en un único registro global (con ID = 1) en la tabla `payment_settings` que incluye los siguientes campos para controlar las pasarelas:
+* `accept_paypal` (BOOLEAN): Activa/Desactiva el botón de pago con PayPal.
+* `accept_mercadopago` (BOOLEAN): Activa/Desactiva el botón de pago con Mercado Pago.
+* `accept_cash` / `min_percentage` / `bank_name` / `account_holder` / `interbank_key`.
+
+### 2. Panel del Administrador (`/admin/cobros`)
+El panel de cobros cuenta con selectores de tipo switch para habilitar o deshabilitar de forma inmediata PayPal y Mercado Pago en la pasarela pública. Estos cambios actualizan la base de datos a través de `PUT /api/admin/payment-settings`.
+
+### 3. Pasarela de Pago Simulada (`/checkout`)
+* Se obtienen los estados activos de `/api/payment-settings`.
+* Si están activas las opciones, se muestran botones estilizados de alta fidelidad:
+  * **PayPal**: Botón amarillo corporativo. Al hacer clic, abre un flujo de pago simulado en ventana emergente (modal).
+  * **Mercado Pago**: Botón azul corporativo. Al hacer clic, abre un formulario flotante interactivo de ingreso de tarjeta simulado.
+* Una vez completado el pago simulado, la orden es confirmada guardando el método de pago correspondiente.
+
+---
+
+## 🇲🇽 13. Estandarización de Divisa (MXN)
+
+Toda la plataforma ha sido estandarizada para operar en Pesos Mexicanos. Se aplican las siguientes pautas visuales de forma estricta:
+* Todo precio o valor monetario (incluyendo subtotales, descuentos de cupones, recargos y totales de facturación) debe terminar de forma explícita con el sufijo `" MXN"` precedido por el símbolo de pesos (ejemplo: `"$1,250.00 MXN"`).
+* Esta consistencia se aplica globalmente tanto en componentes del catálogo de productos y paquetes (`ProductCard`, `BundleCard`), carrito de compras, resumen de checkout, panel de administración de órdenes y en el ticket PDF autogenerado.
+
+---
+
+
+## 🔑 14. Flujo de Recuperación de Contraseña
 
 El sistema proporciona un flujo completo de recuperación de contraseña integrado con Supabase Auth:
 
@@ -639,7 +674,7 @@ Indicador interactivo reutilizable (`src/components/PasswordStrength.tsx`) que e
 
 ---
 
-## 📜 13. Página de Términos y Condiciones
+## 📜 15. Página de Términos y Condiciones
 
 La página `/terminos` presenta un Aviso de Privacidad bilingüe (español/inglés) conforme a la **Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)** de México.
 
@@ -654,7 +689,7 @@ La página `/terminos` presenta un Aviso de Privacidad bilingüe (español/ingl�
 ---
 
 
-## 14. Entorno de Base de Datos de Depuración (Debug)
+## 🖥️ 16. Entorno de Base de Datos de Depuración (Debug)
 
 Para evitar modificar o corromper los datos del entorno de producción (`technofix-db`), hemos creado un proyecto de base de datos exclusivo para depuración: **`technofix-debug`**.
 
@@ -674,7 +709,55 @@ Para auditar la web en modo debug, actualiza tu archivo local `.env.local` con l
 
 ---
 
-## 📝 12. Convenciones y Buenas Prácticas de Código
+## 🦶 17. Footer Global Minimalista (`Footer.tsx`)
+
+El componente `src/components/Footer.tsx` es un footer limpio, completamente bilingüe, que se renderiza en la plantilla pública (`src/app/[locale]/(public)/layout.tsx`).
+
+### Contenido del Footer
+* **Copyright**: `© {año} TECHNOFIX. ALL RIGHTS RESERVED.` / `TODOS LOS DERECHOS RESERVADOS.`
+* **Términos de Uso**: Enlace localizado a `/terminos`.
+* **Política de Privacidad**: Enlace localizado a `/terminos` (misma página, sección de Aviso de Privacidad).
+* **Contacto**: Enlace `mailto:contacto@technofix.solutions`.
+
+> [!IMPORTANT]
+> **Regla de diseño**: El footer NO debe incluir el logo de TechnoFix ni duplicar los enlaces de navegación que ya contiene el Navbar (productos, cupones, etc.). Su único propósito es proporcionar información legal y de contacto.
+
+### i18n del Footer
+El componente usa `useLocale()` de `next-intl` para detectar el idioma activo y renderiza directamente cadenas bilingües en línea (sin namespace de traducción propio), ya que el contenido es mínimo y estático.
+
+---
+
+## 🔗 18. Política de Términos y Privacidad — Links en el Sitio
+
+Los textos **"Términos y Condiciones"** y **"Política de Privacidad"** deben ser siempre **enlaces clicables** a `/terminos` en cualquier punto del sitio donde aparezcan.
+
+### Implementación actual
+| Ubicación | Implementación |
+|---|---|
+| `src/components/Footer.tsx` | Links `<Link href="/terminos">` separados para Términos y Privacidad |
+| `src/app/[locale]/(public)/login/page.tsx` | Texto del disclaimer de login con `<Link href="/terminos">` para cada concepto |
+
+### Guía para nuevas páginas
+Al agregar cualquier formulario de registro o consentimiento, usa siempre el componente `<Link>` de `@/i18n/routing` (no `next/link`) para que los enlaces respeten el prefijo de idioma automáticamente:
+
+```tsx
+import { Link } from "@/i18n/routing";
+
+// Correcto:
+<Link href="/terminos" className="text-accent-mint hover:underline">
+  {isEn ? "Terms & Conditions" : "Términos y Condiciones"}
+</Link>
+```
+
+### Página `/terminos`
+La página `src/app/[locale]/(public)/terminos/page.tsx` contiene:
+1. **Aviso de Privacidad Integral** (LFPDPPP) — sin mención de facturación.
+2. **Términos y Condiciones de Servicio** — compromisos, pagos y garantías.
+3. **Seguridad de la Información** — RLS y cifrado SSL.
+
+---
+
+## 📝 18. Convenciones y Buenas Prácticas de Código
 
 Para mantener la base de código limpia y libre de fallos durante el desarrollo, respeta siempre las siguientes convenciones:
 

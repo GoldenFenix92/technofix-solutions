@@ -178,7 +178,13 @@
     "startsIn": "Comienza en",
     "expiresIn": "Expira en",
     "upcoming": "Próximamente",
-    "expired": "Expirado"
+    "expired": "Expirado",
+    "exclusive": "Exclusivo",
+    "globalAvailability": "Disponibilidad global:",
+    "remaining": "{count} restantes",
+    "yourUses": "Tus usos del cupón:",
+    "noLimit": " (sin límite)",
+    "max": "max"
   },
   "promo": {
     "title": "Promociones",
@@ -482,7 +488,14 @@
       "startsIn": "Comienza en",
       "expiresIn": "Expira en",
       "upcoming": "Próximamente",
-      "expired": "Expirado"
+      "expired": "Expirado",
+      "clientLimit": "Límite Cliente",
+      "globalUsageLimit": "Límite de usos globales",
+      "maxUsesPerClient": "Usos máx por cliente",
+      "exclusiveUser": "Usuario exclusivo (opcional)",
+      "public": "Público",
+      "usesMax": "{count} usos max",
+      "noLimitLabel": "Sin límite"
     },
     "bundles": {
       "title": "Paquetes",

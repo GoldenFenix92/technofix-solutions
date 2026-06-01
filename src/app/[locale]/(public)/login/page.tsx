@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { Mail, Lock, User, Phone } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -277,7 +277,29 @@ function LoginForm() {
       </button>
 
       <p className="text-text-secondary text-[10px] text-center mt-5 leading-normal uppercase font-semibold">
-        {locale === "en" ? "By continuing you accept our terms and conditions." : "Al continuar aceptas nuestros términos y condiciones."}
+        {locale === "en" ? (
+          <>
+            By continuing you accept our{" "}
+            <Link href="/terminos" className="text-accent-mint hover:underline">
+              Terms & Conditions
+            </Link>{" "}
+            and{" "}
+            <Link href="/terminos" className="text-accent-mint hover:underline">
+              Privacy Policy
+            </Link>.
+          </>
+        ) : (
+          <>
+            Al continuar aceptas nuestros{" "}
+            <Link href="/terminos" className="text-accent-mint hover:underline">
+              Términos y Condiciones
+            </Link>{" "}
+            y nuestra{" "}
+            <Link href="/terminos" className="text-accent-mint hover:underline">
+              Política de Privacidad
+            </Link>.
+          </>
+        )}
       </p>
         </>
       )}
