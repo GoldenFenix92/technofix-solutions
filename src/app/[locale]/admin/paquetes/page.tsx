@@ -11,6 +11,7 @@ import SlugField from "@/components/admin/SlugField";
 import { Plus, Edit, Trash2, Search, RefreshCw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
+import BundleExportCard from "@/components/admin/BundleExportCard";
 
 interface BundleItem {
   product_id: number;
@@ -335,6 +336,7 @@ export default function AdminPaquetes() {
                         <button onClick={() => openForm(bundle)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Edit size={16} className="text-accent-cyan" />
                         </button>
+                        <BundleExportCard bundle={bundle} />
                         <button onClick={() => setDeleteTarget(bundle)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Trash2 size={16} className="text-error" />
                         </button>
