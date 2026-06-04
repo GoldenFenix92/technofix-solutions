@@ -9,6 +9,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
 import { Plus, Edit, Trash2, Tag, Search, RefreshCw } from "lucide-react";
+import ProductExportCard from "@/components/admin/ProductExportCard";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -365,6 +366,7 @@ export default function AdminProductos() {
                         <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Edit size={16} className="text-accent-cyan" />
                         </button>
+                        <ProductExportCard product={product} />
                         <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Trash2 size={16} className="text-error" />
                         </button>
