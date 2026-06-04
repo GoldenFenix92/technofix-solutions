@@ -61,3 +61,6 @@ estructura.txt
 # antigravity agent runtime (no necesario en repo)
 .agents/
 skills-lock.json
+
+# opencode config local (contiene tokens MCP)
+opencode.json

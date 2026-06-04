@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { toPng } from "html-to-image";
 import Modal from "./Modal";
 import { ImageDown, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import QRCode from "qrcode";
 
 interface Variation {
   id: string;
@@ -44,6 +45,7 @@ export default function ProductExportCard({ product }: { product: Product }) {
   const [isOpen, setIsOpen] = useState(false);
   const [format, setFormat] = useState<ExportFormat>("9:16");
   const [exporting, setExporting] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const { addToast } = useToast();
 
@@ -56,6 +58,15 @@ export default function ProductExportCard({ product }: { product: Product }) {
     ? Math.round((1 - product.price / product.original_price) * 100)
     : 0;
   const imgSrc = product.image_url || "/images/placeholder-product-dark.webp";
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const origin = window.location.origin;
+    const url = `${origin}/productos/${product.slug}`;
+    QRCode.toDataURL(url, { width: 120, margin: 1, color: { dark: "#ffffff", light: "#00000000" } })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [isOpen, product.slug]);
 
   const handleExport = async () => {
     if (!cardRef.current) return;
@@ -143,8 +154,15 @@ export default function ProductExportCard({ product }: { product: Product }) {
                 </div>
 
                 {/* Mitad inferior: info */}
-                <div className="absolute bottom-0 left-0 right-0 flex flex-col justify-center px-10" style={{ height: "50%" }}>
-                  <div className="text-center space-y-2">
+                <div className="absolute bottom-0 left-0 right-0 flex flex-col px-10 pb-2" style={{ height: "50%" }}>
+                  {/* QR pegado a la imagen */}
+                  <div className="flex justify-center">
+                    {qrDataUrl && (
+                      <img src={qrDataUrl} alt="QR" className="w-[172px] h-[172px] rounded-lg shadow-[0_0_25px_8px_rgba(139,92,246,0.45)]" />
+                    )}
+                  </div>
+                  {/* Datos centrados en el espacio restante */}
+                  <div className="flex flex-col justify-center flex-1 text-center space-y-1.5">
                     {/* Nombre */}
                     <h2 className="text-[22px] font-bold leading-snug line-clamp-2 max-w-sm mx-auto" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                       {name}
@@ -170,14 +188,14 @@ export default function ProductExportCard({ product }: { product: Product }) {
                         </span>
                       )}
                       {categories.map((cat) => (
-                        <span key={cat} className="px-3 py-0.5 rounded-full bg-black/20 text-white/80 text-[10px] font-semibold uppercase tracking-wider border border-white/15 backdrop-blur-sm">
+                        <span key={cat} className="px-2.5 py-0.5 rounded-full bg-black/20 text-white/80 text-[10px] font-semibold uppercase tracking-wider border border-white/15 backdrop-blur-sm">
                           {cat}
                         </span>
                       ))}
                     </div>
 
                     {/* CTA */}
-                    <div className="pt-3">
+                    <div className="flex items-center justify-center gap-3 pt-2">
                       <span className="inline-block px-5 py-2 rounded-xl bg-accent-mint/90 text-slate-900 text-sm font-bold shadow-lg">
                         Disponible en TechnoFix Solutions
                       </span>
@@ -195,13 +213,18 @@ export default function ProductExportCard({ product }: { product: Product }) {
                   <img
                     src={imgSrc}
                     alt={name}
-                    className="w-[80%] h-[80%] object-cover rounded-2xl border-2 border-white/30 shadow-[0_0_40px_12px_rgba(52,211,153,0.4)]"
+                    className="w-[85%] h-[85%] object-cover rounded-2xl border-2 border-white/30 shadow-[0_0_40px_12px_rgba(52,211,153,0.4)]"
                   />
                 </div>
 
                 {/* Mitad derecha: info centrada */}
                 <div className="absolute top-0 right-0 bottom-0 flex flex-col items-center justify-center px-8" style={{ width: "50%" }}>
-                  <div className="text-center space-y-3 max-w-[200px]">
+                  <div className="text-center space-y-2.5 max-w-[220px]">
+                    {/* QR */}
+                    {qrDataUrl && (
+                      <img src={qrDataUrl} alt="QR" className="w-[172px] h-[172px] mx-auto rounded-lg shadow-[0_0_25px_8px_rgba(139,92,246,0.45)]" />
+                    )}
+
                     {/* Nombre */}
                     <h2 className="text-[20px] font-bold leading-snug line-clamp-2" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                       {name}
@@ -236,7 +259,7 @@ export default function ProductExportCard({ product }: { product: Product }) {
                     )}
 
                     {/* CTA */}
-                    <div className="flex justify-center pt-1">
+                    <div className="flex flex-col items-center gap-2 pt-1">
                       <span className="inline-block px-5 py-2.5 rounded-xl bg-accent-mint/90 text-slate-900 text-sm font-bold shadow-lg">
                         Disponible en TechnoFix Solutions
                       </span>
