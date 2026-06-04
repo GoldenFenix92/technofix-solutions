@@ -94,9 +94,38 @@ export async function DELETE(request: NextRequest) {
 
   if (!id) return NextResponse.json({ error: "ID de usuario requerido" }, { status: 400 });
 
-  // Eliminar de auth.users (el perfil se elimina en cascada)
-  const { error } = await supabase.auth.admin.deleteUser(id);
+  // Prevenir auto-eliminación
+  const { data: { user: currentUser } } = await supabase.auth.getUser();
+  if (currentUser?.id === id) {
+    return NextResponse.json({ error: "No puedes eliminarte a ti mismo" }, { status: 400 });
+  }
 
+  // 1. Eliminar referencias a auth.users.id (sin ON DELETE CASCADE en la BD)
+  const { error: errReads } = await supabase.from("notification_reads").delete().eq("user_id", id);
+  if (errReads) return NextResponse.json({ error: errReads.message }, { status: 500 });
+
+  const { error: errNotifs } = await supabase.from("notifications").delete().eq("user_id", id);
+  if (errNotifs) return NextResponse.json({ error: errNotifs.message }, { status: 500 });
+
+  const { error: errCoupons } = await supabase.from("coupons").delete().eq("user_id", id);
+  if (errCoupons) return NextResponse.json({ error: errCoupons.message }, { status: 500 });
+
+  // 2. Eliminar órdenes (order_items tiene ON DELETE CASCADE)
+  const { data: orders } = await supabase.from("orders").select("id").eq("user_id", id);
+  if (orders && orders.length > 0) {
+    const orderIds = orders.map((o) => o.id);
+    const { error: errItems } = await supabase.from("order_items").delete().in("order_id", orderIds);
+    if (errItems) return NextResponse.json({ error: errItems.message }, { status: 500 });
+    const { error: errOrders } = await supabase.from("orders").delete().eq("user_id", id);
+    if (errOrders) return NextResponse.json({ error: errOrders.message }, { status: 500 });
+  }
+
+  // 3. Eliminar perfil
+  const { error: errProfile } = await supabase.from("profiles").delete().eq("id", id);
+  if (errProfile) return NextResponse.json({ error: errProfile.message }, { status: 500 });
+
+  // 4. Eliminar de auth.users
+  const { error } = await supabase.auth.admin.deleteUser(id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({ success: true });
