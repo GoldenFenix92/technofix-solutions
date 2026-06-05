@@ -103,7 +103,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
             {t("backToCatalog")}
           </Link>
           <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary font-medium">
-            <Link href="/" className="hover:text-accent-mint transition-colors">Inicio</Link>
+            <Link href="/" className="hover:text-accent-mint transition-colors">{t("breadcrumbHome")}</Link>
             <span>/</span>
             <Link href="/servicios" className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
             <span>/</span>
@@ -127,7 +127,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
             <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 src={imageSrc}
-                alt={product.name_es}
+                alt={locale === "en" ? product.name_en || product.name_es : product.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
@@ -153,7 +153,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
                 ))}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-                {product.name_es}
+                {locale === "en" ? product.name_en || product.name_es : product.name_es}
               </h1>
               <div className="flex items-center gap-1 text-amber-500">
                 <Star size={16} className="fill-amber-500" />
@@ -199,7 +199,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
             {product.has_variations && product.variations && product.variations.length > 0 && (
               <div className="space-y-3 pt-4 border-t border-border-subtle/50">
                 <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
-                  {locale === "en" ? "Select variation:" : "Selecciona una variación:"}
+                  {locale === "en" ? "Select variation" : "Selecciona variación"}:
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -210,7 +210,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
                         : "border-border-subtle text-text-secondary hover:border-accent-cyan hover:text-text-primary"
                     }`}
                   >
-                    {locale === "en" ? "Standard (Base)" : "Estándar (Base)"}
+                    {locale === "en" ? "Standard" : "Estándar"}
                   </button>
                   {product.variations.map((v) => {
                     const price = v.price_modifier;

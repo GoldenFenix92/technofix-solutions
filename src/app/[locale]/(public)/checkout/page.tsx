@@ -266,7 +266,7 @@ export default function CheckoutPage() {
               <div className="rounded-2xl p-6 border border-accent-cyan/30 bg-accent-cyan/5 space-y-3 animate-in fade-in zoom-in duration-300">
                 <h3 className="text-base font-bold text-accent-cyan flex items-center gap-2">
                   <Globe size={18} />
-                  {locale === "en" ? "Remote Support via TeamViewer" : "Soporte Remoto a través de TeamViewer"}
+                  {t("remoteSupportTitle")}
                 </h3>
                 <p className="text-xs text-text-secondary leading-relaxed">
                   {locale === "en"
@@ -279,7 +279,7 @@ export default function CheckoutPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-xs font-semibold text-accent-cyan hover:underline"
                 >
-                  {locale === "en" ? "Download Official TeamViewer →" : "Descargar TeamViewer Oficial →"}
+                  {t("downloadTeamViewer")}
                 </a>
               </div>
             )}
@@ -401,7 +401,7 @@ export default function CheckoutPage() {
               }}
             />
 
-            {/* Método de pago */}
+            {/* t("paymentMethod") */}
             <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
               <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
                 <CreditCard size={20} className="text-accent-mint" />
@@ -420,7 +420,7 @@ export default function CheckoutPage() {
                       }`}
                     >
                       <Banknote size={24} className="mx-auto mb-2 text-accent-mint" />
-                      <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">Transferencia</p>
+                      <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">{t("transferLabel")}</p>
                       <p className="text-text-secondary text-[10px] mt-1">Mínimo {paymentSettings.min_percentage}%</p>
                     </button>
                     {paymentSettings.accept_cash && (
@@ -434,8 +434,8 @@ export default function CheckoutPage() {
                         }`}
                       >
                         <Banknote size={24} className="mx-auto mb-2 text-accent-magenta" />
-                        <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">Efectivo</p>
-                        <p className="text-text-secondary text-[10px] mt-1">50% anticipo</p>
+                        <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">{t("cashLabel")}</p>
+                        <p className="text-text-secondary text-[10px] mt-1">{t("fiftyPercentAdvance")}</p>
                       </button>
                     )}
                     {paymentSettings.accept_paypal && (
@@ -450,7 +450,7 @@ export default function CheckoutPage() {
                       >
                         <CreditCard size={24} className="mx-auto mb-2 text-blue-400" />
                         <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">PayPal</p>
-                        <p className="text-text-secondary text-[10px] mt-1">Pago Completo</p>
+                        <p className="text-text-secondary text-[10px] mt-1">{t("fullPayment")}</p>
                       </button>
                     )}
                     {paymentSettings.accept_mercadopago && (
@@ -465,7 +465,7 @@ export default function CheckoutPage() {
                       >
                         <CreditCard size={24} className="mx-auto mb-2 text-accent-cyan" />
                         <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">Mercado Pago</p>
-                        <p className="text-text-secondary text-[10px] mt-1">Tarjeta / Oxxo</p>
+                        <p className="text-text-secondary text-[10px] mt-1">{t("cardOxxo")}</p>
                       </button>
                     )}
                   </div>
@@ -488,7 +488,7 @@ export default function CheckoutPage() {
                   {paymentMethod === "cash" && (
                     <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-1">
                       <p className="text-text-primary font-semibold">Pago en Efectivo</p>
-                      <p className="text-text-secondary">Se requiere liquidar un anticipo del 50% en sitio al iniciar la labor técnica.</p>
+                      <p className="text-text-secondary">{t("cashInfo")}</p>
                       <p className="text-accent-mint font-bold mt-2">
                         Anticipo: ${(total * 0.5).toFixed(2)} MXN
                       </p>
@@ -499,7 +499,7 @@ export default function CheckoutPage() {
                     <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-2 border border-blue-500/30 bg-blue-500/5">
                       <p className="text-text-primary font-semibold text-blue-400">Pago en Línea vía PayPal</p>
                       <p className="text-text-secondary text-xs leading-relaxed">
-                        Serás redirigido de forma automática a la pasarela oficial de PayPal para concretar tu pago de manera 100% segura.
+                        {t("paypalInfo")}
                       </p>
                       <div className="py-1.5 px-3 bg-blue-500/10 text-blue-400 font-mono text-[10px] rounded border border-blue-500/20 w-fit">
                         PREPARADO: Simulando cobro total de ${total.toFixed(2)} MXN
@@ -511,7 +511,7 @@ export default function CheckoutPage() {
                     <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-2 border border-accent-cyan/30 bg-accent-cyan/5">
                       <p className="text-text-primary font-semibold text-accent-cyan">Pago en Línea con Mercado Pago</p>
                       <p className="text-text-secondary text-xs leading-relaxed">
-                        Paga con tarjetas de débito/crédito, transferencias bancarias o depósitos físicos (Oxxo).
+                        {t("mercadopagoInfo")}
                       </p>
                       <div className="py-1.5 px-3 bg-accent-cyan/10 text-accent-cyan font-mono text-[10px] rounded border border-accent-cyan/20 w-fit">
                         PREPARADO: Simulando cobro total de ${total.toFixed(2)} MXN
@@ -520,7 +520,7 @@ export default function CheckoutPage() {
                   )}
                 </>
               ) : (
-                <p className="text-text-secondary text-sm">Cargando configuración de pago...</p>
+                <p className="text-text-secondary text-sm">{t("loadingPayment")}</p>
               )}
             </div>
 
@@ -567,7 +567,7 @@ export default function CheckoutPage() {
                       <p className="text-sm text-text-primary line-clamp-1 font-semibold">{item.name}</p>
                       {item.selectedVariation && (
                         <p className="text-[10px] text-text-secondary font-semibold uppercase tracking-wider">
-                          Var: {locale === "en" ? item.selectedVariation.name_en : item.selectedVariation.name_es}
+                          {t("varLabel")} {locale === "en" ? item.selectedVariation.name_en : item.selectedVariation.name_es}
                         </p>
                       )}
                       <p className="text-xs text-text-secondary">

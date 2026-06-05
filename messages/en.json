@@ -39,7 +39,14 @@
     "removeFromFavorites": "Remove from favorites",
     "favorites": "Favorites",
     "noFavorites": "You have no favorite products.",
-    "goToExternalStore": "Go to store"
+    "goToExternalStore": "Go to store",
+    "loginPrompt": "Sign In",
+    "avatarAlt": "Avatar",
+    "languageEn": "EN",
+    "languageEs": "ES",
+    "menu": "Menu",
+    "adminHeading": "Admin",
+    "user": "User"
   },
   "auth": {
     "loginTitle": "Login",
@@ -56,7 +63,24 @@
     "registerSubmit": "Create Account",
     "processing": "Processing...",
     "logoutSuccess": "Session closed successfully",
-    "logoutError": "Error closing session"
+    "logoutError": "Error closing session",
+    "forgotPassword": "Forgot your password?",
+    "emailAlreadyRegistered": "This email address is already registered to another account.",
+    "phoneAlreadyRegistered": "This phone number is already registered to another account.",
+    "unexpectedError": "An unexpected error occurred while processing your request.",
+    "registrationSuccess": "Registration Successful!",
+    "registrationSuccessDesc": "We have sent a verification email to {email}. Please check your inbox and click the confirmation link before signing in.",
+    "goToLogin": "Go to Sign In",
+    "signInPrompt": "Sign in to your account",
+    "registerPrompt": "Create a new account",
+    "loginTab": "Sign In",
+    "registerTab": "Register",
+    "loginSubmitShort": "Sign In",
+    "createAccount": "Create Account",
+    "orContinueWith": "or continue with",
+    "termsAccept": "By continuing you accept our {terms} and {privacy}.",
+    "termsLink": "Terms & Conditions",
+    "privacyLink": "Privacy Policy"
   },
   "hero": {
     "title": "Welcome to TechnoFix Solutions",
@@ -85,7 +109,8 @@
     "close": "Close",
     "quantity": "Quantity:",
     "addToCart": "Add to Cart",
-    "outOfStock": "Out of Stock"
+    "outOfStock": "Out of Stock",
+    "breadcrumbHome": "Home"
   },
   "externalProduct": {
     "errorConnection": "Connection Error",
@@ -128,7 +153,8 @@
     "loadingBundles": "Loading bundles...",
     "viewDetails": "View Details",
     "addToCart": "Add to Cart",
-    "bannerDesc": "Get maximum performance at the best price by combining selected hardware in optimized kits."
+    "bannerDesc": "Get maximum performance at the best price by combining selected hardware in optimized kits.",
+    "breadcrumbHome": "Home"
   },
   "checkout": {
     "loading": "Loading...",
@@ -159,7 +185,31 @@
     "orderSuccess": "Order placed successfully!",
     "orderError": "Error processing order",
     "comments": "Comment",
-    "commentsPlaceholder": "Write your additional comment..."
+    "commentsPlaceholder": "Write your additional comment...",
+    "paymentMethod": "Payment Method",
+    "transferLabel": "Transfer",
+    "cashLabel": "Cash",
+    "paypalLabel": "PayPal",
+    "mercadopagoLabel": "Mercado Pago",
+    "minPercentage": "Min {percentage}%",
+    "fiftyPercentAdvance": "50% advance",
+    "fullPayment": "Full Payment",
+    "cardOxxo": "Card / Oxxo",
+    "transferInfo": "You must transfer at least {percentage}%:  MXN",
+    "transferDepositInfo": "* The {percentage}% deposit covers material purchases and secures service delivery.",
+    "cashInfo": "A 50% advance payment is required on-site at the start of the technical work.",
+    "cashAdvance": "Advance:  MXN",
+    "paypalInfo": "You will be automatically redirected to the official PayPal gateway to complete your payment 100% securely.",
+    "paypalPrepared": "READY: Simulating full charge of  MXN",
+    "mercadopagoInfo": "Pay with debit/credit cards, bank transfers or physical deposits (Oxxo).",
+    "mercadopagoPrepared": "READY: Simulating full charge of  MXN",
+    "loadingPayment": "Loading payment settings...",
+    "remoteSupportTitle": "Remote Support via TeamViewer",
+    "remoteSupportDesc": "To carry out the remote service, it is necessary to have TeamViewer installed on your device. If you do not have it yet, you can download it for free from the official site and install it before the appointment time.",
+    "downloadTeamViewer": "Download Official TeamViewer →",
+    "cancelled": "Order cancelled",
+    "varLabel": "Var:",
+    "mxn": "MXN"
   },
   "profile": {
     "title": "Security Profile",
@@ -192,7 +242,14 @@
     "passwordUpdated": "Password changed successfully",
     "passwordError": "Error updating password",
     "avatarUpdated": "Avatar image updated",
-    "avatarError": "Error uploading avatar"
+    "avatarError": "Error uploading avatar",
+    "duplicatePhone": "This phone number is already registered to another account.",
+    "backToStore": "Back to Store",
+    "saveImage": "Save WebP",
+    "savingImage": "Saving...",
+    "cropTitle": "Adjust Profile Image",
+    "cropInstructions": "Drag to position and use the slider below to adjust the size.",
+    "cropAlt": "To crop"
   },
   "coupon": {
     "title": "Available Coupons",
@@ -314,7 +371,24 @@
     "editCity": "City",
     "editState": "State",
     "editZip": "ZIP Code",
-    "quantity": "Quantity:"
+    "quantity": "Quantity:",
+    "retry": "Retry",
+    "orderNotFoundDesc": "We could not find the requested order.",
+    "hideSuccess": "Appointment hidden from history",
+    "modalPhone": "Phone",
+    "modalAddress": "Address",
+    "modalCity": "City",
+    "modalState": "State",
+    "modalZip": "ZIP Code",
+    "currentDate": "Current date: {date}",
+    "currentTime": "Current time: {time}",
+    "remoteSupportTitle": "Remote Support",
+    "remoteMode": "Mode: Remote Technical Support via TeamViewer",
+    "remoteDesc": "To carry out the remote service, it is essential to have TeamViewer installed on your device. You can download it for free below:",
+    "downloadTeamViewer": "Download Official TeamViewer →",
+    "varLabel": "Var:",
+    "errorLoading": "We could not load your appointments. Please try again.",
+    "unexpectedError": "An unexpected error occurred."
   },
   "notifications": {
     "title": "Notifications",
@@ -371,7 +445,15 @@
       "unlockMessage": "Enter the security key to access the database panel.",
       "unlock": "Unlock",
       "invalidKey": "Invalid or expired key",
-      "clear": "Clear"
+      "clear": "Clear",
+      "queryError": "Error executing query",
+      "connectionError": "Connection error",
+      "csvFilename": "result.csv",
+      "exportFilename": "export_{type}.sql",
+      "adminFilename": "admin_script.sql",
+      "exportSuccess": "Script generated successfully",
+      "copySuccess": "Copied to clipboard",
+      "generatingError": "Error generating script"
     },
     "keys": {
       "title": "Security Keys",
@@ -448,7 +530,7 @@
       "status": "Status",
       "actions": "Actions",
       "edit": "Edit",
-      "delete": "Deactivate",
+      "delete": "Delete",
       "editProduct": "Edit product",
       "newProductTitle": "New product",
       "cancel": "Cancel",
@@ -485,7 +567,23 @@
       "addVariation": "+ Add variation",
       "variationNameEs": "Name (ES)",
       "variationNameEn": "Name (EN)",
-      "priceModifier": "Price modifier (MXN)"
+      "priceModifier": "Price modifier (MXN)",
+      "categoriesLoading": "Loading categories...",
+      "noVariations": "No variations added yet.",
+      "tagSectionTitle": "Detail Tags (Optional - Default value if left empty)",
+      "shippingTagEs": "Shipping Tag (ES)",
+      "shippingTagEn": "Shipping Tag (EN)",
+      "warrantyTagEs": "Warranty Tag (ES)",
+      "warrantyTagEn": "Warranty Tag (EN)",
+      "returnTagEs": "Return Tag (ES)",
+      "returnTagEn": "Return Tag (EN)",
+      "shippingPlaceholderEs": "E.g: Fast Shipping",
+      "shippingPlaceholderEn": "E.g: Fast Shipping",
+      "warrantyPlaceholderEs": "E.g: Official Warranty",
+      "warrantyPlaceholderEn": "E.g: Official Warranty",
+      "returnPlaceholderEs": "E.g: 30-day Return",
+      "returnPlaceholderEn": "E.g: 30-day Return",
+      "unknown": "Unknown"
     },
     "externalProducts": {
       "title": "External Products",
@@ -624,7 +722,22 @@
       "deactivated": "Bundle deactivated successfully",
       "saveError": "Error saving bundle",
       "deleteError": "Error deactivating bundle",
-      "categoryField": "Category"
+      "categoryField": "Category",
+      "categoriesLoading": "Loading categories...",
+      "tagSectionTitle": "Detail Tags (Optional - Default value if left empty)",
+      "tag1Es": "Tag 1 (ES)",
+      "tag1En": "Tag 1 (EN)",
+      "tag2Es": "Tag 2 (ES)",
+      "tag2En": "Tag 2 (EN)",
+      "tag3Es": "Tag 3 (ES)",
+      "tag3En": "Tag 3 (EN)",
+      "tag1PlaceholderEs": "E.g: Best Price",
+      "tag1PlaceholderEn": "E.g: Best Price",
+      "tag2PlaceholderEs": "E.g: Premium Quality",
+      "tag2PlaceholderEn": "E.g: Premium Quality",
+      "tag3PlaceholderEs": "E.g: Exclusive Combo",
+      "tag3PlaceholderEn": "E.g: Exclusive Combo",
+      "unknown": "Unknown"
     },
     "orders": {
       "title": "Orders",
@@ -667,7 +780,15 @@
       "saveChanges": "Save changes",
       "saving": "Saving...",
       "orderUpdated": "Order updated",
-      "orderUpdateError": "Error saving"
+      "orderUpdateError": "Error saving",
+      "locationTitle": "Location / Mode",
+      "remoteService": "REMOTE SERVICE (TeamViewer)",
+      "confirmHide": "Hide this order from the panel? The order will remain in the database.",
+      "hiddenToast": "Order hidden",
+      "hideError": "Error hiding",
+      "connectionError": "Connection error",
+      "downloadPdf": "Download PDF",
+      "varLabel": "Var:"
     },
     "users": {
       "title": "Users",
@@ -724,7 +845,14 @@
       "accountHolder": "Account Holder",
       "interbankKey": "Interbank Key",
       "minPercentage": "Minimum percentage (%)",
-      "acceptCash": "Accept cash"
+      "acceptCash": "Accept cash",
+      "acceptPaypal": "Enable PayPal (Simulation)",
+      "acceptMercadoPago": "Enable Mercado Pago (Simulation)",
+      "saveSuccess": "Settings saved successfully",
+      "saveError": "Error saving settings",
+      "connectionError": "Connection error while saving",
+      "saving": "Saving...",
+      "save": "Save settings"
     },
     "notifications": {
       "title": "Notifications",
@@ -736,7 +864,11 @@
       "sentSuccess": "Notification sent to all users",
       "sentError": "Error sending",
       "titlePlaceholder": "New coupon available",
-      "messagePlaceholder": "Take advantage of 20% discount!"
+      "messagePlaceholder": "Take advantage of 20% discount!",
+      "validationError": "Fill in title and message",
+      "unknownError": "Unknown error",
+      "networkError": "Network or server error",
+      "connectionError": "Connection error"
     },
     "auditoria": {
       "title": "Image Audit",
@@ -754,6 +886,117 @@
       "deleteConfirm": "Are you sure you want to delete these files? This action cannot be undone.",
       "deleteSuccess": "Files deleted successfully",
       "deleteError": "Error deleting files"
+    },
+    "slugField": {
+      "label": "Slug",
+      "placeholder": "slug-del-producte",
+      "auto": "automatic"
+    },
+    "productExport": {
+      "title": "Export image",
+      "vertical": "9:16 Portrait",
+      "horizontal": "16:9 Landscape",
+      "exporting": "Exporting...",
+      "downloadPng": "Download PNG",
+      "available": "Available at TechnoFix Solutions",
+      "success": "Image exported successfully",
+      "error": "Error exporting image",
+      "tooltip": "Export image"
+    },
+    "layout": {
+      "adminHeader": "Admin"
     }
+  },
+  "footer": {
+    "copyright": "ALL RIGHTS RESERVED.",
+    "termsOfUse": "Terms of Use",
+    "privacyPolicy": "Privacy Policy",
+    "contact": "Contact"
+  },
+  "passwordStrength": {
+    "label": "Password Strength:",
+    "veryWeak": "Very weak",
+    "weak": "Weak",
+    "medium": "Medium",
+    "strong": "Strong",
+    "minChars": "At least 8 characters",
+    "uppercase": "At least one uppercase letter",
+    "number": "At least one number",
+    "special": "At least one special character (@$!%*?&)"
+  },
+  "appointmentPicker": {
+    "title": "Select date and time",
+    "date": "Date",
+    "availableSlots": "Available slots",
+    "loading": "Loading slots...",
+    "noSlots": "No available slots for this date",
+    "occupied": "Occupied"
+  },
+  "statusBadge": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "deleteConfirm": {
+    "title": "Confirm deletion",
+    "message": "This action is destructive. Are you sure you want to delete {item}?",
+    "instruction": "To confirm, please type {code} below:",
+    "label": "Type DELETE to continue",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "imageUpload": {
+    "change": "Change",
+    "uploading": "Optimizing and uploading...",
+    "dropHere": "Click to upload or drag and drop an image",
+    "resizeInfo": "Resized to 800×800 px and converted to WebP automatically",
+    "errorConvert": "Could not convert to WebP",
+    "errorLoad": "Error loading image",
+    "errorUpload": "Error uploading image",
+    "errorOnlyImages": "Only image files are allowed",
+    "errorMaxSize": "Image must be less than 10 MB",
+    "alt": "Product image"
+  },
+  "recovery": {
+    "title": "Recover Password",
+    "backToLogin": "Back to Login",
+    "checkEmail": "Check your email",
+    "checkEmailDesc": "We have sent a password reset link to {email}. If you don't receive it in a few minutes, check your spam folder.",
+    "description": "Enter your email address and we'll send you a link to reset your password.",
+    "sendLink": "Send Reset Link",
+    "sending": "Sending...",
+    "successToast": "Reset link sent to your email!",
+    "errorToast": "An unexpected error occurred",
+    "emailPlaceholder": "your@email.com",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "updatePassword": "Update Password",
+    "updating": "Updating...",
+    "resetTitle": "Reset Password",
+    "resetDesc": "Enter your new password below. Make sure it meets all the security requirements.",
+    "passwordUpdated": "Password Updated",
+    "passwordUpdatedDesc": "Your password has been changed successfully. Redirecting you to login...",
+    "successTitle": "Reset Password",
+    "passwordMismatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 8 characters",
+    "successUpdate": "Password updated successfully!"
+  },
+  "pages": {
+    "terms": {
+      "backToHome": "Back to Home",
+      "title": "Terms, Conditions & Privacy",
+      "subtitle": "Mexican Law Compliant (LFPDPPP)",
+      "privacySection": "Privacy Notice (Aviso de Privacidad)",
+      "termsSection": "Terms of Service",
+      "securitySection": "Data Security"
+    }
+  },
+  "portraitGuard": {
+    "message": "Rotate your device",
+    "description": "For a better experience, rotate your device to portrait mode."
+  },
+  "mobileDebug": {
+    "title": "Error Console",
+    "noErrors": "No errors",
+    "errors": "errors"
   }
 }

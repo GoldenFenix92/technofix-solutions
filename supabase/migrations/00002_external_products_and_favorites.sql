@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.external_products (
 
 ALTER TABLE public.external_products ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Productos externos visibles para todos" ON public.external_products;
 CREATE POLICY "Productos externos visibles para todos" ON public.external_products
   FOR SELECT USING (active = true);
 
@@ -34,11 +35,14 @@ CREATE TABLE IF NOT EXISTS public.favorites (
 
 ALTER TABLE public.favorites ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Ver favoritos propios" ON public.favorites;
 CREATE POLICY "Ver favoritos propios" ON public.favorites
   FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Insertar favorito propio" ON public.favorites;
 CREATE POLICY "Insertar favorito propio" ON public.favorites
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Eliminar favorito propio" ON public.favorites;
 CREATE POLICY "Eliminar favorito propio" ON public.favorites
   FOR DELETE USING (auth.uid() = user_id);

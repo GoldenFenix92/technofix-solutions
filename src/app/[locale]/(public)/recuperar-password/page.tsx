@@ -1,15 +1,14 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Mail, ArrowLeft, Send } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/context/ToastContext";
 
 export default function RecuperarPasswordPage() {
-  const locale = useLocale();
-  const isEn = locale === "en";
+  const t = useTranslations("recovery");
   const { addToast } = useToast();
   const supabase = createClient();
 
@@ -22,26 +21,18 @@ export default function RecuperarPasswordPage() {
     setLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/${locale}/reset-password`,
+        redirectTo: window.location.origin + "/auth/callback?next=/" + window.location.pathname.split("/")[1] + "/reset-password",
       });
 
       if (error) {
         addToast(error.message, "error");
       } else {
         setSent(true);
-        addToast(
-          isEn
-            ? "Reset link sent to your email!"
-            : "¡Enlace de restablecimiento enviado a tu correo!",
-          "success"
-        );
+        addToast(t("successToast"), "success");
       }
     } catch (err) {
       console.error(err);
-      addToast(
-        isEn ? "An unexpected error occurred" : "Ocurrió un error inesperado",
-        "error"
-      );
+      addToast(t("errorToast"), "error");
     } finally {
       setLoading(false);
     }
@@ -58,7 +49,7 @@ export default function RecuperarPasswordPage() {
           className="inline-flex items-center gap-2 text-text-secondary hover:text-accent-mint text-xs font-semibold uppercase tracking-wider group mb-6 transition-colors"
         >
           <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-          {isEn ? "Back to Login" : "Volver al Login"}
+          {t("backToLogin")}
         </Link>
 
         {sent ? (
@@ -67,23 +58,19 @@ export default function RecuperarPasswordPage() {
               <Mail size={32} />
             </div>
             <h3 className="text-xl font-bold font-mono text-text-primary uppercase tracking-wider">
-              {isEn ? "Check your email" : "Revisa tu correo"}
+              {t("checkEmail")}
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              {isEn
-                ? `We have sent a password reset link to ${email}. If you don't receive it in a few minutes, check your spam folder.`
-                : `Hemos enviado un enlace para restablecer tu contraseña a ${email}. Si no lo recibes en unos minutos, revisa tu carpeta de spam.`}
+              {t.rich("checkEmailDesc", { email })}
             </p>
           </div>
         ) : (
           <>
             <h2 className="text-2xl font-extrabold font-mono text-text-primary tracking-tight uppercase">
-              {isEn ? "Recover Password" : "Recuperar Contraseña"}
+              {t("title")}
             </h2>
             <p className="text-text-secondary text-xs mt-1 mb-6">
-              {isEn
-                ? "Enter your email address and we'll send you a link to reset your password."
-                : "Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña."}
+              {t("description")}
             </p>
 
             <form onSubmit={handleResetRequest} className="space-y-4">
@@ -94,7 +81,7 @@ export default function RecuperarPasswordPage() {
                 />
                 <input
                   type="email"
-                  placeholder="correo@ejemplo.com"
+                  placeholder={t("emailPlaceholder")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -108,11 +95,11 @@ export default function RecuperarPasswordPage() {
                 className="w-full flex items-center justify-center gap-2 py-3 bg-accent-mint text-bg-primary font-bold uppercase tracking-wider rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs"
               >
                 {loading ? (
-                  isEn ? "Sending..." : "Enviando..."
+                  t("sending")
                 ) : (
                   <>
                     <Send size={14} />
-                    {isEn ? "Send Reset Link" : "Enviar Enlace"}
+                    {t("sendLink")}
                   </>
                 )}
               </button>

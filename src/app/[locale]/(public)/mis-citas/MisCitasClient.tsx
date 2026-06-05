@@ -55,14 +55,14 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
 
       if (fetchError) {
         console.error("Error cargando citas:", fetchError);
-        setError("No pudimos cargar tus citas. Intenta de nuevo.");
+        setError(t("errorLoading") || "No pudimos cargar tus citas. Intenta de nuevo.");
         setCitas([]);
       } else {
         setCitas(data || []);
       }
     } catch (err) {
       console.error("Error inesperado en citas:", err);
-      setError("Ocurrió un error inesperado.");
+      setError(t("unexpectedError") || "Ocurrió un error inesperado.");
       setCitas([]);
     } finally {
       setFetching(false);
@@ -75,7 +75,7 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
       .update({ hidden_by_user: true })
       .eq("id", orderId);
     if (!res.error) {
-      addToast("Cita ocultada del historial", "success");
+      addToast(t("hideSuccess"), "success");
       fetchCitas();
     }
   };
@@ -164,7 +164,7 @@ Estado: ${updatedOrder.status}
           onClick={fetchCitas}
           className="px-6 py-2 bg-accent-mint text-bg-primary rounded-xl hover:shadow-neon-mint transition-all font-bold"
         >
-          {t("retry") || "Reintentar"}
+          {t("retry")}
         </button>
       </div>
     );
@@ -249,7 +249,7 @@ Estado: ${updatedOrder.status}
                       rel="noopener noreferrer"
                       className="px-3 py-2 bg-accent-mint/10 text-accent-mint rounded-xl hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1"
                     >
-                      <Download size={14} /> {t("downloadPDF") || "Descargar PDF"}
+                      <Download size={14} /> {t("downloadPDF")}
                     </a>
                     <button
                       onClick={() => openReschedule(cita)}
@@ -285,13 +285,13 @@ Estado: ${updatedOrder.status}
             <>
               <div className="bg-bg-primary rounded-xl p-3 text-sm space-y-1">
                 <p className="text-text-secondary">
-                  Fecha actual:{" "}
+                  {t("currentDate")} {" "}
                   {new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString(
                     "es-MX"
                   )}
                 </p>
                 <p className="text-text-secondary">
-                  Horario actual: {selectedOrder.appointment_time}
+                  {t("currentTime", { time: selectedOrder.appointment_time })}
                 </p>
               </div>
               <AppointmentPicker
@@ -306,31 +306,31 @@ Estado: ${updatedOrder.status}
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
-                  label="Teléfono"
+                  label={t("modalPhone")}
                   name="phone"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
                 />
                 <FormField
-                  label="Dirección"
+                  label={t("modalAddress")}
                   name="address"
                   value={editAddress}
                   onChange={(e) => setEditAddress(e.target.value)}
                 />
                 <FormField
-                  label="Ciudad"
+                  label={t("modalCity")}
                   name="city"
                   value={editCity}
                   onChange={(e) => setEditCity(e.target.value)}
                 />
                 <FormField
-                  label="Estado"
+                  label={t("modalState")}
                   name="state"
                   value={editState}
                   onChange={(e) => setEditState(e.target.value)}
                 />
                 <FormField
-                  label="Código Postal"
+                  label={t("modalZip")}
                   name="zip"
                   value={editZip}
                   onChange={(e) => setEditZip(e.target.value)}

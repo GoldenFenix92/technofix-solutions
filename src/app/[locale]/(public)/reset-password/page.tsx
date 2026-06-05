@@ -1,16 +1,15 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Lock, ArrowRight, ShieldAlert } from "lucide-react";
+import { Lock, ArrowRight } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import PasswordStrength from "@/components/PasswordStrength";
 
 export default function ResetPasswordPage() {
-  const locale = useLocale();
-  const isEn = locale === "en";
+  const t = useTranslations("recovery");
   const { addToast } = useToast();
   const router = useRouter();
   const supabase = createClient();
@@ -24,18 +23,12 @@ export default function ResetPasswordPage() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      addToast(
-        isEn ? "Passwords do not match" : "Las contraseñas no coinciden",
-        "warning"
-      );
+      addToast(t("passwordMismatch"), "warning");
       return;
     }
 
     if (password.length < 8) {
-      addToast(
-        isEn ? "Password must be at least 8 characters" : "La contraseña debe tener al menos 8 caracteres",
-        "warning"
-      );
+      addToast(t("passwordTooShort"), "warning");
       return;
     }
 
@@ -49,20 +42,14 @@ export default function ResetPasswordPage() {
         addToast(error.message, "error");
       } else {
         setSuccess(true);
-        addToast(
-          isEn ? "Password updated successfully!" : "¡Contraseña actualizada con éxito!",
-          "success"
-        );
+        addToast(t("successUpdate"), "success");
         setTimeout(() => {
           router.push("/login");
         }, 3000);
       }
     } catch (err) {
       console.error(err);
-      addToast(
-        isEn ? "An unexpected error occurred" : "Ocurrió un error inesperado",
-        "error"
-      );
+      addToast(t("errorToast"), "error");
     } finally {
       setLoading(false);
     }
@@ -80,23 +67,19 @@ export default function ResetPasswordPage() {
               <Lock size={32} />
             </div>
             <h3 className="text-xl font-bold font-mono text-text-primary uppercase tracking-wider">
-              {isEn ? "Password Updated" : "Contraseña Actualizada"}
+              {t("passwordUpdated")}
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              {isEn
-                ? "Your password has been changed successfully. Redirecting you to login..."
-                : "Tu contraseña ha sido cambiada con éxito. Redirigiéndote al login..."}
+              {t("passwordUpdatedDesc")}
             </p>
           </div>
         ) : (
           <>
             <h2 className="text-2xl font-extrabold font-mono text-text-primary tracking-tight uppercase">
-              {isEn ? "Reset Password" : "Restablecer Contraseña"}
+              {t("resetTitle")}
             </h2>
             <p className="text-text-secondary text-xs mt-1 mb-6">
-              {isEn
-                ? "Enter your new password below. Make sure it meets all the security requirements."
-                : "Ingresa tu nueva contraseña a continuación. Asegúrate de cumplir con los requisitos de seguridad."}
+              {t("resetDesc")}
             </p>
 
             <form onSubmit={handleResetPassword} className="space-y-4">
@@ -107,7 +90,7 @@ export default function ResetPasswordPage() {
                 />
                 <input
                   type="password"
-                  placeholder={isEn ? "New Password" : "Nueva Contraseña"}
+                  placeholder={t("newPassword")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -122,7 +105,7 @@ export default function ResetPasswordPage() {
                 />
                 <input
                   type="password"
-                  placeholder={isEn ? "Confirm Password" : "Confirmar Contraseña"}
+                  placeholder={t("confirmPassword")}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -130,18 +113,16 @@ export default function ResetPasswordPage() {
                 />
               </div>
 
-              <PasswordStrength password={password} locale={locale} />
+              <PasswordStrength password={password} />
 
               <button
                 type="submit"
                 disabled={loading || !password || !confirmPassword}
                 className="w-full flex items-center justify-center gap-2 py-3 bg-accent-mint text-bg-primary font-bold uppercase tracking-wider rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs"
               >
-                {loading ? (
-                  isEn ? "Updating..." : "Actualizando..."
-                ) : (
+                {loading ? t("updating") : (
                   <>
-                    {isEn ? "Update Password" : "Restablecer"}
+                    {t("updatePassword")}
                     <ArrowRight size={14} />
                   </>
                 )}

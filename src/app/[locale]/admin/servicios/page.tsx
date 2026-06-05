@@ -144,7 +144,7 @@ export default function AdminServicios() {
       addToast(editingProduct ? t("updated") : t("created"), "success");
     } else {
       const err = await res.json();
-      addToast(`${t("saveError")}: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("saveError")}: ${err.error || t("unknown")}`, "error");
     }
     setLoading(false);
   };
@@ -162,7 +162,7 @@ export default function AdminServicios() {
       addToast(t("deactivated"), "info");
     } else {
       const err = await res.json();
-      addToast(`${t("deleteError")}: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("deleteError")}: ${err.error || t("unknown")}`, "error");
     }
   };
 
@@ -254,7 +254,7 @@ export default function AdminServicios() {
       addToast(t("categoryCreated"), "success");
     } else {
       const err = await res.json();
-      addToast(`${t("categoryError")}: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("categoryError")}: ${err.error || t("unknown")}`, "error");
     }
     setCategoryLoading(false);
   };
@@ -423,7 +423,7 @@ export default function AdminServicios() {
                   );
                 })}
                 {categories.length === 0 && (
-                  <span className="text-xs text-text-secondary/40 font-mono">Cargando categorías...</span>
+                  <span className="text-xs text-text-secondary/40 font-mono">{t("categoriesLoading")}</span>
                 )}
               </div>
             </div>
@@ -458,7 +458,7 @@ export default function AdminServicios() {
               </div>
               
               {(form.variations || []).length === 0 ? (
-                <p className="text-xs text-text-secondary italic">No se han agregado variaciones aún.</p>
+                <p className="text-xs text-text-secondary italic">{t("noVariations")}</p>
               ) : (
                 <div className="space-y-3">
                   {(form.variations || []).map((v) => (
@@ -518,19 +518,19 @@ export default function AdminServicios() {
           {/* Tags Inferiores de Detalles */}
           <div className="border border-border-subtle rounded-xl p-4 bg-bg-primary/30 space-y-4">
             <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
-              Tags del Detalle (Opcional - Valor estándar por defecto si se deja vacío)
+              {t("tagSectionTitle")}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField label="Envío Tag (ES)" name="tag_shipping_es" value={form.tag_shipping_es} onChange={handleChange} placeholder="Ej: Envío rápido" />
-              <FormField label="Envío Tag (EN)" name="tag_shipping_en" value={form.tag_shipping_en} onChange={handleChange} placeholder="Ej: Fast Shipping" />
+              <FormField label={t("shippingTagEs")} name="tag_shipping_es" value={form.tag_shipping_es} onChange={handleChange} placeholder={t("shippingPlaceholderEs")} />
+              <FormField label={t("shippingTagEn")} name="tag_shipping_en" value={form.tag_shipping_en} onChange={handleChange} placeholder={t("shippingPlaceholderEn")} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField label="Garantía Tag (ES)" name="tag_warranty_es" value={form.tag_warranty_es} onChange={handleChange} placeholder="Ej: Garantía oficial" />
-              <FormField label="Garantía Tag (EN)" name="tag_warranty_en" value={form.tag_warranty_en} onChange={handleChange} placeholder="Ej: Official Warranty" />
+              <FormField label={t("warrantyTagEs")} name="tag_warranty_es" value={form.tag_warranty_es} onChange={handleChange} placeholder={t("warrantyPlaceholderEs")} />
+              <FormField label={t("warrantyTagEn")} name="tag_warranty_en" value={form.tag_warranty_en} onChange={handleChange} placeholder={t("warrantyPlaceholderEn")} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField label="Devolución Tag (ES)" name="tag_return_es" value={form.tag_return_es} onChange={handleChange} placeholder="Ej: Devolución en 30 días" />
-              <FormField label="Devolución Tag (EN)" name="tag_return_en" value={form.tag_return_en} onChange={handleChange} placeholder="Ej: 30-day Return" />
+              <FormField label={t("returnTagEs")} name="tag_return_es" value={form.tag_return_es} onChange={handleChange} placeholder={t("returnPlaceholderEs")} />
+              <FormField label={t("returnTagEn")} name="tag_return_en" value={form.tag_return_en} onChange={handleChange} placeholder={t("returnPlaceholderEn")} />
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import { useTranslations } from "next-intl";
 
 interface SlugFieldProps {
   label?: string;
@@ -12,27 +13,25 @@ interface SlugFieldProps {
 }
 
 export default function SlugField({
-  label = "Slug",
+  label,
   value,
   onChange,
   sourceName,
   required = true,
-  placeholder = "slug-del-producto",
+  placeholder,
 }: SlugFieldProps) {
+  const t = useTranslations("admin.slugField");
   const [isManual, setIsManual] = useState(false);
   const onChangeRef = useRef(onChange);
 
-  // Mantener actualizada la referencia de onChange sin provocar re-renders
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
-  // Función estable que no cambia en cada render
   const stableOnChange = useCallback((newValue: string) => {
     onChangeRef.current(newValue);
   }, []);
 
-  // Efecto para la generación automática del slug
   useEffect(() => {
     if (!isManual && sourceName) {
       const generated = sourceName
@@ -44,7 +43,7 @@ export default function SlugField({
         .replace(/^-|-$/g, "");
       stableOnChange(generated);
     }
-  }, [sourceName, isManual, stableOnChange]); // onChange NO está en las dependencias
+  }, [sourceName, isManual, stableOnChange]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setIsManual(true);
@@ -54,18 +53,18 @@ export default function SlugField({
   return (
     <div>
       <label className="block text-sm font-medium text-text-secondary mb-1">
-        {label} {required && <span className="text-error">*</span>}
+        {label || t("label")} {required && <span className="text-error">*</span>}
       </label>
       <div className="flex items-center gap-2">
         <input
           type="text"
           value={value}
           onChange={handleChange}
-          placeholder={placeholder}
+          placeholder={placeholder || t("placeholder")}
           className="flex-1 bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 px-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
         />
         {sourceName && !isManual && (
-          <span className="text-xs text-accent-cyan">automático</span>
+          <span className="text-xs text-accent-cyan">{t("auto")}</span>
         )}
       </div>
     </div>

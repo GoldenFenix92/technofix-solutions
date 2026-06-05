@@ -62,7 +62,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
         }
 
         if (existingPhone) {
-          addToast("Este número de teléfono ya está registrado en otra cuenta.", "error");
+          addToast(t("duplicatePhone"), "error");
           setSaving(false);
           return;
         }
@@ -85,7 +85,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
       }
     } catch (err) {
       console.error("Error al guardar perfil:", err);
-      addToast(t("updateError") || "Error al actualizar", "error");
+      addToast(t("updateError"), "error");
     } finally {
       setSaving(false);
     }
@@ -273,7 +273,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
         <Link
           href="/"
           className="p-2 rounded-full hover:bg-bg-secondary text-text-secondary hover:text-accent-mint transition-colors"
-          title="Volver a la tienda"
+          title={t("backToStore")}
         >
           <ArrowLeft size={24} />
         </Link>
@@ -468,7 +468,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
       <Modal
         isOpen={showCropModal}
         onClose={() => setShowCropModal(false)}
-        title="Ajustar Imagen de Perfil"
+        title={t("cropTitle")}
         size="sm"
       >
         <div className="flex flex-col items-center gap-6 py-2">
@@ -492,7 +492,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
               <img
                 ref={imageRef}
                 src={imageSrc}
-                alt="Para recortar"
+                alt={t("cropAlt")}
                 className="max-w-none absolute origin-center pointer-events-none select-none transition-transform duration-75"
                 style={{
                   transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
@@ -542,7 +542,7 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
               disabled={saving}
               className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all disabled:opacity-50 text-sm flex items-center gap-1 cursor-pointer"
             >
-              <Check size={16} /> {saving ? "Guardando..." : "Guardar WebP"}
+              <Check size={16} /> {saving ? t("savingImage") : t("saveImage")}
             </button>
           </div>
         </div>

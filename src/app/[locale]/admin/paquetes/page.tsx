@@ -145,7 +145,7 @@ export default function AdminPaquetes() {
       addToast(editingBundle ? t("updated") : t("created"), "success");
     } else {
       const err = await res.json();
-      addToast(`${t("saveError")}: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("saveError")}: ${err.error || t("unknown")}`, "error");
     }
     setLoading(false);
   };
@@ -163,7 +163,7 @@ export default function AdminPaquetes() {
       addToast(t("deactivated"), "info");
     } else {
       const err = await res.json();
-      addToast(`${t("deleteError")}: ${err.error || "Desconocido"}`, "error");
+      addToast(`${t("deleteError")}: ${err.error || t("unknown")}`, "error");
     }
   };
 
@@ -393,7 +393,7 @@ export default function AdminPaquetes() {
                 );
               })}
               {categories.length === 0 && (
-                <span className="text-xs text-text-secondary/40 font-mono">Cargando categorías...</span>
+                <span className="text-xs text-text-secondary/40 font-mono">{t("categoriesLoading")}</span>
               )}
             </div>
           </div>
@@ -440,19 +440,19 @@ export default function AdminPaquetes() {
           {/* Tags Inferiores de Detalles (Paquetes) */}
           <div className="border border-border-subtle rounded-xl p-4 bg-bg-primary/30 space-y-4">
             <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
-              Tags del Detalle (Opcional - Valor estándar por defecto si se deja vacío)
+              {t("tagSectionTitle")}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField label="Tag 1 (ES)" name="tag_label_1_es" value={form.tag_label_1_es} onChange={handleChange} placeholder="Ej: Mejor Precio" />
-              <FormField label="Tag 1 (EN)" name="tag_label_1_en" value={form.tag_label_1_en} onChange={handleChange} placeholder="Ej: Best Price" />
+              <FormField label={t("tag1Es")} name="tag_label_1_es" value={form.tag_label_1_es} onChange={handleChange} placeholder={t("tag1PlaceholderEs")} />
+              <FormField label={t("tag1En")} name="tag_label_1_en" value={form.tag_label_1_en} onChange={handleChange} placeholder={t("tag1PlaceholderEn")} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField label="Tag 2 (ES)" name="tag_label_2_es" value={form.tag_label_2_es} onChange={handleChange} placeholder="Ej: Calidad Premium" />
-              <FormField label="Tag 2 (EN)" name="tag_label_2_en" value={form.tag_label_2_en} onChange={handleChange} placeholder="Ej: Premium Quality" />
+              <FormField label={t("tag2Es")} name="tag_label_2_es" value={form.tag_label_2_es} onChange={handleChange} placeholder={t("tag2PlaceholderEs")} />
+              <FormField label={t("tag2En")} name="tag_label_2_en" value={form.tag_label_2_en} onChange={handleChange} placeholder={t("tag2PlaceholderEn")} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField label="Tag 3 (ES)" name="tag_label_3_es" value={form.tag_label_3_es} onChange={handleChange} placeholder="Ej: Combo Exclusivo" />
-              <FormField label="Tag 3 (EN)" name="tag_label_3_en" value={form.tag_label_3_en} onChange={handleChange} placeholder="Ej: Exclusive Combo" />
+              <FormField label={t("tag3Es")} name="tag_label_3_es" value={form.tag_label_3_es} onChange={handleChange} placeholder={t("tag3PlaceholderEs")} />
+              <FormField label={t("tag3En")} name="tag_label_3_en" value={form.tag_label_3_en} onChange={handleChange} placeholder={t("tag3PlaceholderEn")} />
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

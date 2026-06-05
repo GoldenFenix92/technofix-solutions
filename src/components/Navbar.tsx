@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useRef } from "react";
 import { useTheme } from "@/context/ThemeContext";
@@ -61,7 +61,7 @@ export default function Navbar() {
     { href: "/mis-citas", label: t("misCitas") },
   ];
 
-  const displayName = fullName || (locale === "es" ? "Usuario" : "User");
+  const displayName = fullName || (locale === "es" ? t("usuario") : t("user"));
 
   return (
     <>
@@ -97,7 +97,7 @@ export default function Navbar() {
             <button onClick={switchLanguage} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
               <Globe size={20} className="text-text-secondary" />
               <span className="text-[10px] font-bold uppercase text-text-secondary hidden lg:inline">
-                {locale === "es" ? "EN" : "ES"}
+                {locale === "es" ? t("languageEn") : t("languageEs")}
               </span>
             </button>
             <button onClick={toggleTheme} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
@@ -123,7 +123,7 @@ export default function Navbar() {
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
-                      alt="Avatar"
+                      alt={t("avatarAlt")}
                       className="w-5 h-5 rounded-full object-cover border border-accent-mint shadow-[0_0_8px_var(--accent-mint-glow)]"
                     />
                   ) : (
@@ -189,7 +189,7 @@ export default function Navbar() {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg hover:bg-bg-elevated transition-colors"
-              aria-label="Menú"
+              aria-label={t("menu")}
             >
               {mobileMenuOpen ? <X size={22} className="text-text-secondary" /> : <Menu size={22} className="text-text-secondary" />}
             </button>
@@ -243,7 +243,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <button onClick={switchLanguage} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
                     <Globe size={18} className="text-text-secondary" />
-                    <span className="text-xs font-bold uppercase text-text-secondary">{locale === "es" ? "EN" : "ES"}</span>
+                    <span className="text-xs font-bold uppercase text-text-secondary">{locale === "es" ? t("languageEn") : t("languageEs")}</span>
                   </button>
                   <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
                     {theme === "dark" ? <Sun size={18} className="text-text-secondary" /> : <Moon size={18} className="text-text-secondary" />}
@@ -251,7 +251,7 @@ export default function Navbar() {
                 </div>
                 {!user && (
                   <button onClick={() => { setShowAuthModal(true); setMobileMenuOpen(false); }} className="text-sm text-accent-mint font-medium">
-                    Iniciar sesión
+                    {t("loginPrompt")}
                   </button>
                 )}
               </div>

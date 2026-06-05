@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 interface Slot {
   id: number;
@@ -23,6 +24,7 @@ export default function AppointmentPicker({
   initialDate,
   initialTime,
 }: AppointmentPickerProps) {
+  const t = useTranslations("appointmentPicker");
   const [selectedDate, setSelectedDate] = useState(initialDate || "");
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(false);
@@ -39,7 +41,6 @@ export default function AppointmentPicker({
     }
   }, [selectedSlotId]);
 
-  // Si hay initialDate, forzamos la carga inicial
   useEffect(() => {
     if (initialDate) {
       setSelectedDate(initialDate);
@@ -50,16 +51,14 @@ export default function AppointmentPicker({
     setLoading(true);
     try {
       const [year, month] = date.split("-");
-      // Obtener slots activos configurados por el admin
-      const resSlots = await fetch(`/api/admin/appointments?year=${year}&month=${month}`);
+      const resSlots = await fetch("/api/admin/appointments?year=" + year + "&month=" + month);
       let daySlots: Slot[] = [];
       if (resSlots.ok) {
         const data = await resSlots.json();
         daySlots = data.filter((s: Slot) => s.date === date && s.is_active);
       }
 
-      // Obtener slots ocupados por órdenes no canceladas
-      const resOccupied = await fetch(`/api/appointments/occupied?date=${date}`);
+      const resOccupied = await fetch("/api/appointments/occupied?date=" + date);
       let occupiedIds: number[] = [];
       if (resOccupied.ok) {
         occupiedIds = await resOccupied.json();
@@ -67,15 +66,14 @@ export default function AppointmentPicker({
 
       setOccupiedSlotIds(new Set(occupiedIds));
 
-      // Si no hay slots configurados, generamos slots por defecto cada 2 horas (8-10, 10-12, ... 18-20)
       if (daySlots.length === 0) {
         const defaultSlots: Slot[] = [];
         for (let hour = 8; hour < 20; hour += 2) {
           defaultSlots.push({
             id: -(hour),
             date,
-            start_time: `${hour.toString().padStart(2, "0")}:00`,
-            end_time: `${(hour + 2).toString().padStart(2, "0")}:00`,
+            start_time: hour.toString().padStart(2, "0") + ":00",
+            end_time: (hour + 2).toString().padStart(2, "0") + ":00",
             is_active: true,
           });
         }
@@ -102,14 +100,14 @@ export default function AppointmentPicker({
   const handleSelectSlot = (slot: Slot) => {
     if (occupiedSlotIds.has(slot.id)) return;
     setInternalSelected(slot.id);
-    onSelect(slot.id, slot.date, `${formatTime(slot.start_time)} - ${formatTime(slot.end_time)}`);
+    onSelect(slot.id, slot.date, formatTime(slot.start_time) + " - " + formatTime(slot.end_time));
   };
 
   return (
     <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle">
-      <h2 className="text-lg font-semibold text-text-primary mb-4">Selecciona fecha y hora</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-4">{t("title")}</h2>
       <div className="mb-4">
-        <label className="block text-sm text-text-secondary mb-1">Fecha</label>
+        <label className="block text-sm text-text-secondary mb-1">{t("date")}</label>
         <input
           type="date"
           min={today}
@@ -120,11 +118,11 @@ export default function AppointmentPicker({
       </div>
       {selectedDate && (
         <div>
-          <label className="block text-sm text-text-secondary mb-2">Horarios disponibles</label>
+          <label className="block text-sm text-text-secondary mb-2">{t("availableSlots")}</label>
           {loading ? (
-            <p className="text-sm text-text-secondary">Cargando horarios...</p>
+            <p className="text-sm text-text-secondary">{t("loading")}</p>
           ) : slots.length === 0 ? (
-            <p className="text-sm text-accent-mint">No hay horarios disponibles para esta fecha</p>
+            <p className="text-sm text-accent-mint">{t("noSlots")}</p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {slots.map((slot) => {
@@ -135,17 +133,16 @@ export default function AppointmentPicker({
                     type="button"
                     disabled={isOccupied}
                     onClick={() => handleSelectSlot(slot)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      isOccupied
+                    className={"px-3 py-2 rounded-xl text-xs font-semibold transition-all " +
+                      (isOccupied
                         ? "bg-bg-primary border border-border-subtle text-text-secondary/40 cursor-not-allowed"
                         : internalSelected === slot.id
                         ? "bg-accent-mint text-bg-primary shadow-neon-mint"
-                        : "bg-bg-primary border border-border-subtle text-text-primary hover:border-accent-mint"
-                    }`}
+                        : "bg-bg-primary border border-border-subtle text-text-primary hover:border-accent-mint")}
                   >
                     {formatTime(slot.start_time)} - {formatTime(slot.end_time)}
                     {isOccupied && (
-                      <span className="block text-[10px] text-error/70 mt-0.5">Ocupado</span>
+                      <span className="block text-[10px] text-error/70 mt-0.5">{t("occupied")}</span>
                     )}
                   </button>
                 );

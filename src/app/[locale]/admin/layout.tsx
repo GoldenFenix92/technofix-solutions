@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -35,21 +35,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const locale = useLocale();
   const { user, signOut, fullName } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const displayName = fullName || (locale === "es" ? "Usuario" : "User");
+  const tCommon = useTranslations("common");
+  const t = useTranslations("admin.sidebar");
+  const displayName = fullName || (locale === "es" ? tCommon("usuario") : tCommon("user"));
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const t = useTranslations("admin.sidebar");
 
   const handleLanguageToggle = () => {
     const nextLocale = locale === "es" ? "en" : "es";
-    let cleanPath = pathname.replace(`/${locale}`, "");
+    let cleanPath = pathname.replace("/" + locale, "");
     if (!cleanPath.startsWith("/")) cleanPath = "/" + cleanPath;
-    router.push(`/${nextLocale}${cleanPath}`);
+    router.push("/" + nextLocale + cleanPath);
   };
 
   const isActiveLink = useCallback(
     (itemHref: string) => {
-      const pathWithoutLocale = pathname.replace(`/${locale}`, "") || "/";
+      const pathWithoutLocale = pathname.replace("/" + locale, "") || "/";
       const normalizedPath = pathWithoutLocale.replace(/\/$/, "");
       const normalizedHref = itemHref.replace(/\/$/, "");
       if (itemHref === "/admin") return normalizedPath === "/admin";
@@ -58,21 +59,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     [pathname, locale]
   );
 
-  // Atajo secreto para abrir /admin/keys (Ctrl + Alt + K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.altKey && e.key === 'k') {
+      if (e.ctrlKey && e.altKey && e.key === "k") {
         e.preventDefault();
-        router.push(`/${locale}/admin/keys`);
+        router.push("/" + locale + "/admin/keys");
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [locale, router]);
 
   return (
     <div className="flex h-screen overflow-hidden">
-      {/* Overlay móvil */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
@@ -80,15 +79,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         />
       )}
 
-      {/* Sidebar fijo: w-64 en mobile cuando abierto, w-56 en md, w-64 en lg */}
       <aside
-        className={`w-64 md:w-56 lg:w-64 bg-bg-secondary border-r border-border-subtle flex flex-col fixed md:relative inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } md:translate-x-0 md:flex`}
+        className={"w-64 md:w-56 lg:w-64 bg-bg-secondary border-r border-border-subtle flex flex-col fixed md:relative inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out " +
+          (sidebarOpen ? "translate-x-0" : "-translate-x-full") + " md:translate-x-0 md:flex"}
       >
-        {/* Logo */}
         <div className="p-6 pb-2">
-          <Link href={`/${locale}/admin`} className="flex justify-center">
+          <Link href={"/" + locale + "/admin"} className="flex justify-center">
             <Image
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt="TechnoFix Admin"
@@ -100,22 +96,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
         </div>
 
-        {/* Navegación */}
         <nav className="flex-1 px-4 py-2 overflow-y-auto">
           <div className="flex flex-col gap-1">
             {menuItems.map((item) => {
-              const localizedHref = `/${locale}${item.href}`;
+              const localizedHref = "/" + locale + item.href;
               const isActive = isActiveLink(item.href);
               return (
                 <Link
                   key={item.href}
                   href={localizedHref}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive
+                  className={"flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all " +
+                    (isActive
                       ? "bg-accent-mint text-bg-primary shadow-neon-mint"
-                      : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary"
-                  }`}
+                      : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary")}
                 >
                   <item.icon size={18} />
                   <span className="truncate">{t(item.labelKey)}</span>
@@ -125,7 +119,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </nav>
 
-        {/* Controles inferiores */}
         <div className="p-4 border-t border-border-subtle space-y-3">
           <div className="flex justify-between items-center px-1 relative">
             <button
@@ -141,7 +134,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               title={t("changeLanguage")}
             >
               <Globe size={18} />
-              <span>{locale === "es" ? "EN" : "ES"}</span>
+              <span>{locale === "es" ? tCommon("languageEn") : tCommon("languageEs")}</span>
             </button>
             <div className="relative">
               <button
@@ -174,7 +167,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
           <Link
-            href={`/${locale}`}
+            href={"/" + locale}
             className="flex items-center justify-center gap-2 w-full px-4 py-2 bg-accent-mint/10 text-accent-mint border border-accent-mint/20 hover:border-accent-mint hover:bg-accent-mint hover:text-bg-primary hover:shadow-neon-mint transition-all rounded-xl font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
           >
             <Store size={14} />
@@ -183,9 +176,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </aside>
 
-      {/* Contenido principal */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Barra superior móvil */}
         <div className="md:hidden flex items-center justify-between p-4 bg-bg-secondary border-b border-border-subtle">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -193,7 +184,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           >
             {sidebarOpen ? <X size={22} className="text-text-primary" /> : <Menu size={22} className="text-text-primary" />}
           </button>
-          <h1 className="text-lg font-bold font-mono text-text-primary">Admin</h1>
+          <h1 className="text-lg font-bold font-mono text-text-primary">{tCommon("adminHeading")}</h1>
           <div className="w-8" />
         </div>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-bg-primary overflow-y-auto">

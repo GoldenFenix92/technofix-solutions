@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef } from "react";
 import { Upload, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface ImageUploadProps {
   value: string;
@@ -9,13 +10,11 @@ interface ImageUploadProps {
   label: string;
 }
 
-// Redimensiona y convierte a WebP
 async function optimizeImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.src = URL.createObjectURL(file);
     img.onload = () => {
-      // Tamaño máximo 800x800
       const maxDim = 800;
       let w = img.width;
       let h = img.height;
@@ -37,17 +36,18 @@ async function optimizeImage(file: File): Promise<Blob> {
       canvas.toBlob(
         (blob) => {
           if (blob) resolve(blob);
-          else reject(new Error("No se pudo convertir a WebP"));
+          else reject(new Error("Could not convert to WebP"));
         },
         "image/webp",
-        0.8 // calidad 80%
+        0.8
       );
     };
-    img.onerror = () => reject(new Error("Error al cargar la imagen"));
+    img.onerror = () => reject(new Error("Error loading image"));
   });
 }
 
 export default function ImageUpload({ value, onChange, label }: ImageUploadProps) {
+  const t = useTranslations("imageUpload");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -57,7 +57,6 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
       setUploading(true);
       setError(null);
 
-      // Optimizar imagen antes de subir
       const optimized = await optimizeImage(file);
       const formData = new FormData();
       formData.append("file", optimized, "image.webp");
@@ -69,13 +68,13 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
 
       if (!res.ok) {
         const errData = await res.json();
-        throw new Error(errData.error || "Error al subir la imagen");
+        throw new Error(errData.error || t("errorUpload"));
       }
 
       const data = await res.json();
       onChange(data.url);
     } catch (err: any) {
-      setError(err.message || "Error al subir la imagen");
+      setError(err.message || t("errorUpload"));
     } finally {
       setUploading(false);
     }
@@ -86,12 +85,11 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("Solo se permiten archivos de imagen");
+      setError(t("errorOnlyImages"));
       return;
     }
-    // Permitimos hasta 10 MB porque se comprimirá
     if (file.size > 10 * 1024 * 1024) {
-      setError("La imagen debe pesar menos de 10 MB");
+      setError(t("errorMaxSize"));
       return;
     }
 
@@ -108,11 +106,11 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("Solo se permiten archivos de imagen");
+      setError(t("errorOnlyImages"));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setError("La imagen debe pesar menos de 10 MB");
+      setError(t("errorMaxSize"));
       return;
     }
 
@@ -131,14 +129,14 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
       
       {value ? (
         <div className="relative group w-full h-48 rounded-xl border border-border-subtle overflow-hidden bg-bg-primary flex items-center justify-center">
-          <img src={value} alt="Product image" className="object-contain w-full h-full" />
+          <img src={value} alt={t("alt")} className="object-contain w-full h-full" />
           <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="px-3 py-1.5 bg-bg-elevated text-text-primary text-xs font-semibold rounded-lg hover:bg-bg-secondary transition-colors cursor-pointer"
             >
-              Cambiar
+              {t("change")}
             </button>
             <button
               type="button"
@@ -165,10 +163,10 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
           </div>
           <div className="text-center px-4">
             <p className="text-sm font-semibold text-text-primary">
-              {uploading ? "Optimizando y subiendo..." : "Haz clic para subir o arrastra la imagen"}
+              {uploading ? t("uploading") : t("dropHere")}
             </p>
             <p className="text-xs text-text-secondary mt-1">
-              Se redimensiona a 800×800 px y se convierte a WebP automáticamente
+              {t("resizeInfo")}
             </p>
           </div>
         </div>

@@ -47,14 +47,14 @@ export default function AdminCobros() {
       });
 
       if (res.ok) {
-        addToast("Configuración guardada correctamente", "success");
+        addToast(t("saveSuccess"), "success");
       } else {
         const error = await res.json();
-        addToast(error.error || "Error al guardar la configuración", "error");
+        addToast(error.error || t("saveError"), "error");
       }
     } catch (err) {
       console.error("Error guardando ajustes:", err);
-      addToast("Error de conexión al guardar", "error");
+      addToast(t("connectionError"), "error");
     } finally {
       setSaving(false);
     }
@@ -121,7 +121,7 @@ export default function AdminCobros() {
               onChange={handleChange}
               className="rounded accent-accent-mint"
             />
-            Activar PayPal (Simulación)
+            t("acceptPaypal")
           </label>
           <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
             <input
@@ -131,7 +131,7 @@ export default function AdminCobros() {
               onChange={handleChange}
               className="rounded accent-accent-mint"
             />
-            Activar Mercado Pago (Simulación)
+            t("acceptMercadoPago")
           </label>
         </div>
         <button
@@ -139,7 +139,7 @@ export default function AdminCobros() {
           disabled={saving}
           className="px-4 py-2 bg-accent-mint text-bg-primary rounded-xl hover:shadow-neon-mint transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {saving ? "Guardando..." : "Guardar configuración"}
+          {saving ? t("saving") : t("save")}
         </button>
       </div>
     </div>

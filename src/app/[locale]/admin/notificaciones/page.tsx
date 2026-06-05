@@ -16,7 +16,7 @@ export default function AdminNotificaciones() {
 
   const sendTestNotification = async () => {
     if (!title || !message) {
-      addToast("Completa título y mensaje", "warning");
+      addToast(t("validationError"), "warning");
       return;
     }
     setSending(true);
@@ -36,14 +36,14 @@ export default function AdminNotificaciones() {
         setTitle("");
         setMessage("");
       } else {
-        const errText = data.error || "Error desconocido";
+        const errText = data.error || t("unknownError");
         const errDetails = data.code ? ` [${data.code}]` : "";
         setErrorMsg(errText + errDetails);
         addToast(t("sentError") + ": " + errText, "error");
       }
     } catch (err) {
-      setErrorMsg("Error de red o servidor no disponible");
-      addToast("Error de conexión", "error");
+      setErrorMsg(t("networkError"));
+      addToast(t("connectionError"), "error");
     }
     setSending(false);
   };

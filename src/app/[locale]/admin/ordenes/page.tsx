@@ -158,24 +158,24 @@ export default function AdminOrdenes() {
         closeModals();
       }
     } catch {
-      addToast("Error de conexión", "error");
+      addToast(t("connectionError"), "error");
     }
     setSaving(false);
   };
 
   const handleDeleteOrder = async (orderId: number) => {
-    if (!confirm("¿Ocultar esta orden del panel? La orden seguirá en la base de datos.")) return;
+    if (!confirm(t("confirmHide"))) return;
     const res = await fetch("/api/admin/orders", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: orderId, hidden_by_admin: true }),
     });
     if (res.ok) {
-      addToast("Orden ocultada", "info");
+      addToast(t("hiddenToast"), "info");
       fetchOrders();
       if (selectedOrder?.id === orderId) closeModals();
     } else {
-      addToast("Error al ocultar", "error");
+      addToast(t("hideError"), "error");
     }
   };
 
@@ -288,7 +288,7 @@ export default function AdminOrdenes() {
             rel="noopener noreferrer"
             className="px-3 py-1.5 bg-accent-mint/10 text-accent-mint rounded-lg hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1.5"
           >
-            <Download size={14} /> Descargar PDF
+            <Download size={14} /> t("downloadPdf")
           </a>
         </div>
       }>
@@ -305,10 +305,10 @@ export default function AdminOrdenes() {
             {selectedOrder.shipping_address && (
               <div className="bg-bg-primary rounded-xl p-4">
                 <h3 className="font-semibold text-text-primary mb-3">
-                  {selectedOrder.shipping_address.service_type === "remote" ? "Ubicación / Modalidad" : t("shippingAddress")}
+                  {selectedOrder.shipping_address.service_type === "remote" ? t("locationTitle") : t("shippingAddress")}
                 </h3>
                 {selectedOrder.shipping_address.service_type === "remote" ? (
-                  <p className="text-sm font-bold text-accent-cyan font-mono">SERVICIO REMOTO (TeamViewer)</p>
+                  <p className="text-sm font-bold text-accent-cyan font-mono">{t("remoteService")}</p>
                 ) : (
                   <div className="text-sm space-y-1">
                     {selectedOrder.shipping_address.address && <p className="text-text-primary">{selectedOrder.shipping_address.address}</p>}
@@ -328,7 +328,7 @@ export default function AdminOrdenes() {
                       <p className="text-text-primary text-sm font-semibold">{item.products?.name_es}</p>
                       {item.selected_variation && (
                         <p className="text-[11px] text-accent-cyan font-semibold">
-                          Var: {item.selected_variation.name_es} ({item.selected_variation.name_en})
+                          t("varLabel") {item.selected_variation.name_es} ({item.selected_variation.name_en})
                         </p>
                       )}
                       <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × ${item.price_at_time} MXN</p>

@@ -164,14 +164,14 @@ export default function AdminBD() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Error al ejecutar la consulta");
+        setError(data.error || t("queryError"));
       } else {
         const rows = data.result || [];
         setResult(rows);
         if (rows.length > 0) setColumns(Object.keys(rows[0]));
       }
     } catch (err) {
-      setError("Error de conexión");
+      setError(t("connectionError"));
     }
     setLoading(false);
   };
@@ -194,7 +194,7 @@ export default function AdminBD() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "resultado.csv";
+    a.download = t("csvFilename");
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -233,14 +233,14 @@ export default function AdminBD() {
       });
       const data = await res.json();
       if (!res.ok) {
-        addToast(data.error || "Error al exportar", "error");
+        addToast(data.error || t("generatingError"), "error");
       } else {
         setExportPreviewScript(data.script);
         setShowExportPreview(true);
-        addToast("Script generado correctamente", "success");
+        addToast(t("exportSuccess"), "success");
       }
     } catch (err) {
-      addToast("Error de conexión", "error");
+      addToast(t("connectionError"), "error");
     }
     setExporting(false);
   };
@@ -251,14 +251,14 @@ export default function AdminBD() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `export_${exportType}.sql`;
+    a.download = `t("exportFilename", { type: exportType })`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const copyExportScript = () => {
     navigator.clipboard.writeText(exportPreviewScript);
-    addToast("Copiado al portapapeles", "success");
+    addToast(t("copySuccess"), "success");
   };
 
   const generateAdminScript = async () => {
@@ -278,14 +278,14 @@ export default function AdminBD() {
       });
       const data = await res.json();
       if (!res.ok) {
-        addToast(data.error || "Error al generar script", "error");
+        addToast(data.error || t("generatingError"), "error");
       } else {
         setAdminPreviewScript(data.script);
         setShowAdminPreview(true);
         addToast("Script generado correctamente", "success");
       }
     } catch (err) {
-      addToast("Error de conexión", "error");
+      addToast(t("connectionError"), "error");
     }
     setGenerating(false);
   };
@@ -296,7 +296,7 @@ export default function AdminBD() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `admin_script.sql`;
+    a.download = `t("adminFilename")`;
     a.click();
     URL.revokeObjectURL(url);
   };
