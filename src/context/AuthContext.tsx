@@ -36,7 +36,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Guardar el usuario en un ref para evitar ciclos de render y dependencias circulares en useEffect
   const userRef = useRef<User | null>(null);
-  userRef.current = user;
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   useEffect(() => {
     let active = true;

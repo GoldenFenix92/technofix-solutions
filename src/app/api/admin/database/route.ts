@@ -41,8 +41,24 @@ export async function POST(request: NextRequest) {
     console.error("Error al ejecutar SQL:", error);
     // Si la función no existe, devolvemos un mensaje amigable
     if (error.message.includes("function") || error.message.includes("execute_sql")) {
+      const installSQL = `CREATE OR REPLACE FUNCTION public.execute_sql(sql_query text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path = 'public'
+AS $$ DECLARE result jsonb;
+BEGIN
+  IF NOT (UPPER(TRIM(sql_query)) LIKE 'SELECT%' OR UPPER(TRIM(sql_query)) LIKE 'SHOW%' OR UPPER(TRIM(sql_query)) LIKE 'DESCRIBE%' OR UPPER(TRIM(sql_query)) LIKE 'EXPLAIN%') THEN
+    RAISE EXCEPTION 'Solo se permiten consultas de lectura';
+  END IF;
+  EXECUTE 'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM (' || sql_query || ') t' INTO result;
+  RETURN result;
+END; $$;`;
       return NextResponse.json(
-        { error: "La función execute_sql no está instalada en Supabase. Ejecuta el script SQL proporcionado." },
+        {
+          error: "La función execute_sql no está instalada en Supabase. Copia y ejecuta este SQL en el Editor SQL de Supabase:",
+          installSQL,
+        },
         { status: 501 }
       );
     }

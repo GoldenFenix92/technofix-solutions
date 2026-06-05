@@ -311,6 +311,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   link TEXT,
   read BOOLEAN DEFAULT false,
   message TEXT DEFAULT '' NOT NULL,
+  active BOOLEAN DEFAULT true NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -318,8 +319,11 @@ ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Ver notificaciones propias o generales" ON public.notifications
   FOR SELECT USING (
-    auth.uid() = user_id OR user_id IS NULL
+    auth.uid() = user_id OR user_id IS NULL OR EXISTS(SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
   );
+
+CREATE POLICY "Admins pueden gestionar notificaciones" ON public.notifications
+  FOR ALL USING (EXISTS(SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
 
 -- ============================================================
 -- 12. LECTURAS DE NOTIFICACIONES
@@ -403,6 +407,9 @@ CREATE TABLE IF NOT EXISTS public.admin_keys (
 
 ALTER TABLE public.admin_keys ENABLE ROW LEVEL SECURITY;
 
+-- Los admins pueden ver y gestionar claves (service_role bypass para admin_keys)
+-- Las claves se validan via API (POST /api/admin/validate-key) con service_role
+
 -- ============================================================
 -- 16. FUNCIONES ADICIONALES (RPC)
 -- ============================================================
@@ -437,3 +444,43 @@ CREATE TRIGGER trigger_preserve_role
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW
   EXECUTE FUNCTION public.preserve_role_on_update();
+
+-- ============================================================
+-- VISTA: table_columns (expone information_schema vía PostgREST)
+-- ============================================================
+CREATE OR REPLACE VIEW public.table_columns WITH (security_invoker = true) AS
+SELECT
+  c.table_name::text,
+  c.column_name::text,
+  c.data_type::text,
+  c.is_nullable::text,
+  c.ordinal_position::int
+FROM information_schema.columns c
+WHERE c.table_schema = 'public'
+ORDER BY c.table_name, c.ordinal_position;
+
+-- ============================================================
+-- FUNCIÓN: execute_sql (consultas de solo lectura)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.execute_sql(sql_query text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path = 'public'
+AS $$
+DECLARE
+  result jsonb;
+BEGIN
+  IF NOT (
+    UPPER(TRIM(sql_query)) LIKE 'SELECT%' OR
+    UPPER(TRIM(sql_query)) LIKE 'SHOW%' OR
+    UPPER(TRIM(sql_query)) LIKE 'DESCRIBE%' OR
+    UPPER(TRIM(sql_query)) LIKE 'EXPLAIN%'
+  ) THEN
+    RAISE EXCEPTION 'Solo se permiten consultas de lectura';
+  END IF;
+
+  EXECUTE 'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM (' || sql_query || ') t' INTO result;
+  RETURN result;
+END;
+$$;

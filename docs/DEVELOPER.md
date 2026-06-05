@@ -435,6 +435,10 @@ Crea un nuevo pedido de compra en el sistema. Requiere sesión de usuario inicia
 Obtiene las notificaciones pendientes de leer del usuario actual.
 * **Response:** Lista con las notificaciones no leídas correspondientes al usuario actual o notificaciones generales.
 
+#### `GET /api/coupons/usages`
+Obtiene el historial de uso de cupones del usuario autenticado.
+* **Response:** Lista de usos con datos del cupón (`code`, `discount_type`, `discount_value`) y orden (`id`, `status`, `total`).
+
 #### `PATCH /api/notifications`
 Marca una notificación específica o todas las notificaciones como leídas.
 * **Body:** `{ "id": 5 }` (si se omite `id`, se marcan todas como leídas).
@@ -504,6 +508,18 @@ Sincroniza el precio de un producto externo de Mercado Libre mediante web scrapi
   { "success": true, "product": { ... }, "oldPrice": 100, "newPrice": 85 }
   ```
 
+#### `GET | POST | PUT | DELETE /api/admin/coupons`
+Administra cupones de descuento.
+* **GET:** Lista todos los cupones.
+* **POST:** Crea un nuevo cupón.
+* **PUT:** Actualiza un cupón existente.
+* **DELETE:** Desactiva un cupón (`active = false`, soft-delete).
+
+#### `GET | DELETE /api/admin/coupons/usages`
+Administra los usos de cupones para reactivación por usuario.
+* **GET:** Obtiene usos de un cupón específico con datos del usuario. Query: `?coupon_id=X`
+* **DELETE:** Elimina un uso y recalcula `used_count`. Body: `{ usage_id }` o `{ user_id, coupon_id }`.
+
 #### `POST /api/cron/sync-prices`
 Endpoint para sincronización automática masiva vía cron-job.org.
 * **Headers:** `Authorization: Bearer {CRON_SECRET}`
@@ -542,17 +558,65 @@ Ejecuta una consulta SQL relacional de solo lectura en Supabase a través del pr
 * **Seguridad:** Permite exclusivamente consultas `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`.
 * **Body:** `{ "query": "SELECT * FROM public.products" }`
 * **Response:** `{ "result": [...] }`
+* **Requisito:** La función `execute_sql` debe estar instalada en la BD (ver `supabase/seed-functions.sql`). Si no existe, el endpoint devuelve el SQL necesario en `installSQL` para copiar y ejecutar.
 
 #### `GET /api/admin/database/tables`
 Obtiene los metadatos de las tablas públicas del sistema (columnas, tipos, nulos y orden).
+* **Estrategia (3 niveles):**
+  1. Intenta la vista `public.table_columns` (acceso directo vía PostgREST, sin RPC).
+  2. Fallback a RPC `get_tables_info`.
+  3. Fallback final a lista hardcodeada de tablas conocidas.
 * **Response:** `{ "name": "products", "columns": [...] }`
+
+#### `POST /api/admin/database/readonly-queries`
+Ejecuta queries predefinidas de solo lectura usando el cliente Supabase JS directamente (sin necesidad de funciones RPC).
+* **Body:** `{ "key": "counts" }`
+* **Keys disponibles:**
+  | Key | Descripción |
+  |---|---|
+  | `counts` | Conteo de registros por tabla |
+  | `recentOrders` | Últimas 20 órdenes |
+  | `topProducts` | Productos más vendidos |
+  | `usersWithOrders` | Usuarios con órdenes (gasto total) |
+  | `activeCoupons` | Cupones activos |
+  | `recentNotifications` | Últimas 30 notificaciones |
+  | `appointmentSlots` | Slots de citas |
+  | `externalProducts` | Productos externos |
+  | `topUsersByCoupons` | Top usuarios por uso de cupones |
+* **Response:** `{ "result": [...] }`
 
 #### `POST /api/admin/database/export`
 Exporta los datos (DML) o estructura (DDL) de las tablas seleccionadas en scripts de texto SQL.
 * **Seguridad:** Sanitización estricta de nombres de tabla mediante la regex `/^[a-zA-Z0-9_]+$/` para evitar inyección SQL.
 
-#### `POST /api/admin/database/admin-scripts`
-Genera scripts de administración para base de datos (limpiar tablas, seeders de prueba).
+#### `GET | POST | PUT | DELETE /api/admin/notifications`
+Administra las notificaciones del sistema (CRUD completo).
+* **GET:** Lista todas las notificaciones ordenadas por fecha descendente.
+* **POST:** Crea una nueva notificación (global o personal). Body: `{ title, message, link?, user_id?, type? }`.
+* **PUT:** Edita una notificación existente. Body: `{ id, title?, message?, link?, type?, active? }`.
+* **DELETE:** Desactiva una notificación (`active = false`, soft-delete) a menos que se envíe `{ hard: true }`.
+
+#### `GET | POST /api/admin/database/admin-scripts`
+Genera scripts de administración para base de datos (limpiar tablas, seeders de prueba, resetear IDs, queries de solo lectura).
+
+**Acciones disponibles:**
+| Acción | Descripción |
+|---|---|
+| `truncate-all` | Vacía todas las tablas con RESTART IDENTITY CASCADE |
+| `truncate-selected` | Vacía tablas seleccionadas |
+| `reset-ids` | Genera `SELECT setval()` para resetear secuencias de IDs |
+| `seed-users` | Script plantilla para crear usuarios de prueba |
+| `seed-data` | Datos de prueba (categorías, productos, cupones, bundles) |
+| `truncate-and-seed` | Combinación de truncate-all + seed-data |
+| `readonly-query` | Query predefinida de solo lectura (pasar `tables` como key) |
+
+**GET:** Devuelve la lista de queries de solo lectura disponibles y las tablas con secuencias.
+
+#### `POST /api/admin/database/table-data`
+Navegador de datos de tablas para el panel de BD.
+* **Body:** `{ table, search?, column?, limit?, offset? }`
+* **Response:** `{ data: [...], total: number, offset, limit }`
+* **Seguridad:** Solo permite consultar tablas en una whitelist predefinida.
 
 #### `GET | POST | DELETE /api/admin/keys`
 Administra las claves dinámicas de desbloqueo para el panel de base de datos.

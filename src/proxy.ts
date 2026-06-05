@@ -7,7 +7,7 @@ const intlMiddleware = createMiddleware(routing);
 
 export async function proxy(request: NextRequest) {
   // 1. Internacionalización (next-intl)
-  let response = intlMiddleware(request);
+  const response = intlMiddleware(request);
 
   // Si es un redireccionamiento de next-intl, lo retornamos de inmediato
   if (response.status >= 300 && response.status < 400) {

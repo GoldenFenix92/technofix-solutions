@@ -44,8 +44,14 @@
 - 🇲🇽 **Moneda Principal MXN**: Estandarización de toda la plataforma a Pesos Mexicanos (MXN) para precios, cupones y cobros. Todos los precios se formatean globalmente con separador de miles (comas) y 2 decimales mediante la utilidad `formatPrice()` en `src/lib/formatPrice.ts`, asegurando consistencia en tarjetas, carrito, checkout, PDFs y panel admin.
 - 📅 Citas con calendario interactivo y persistencia de notificaciones (marcado explícito).
 - 📱 Totalmente responsive (móvil, tablet, escritorio)
-- 🔔 Notificaciones en tiempo real para usuarios
-- 👥 Panel de administración completo
+- 🔔 Notificaciones en tiempo real para usuarios con panel CRUD admin (listar, crear, editar, desactivar)
+- 👥 Panel de administración completo con:
+  - 🗄️ **Consola SQL**: Ejecuta consultas SELECT sobre Supabase (requiere función `execute_sql`)
+  - 📋 **Navegador de Tablas**: Explora datos de cualquier tabla con búsqueda por columna y paginación
+  - 📤 **Exportación DDL/DML**: Genera scripts SQL de estructura o datos de tablas seleccionadas
+  - 🔄 **Scripts de Administración**: Genera scripts para truncar, resetear IDs, y poblar datos de prueba
+  - 📊 **Queries de Solo Lectura**: Consultas predefinidas (conteos, órdenes recientes, productos top, etc.) sin necesidad de funciones custom
+  - 🔐 **Protección por Claves Dinámicas**: Acceso al panel de BD protegido por llaves temporales hasheadas
 - 🔒 Autenticación segura (email + Google)
 
 
@@ -123,6 +129,9 @@ Ir al **SQL Editor** de tu proyecto en Supabase y pegar el contenido de:
 supabase/schema.sql
 ```
 
+> [!NOTE]
+> Para habilitar la **consola SQL libre** en el panel de administración de BD, ejecuta también `supabase/seed-functions.sql` para instalar la función `execute_sql`. Las queries de solo lectura, el navegador de tablas y los scripts de administración funcionan sin este paso adicional.
+
 ### 5. Configurar Base de Datos Debug (Opcional)
 
 Para auditar y probar la plataforma en un entorno seguro sin alterar producción, contamos con un proyecto de **Supabase Debug** con datos aleatorios ya poblados (clientes de prueba, órdenes reales y de servicio remoto, cupones activos, etc.):
@@ -173,8 +182,11 @@ src/
 │   │   └── reset-password/         # Formulario de nueva contraseña
 │   ├── api/
 │   │   ├── payment-settings/       # Configuración pública de métodos de pago
-│   │   ├── coupons/validate/       # Validación de cupones con control de uso
-│   │   └── orders/                 # Creación de pedidos con tracking de cupones
+│   │   ├── coupons/
+│   │   │   ├── validate/           # Validación de cupones con control de uso
+│   │   │   └── usages/             # Historial de usos del usuario autenticado
+│   │   ├── orders/                 # Creación de pedidos con tracking de cupones
+│   │   └── notifications/          # Consulta y estado de notificaciones de usuario
 │   └── admin/                      # Panel de administración
 ├── components/
 │   ├── BundleCard.tsx              # Tarjeta reutilizable de paquetes
