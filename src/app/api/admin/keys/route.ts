@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import crypto from "crypto";
 import { verifyAdminAccess } from "@/lib/api-auth";
 
-// GET: listar claves activas (sin mostrar el hash)
+// GET: listar claves activas (key_value solo se devuelve si no es NULL)
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
   if (authError) return authError;
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("admin_keys")
-    .select("id, created_at, expires_at, is_active")
+    .select("id, created_at, expires_at, is_active, key_value")
     .eq("is_active", true)
     .order("created_at", { ascending: false });
 
@@ -35,14 +35,12 @@ export async function POST(request: NextRequest) {
   const minutes = parseInt(expiresIn) || 43200;
   const expiresAt = new Date(Date.now() + minutes * 60 * 1000).toISOString();
 
-  // Desactivar todas las claves activas anteriores (solo una puede estar activa)
-  await supabase.from("admin_keys").update({ is_active: false }).eq("is_active", true);
-
-  // Insertar la nueva clave activa
+  // Insertar la nueva clave activa (guardamos tanto hash como valor plano)
   const { data, error } = await supabase
     .from("admin_keys")
     .insert({
       key_hash: hash,
+      key_value: plainKey,
       is_active: true,
       expires_at: expiresAt,
     })
@@ -51,8 +49,7 @@ export async function POST(request: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Devolver la clave en texto plano solo en esta respuesta
-  return NextResponse.json({ id: data.id, key: plainKey, expires_at: expiresAt }, { status: 201 });
+  return NextResponse.json({ id: data.id, key: plainKey, key_value: plainKey, expires_at: expiresAt }, { status: 201 });
 }
 
 // DELETE: revocar (desactivar) una clave por ID

@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   Copy,
   Eye,
+  EyeOff,
   CheckSquare,
   Wrench,
   Trash2,
@@ -40,6 +41,7 @@ export default function AdminBD() {
   // ----- Protección por clave maestra -----
   const [protectedMode, setProtectedMode] = useState(false);
   const [accessKey, setAccessKey] = useState("");
+  const [showAccessKey, setShowAccessKey] = useState(false);
   const [keyError, setKeyError] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [checkingProtection, setCheckingProtection] = useState(true);
@@ -131,13 +133,23 @@ export default function AdminBD() {
         <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">
           <h2 className="text-xl font-bold text-text-primary text-center">{t("unlockTitle")}</h2>
           <p className="text-text-secondary text-sm text-center">{t("unlockMessage")}</p>
-          <input
-            type="password"
-            placeholder="00000000-0000-0000-0000-000000000000"
-            value={accessKey}
-            onChange={(e) => setAccessKey(e.target.value)}
-            className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 text-text-primary outline-none focus:border-accent-mint"
-          />
+          <div className="relative">
+            <input
+              type={showAccessKey ? "text" : "password"}
+              placeholder="00000000-0000-0000-0000-000000000000"
+              value={accessKey}
+              onChange={(e) => setAccessKey(e.target.value)}
+              className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 pr-10 text-text-primary outline-none focus:border-accent-mint"
+            />
+            <button
+              type="button"
+              onClick={() => setShowAccessKey(!showAccessKey)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              tabIndex={-1}
+            >
+              {showAccessKey ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
           {keyError && <p className="text-error text-sm">{keyError}</p>}
           <button
             onClick={validateKey}

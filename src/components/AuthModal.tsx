@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
-import { Mail, Lock, X, User, Phone } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, X, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +24,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -206,13 +207,21 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               size={18}
             />
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder={t("password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
+              className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-10 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
 
           {isLogin && (

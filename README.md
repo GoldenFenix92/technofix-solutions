@@ -15,12 +15,17 @@
 ## 🚀 Características
 
 - 🎨 Diseño cyberpunk con modo claro/oscuro
-- 🌐 Internacionalización completa (español/inglés)
+- 🌐 Internacionalización completa (español/inglés) con namespaces modulares
+- 🔄 **Productos → Servicios**: El catálogo original de productos fue renombrado a "Servicios" con nuevos componentes `ServiceCard`/`ServiceDetailClient` y rutas `/servicios`
+- 🏪 **Productos Externos**: Nueva sección de productos con enlace a tiendas externas, tabla `external_products`, vista pública en `/productos` y admin CRUD en `/admin/productos-externos`
+- ⭐ **Favoritos**: Sistema de favoritos por usuario autenticado (tabla `favorites` con RLS) integrado en tarjetas de productos externos
 - 📦 **Variaciones de Productos**: Múltiples variaciones bilingües con asignación de precios absolutos independientes y opción de precio base estándar.
 - 🏷️ **Tags de Detalle Administrables**: Etiquetas inferiores de envío, garantía y devolución personalizables individualmente por producto y paquete desde el administrador.
 - 📂 **Multi-Categorías**: Cada producto y paquete puede pertenecer a múltiples categorías simultáneamente mediante tablas puente (`product_categories`, `bundle_categories`), resolviendo conflictos de relaciones múltiples de base de datos de manera robusta.
 - ⏳ **Resiliencia en Carga**: Animaciones de carga fluidas y optimizadas para evitar bucles infinitos en producción (Vercel) ante demoras o errores de conexión de base de datos.
+- 🖼️ **Exportación de Imágenes con QR**: Generación de tarjetas promocionales PNG (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos mediante `html-to-image` + `qrcode`
 - 👤 **Perfil del Usuario con Avatar**: Autenticación segura (email + Google) con visualización de avatar en el Navbar. Incluye una interfaz de recorte circular mediante canvas HTML5 y conversión automática a formato **WebP** antes de la subida para ahorrar espacio y mejorar el rendimiento de la base de datos.
+- 🔐 **Campos de Contraseña con Visibilidad**: Todos los campos de contraseña del proyecto incluyen botón ojo 👁️ para mostrar/ocultar, implementado mediante el componente `PasswordInput`
 - 🚫 **Validación de Duplicados**: Verificación automática en tiempo real de números de teléfono y direcciones de correo electrónico duplicadas utilizando una función RPC de base de datos (`check_user_exists`) e índices parciales únicos, protegiendo tanto el registro como la actualización de perfiles.
 - ⚡ **Optimización Supabase Free tier**: Índices específicos en claves foráneas en la base de datos para evitar escaneos de tabla completos, manteniendo un consumo óptimo de CPU en la capa gratuita de Supabase.
 - 🧹 **Consola SQL con Limpieza**: Botones rápidos de "Limpiar" integrados en la consola SQL, previsualización de exportaciones y scripts del panel de base de datos del administrador.

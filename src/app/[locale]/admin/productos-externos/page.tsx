@@ -8,6 +8,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
+import ExternalProductExportCard from "@/components/admin/ExternalProductExportCard";
 import { Plus, Edit, Trash2, Search, RefreshCw, ExternalLink } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -223,6 +224,7 @@ export default function AdminProductosExternos() {
                     </td>
                     <td className="p-3">
                       <div className="font-semibold text-text-primary">{product.name_es}</div>
+                      <div className="text-xs text-text-secondary/60">{product.name_en}</div>
                       <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
                     </td>
                     <td className="p-3 text-text-primary font-bold">
@@ -239,6 +241,7 @@ export default function AdminProductosExternos() {
                         <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Edit size={16} className="text-accent-cyan" />
                         </button>
+                        <ExternalProductExportCard product={product} />
                         <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Trash2 size={16} className="text-error" />
                         </button>

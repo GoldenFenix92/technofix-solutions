@@ -44,13 +44,16 @@ src/
 │   ├── [locale]/           # Páginas localizadas por idioma
 │   │   ├── (public)/       # Vistas de la tienda (catálogo, cupones, citas, checkout)
 │   │   │   ├── page.tsx    # Landing page principal
-│   │   │   ├── productos/  # Páginas de detalle y catálogo de productos
+│   │   │   ├── servicios/  # Catálogo y detalle de servicios (antes productos)
+│   │   │   ├── productos/  # Productos externos (enlaces a tiendas externas)
 │   │   │   ├── paquetes/   # Páginas de paquetes promocionales (bundles)
 │   │   │   ├── terminos/   # Aviso de Privacidad (LFPDPPP)
 │   │   │   ├── recuperar-password/ # Solicitud de restablecimiento de contraseña
 │   │   │   └── reset-password/     # Formulario de nueva contraseña
 │   │   ├── admin/          # Panel de control de administración
 │   │   │   ├── layout.tsx  # Layout con barra lateral administrativa
+│   │   │   ├── servicios/  # CRUD de servicios (antes productos)
+│   │   │   ├── productos-externos/ # CRUD de productos externos + exportación de imágenes
 │   │   │   ├── bd/         # Panel de Base de Datos y Consola SQL (protegido)
 │   │   │   ├── keys/       # Gestión de claves dinámicas de desbloqueo (oculto)
 │   │   │   ├── auditoria/  # Panel de auditoría de archivos huérfanos de almacenamiento
@@ -60,12 +63,14 @@ src/
 │   ├── api/                # Endpoints de backend (API Routes de Next.js)
 │   │   ├── admin/          # Rutas API de administración (protegidas)
 │   │   │   ├── database/   # API SQL, exportación de tablas DDL/DML, y scripts
+│   │   │   ├── external-products/ # CRUD de productos externos
 │   │   │   ├── keys/       # Generar, listar y revocar llaves dinámicas
 │   │   │   ├── validate-key/ # Validar llaves dinámicas de desbloqueo
 │   │   │   ├── check-master-password/ # Comprobar presencia de clave maestra
 │   │   │   └── verify-master-password/ # Verificar clave maestra de llaves
 │   │   ├── appointments/   # Manejo de citas públicas
 │   │   ├── coupons/        # Validación y aplicación de cupones (con control de uso por usuario)
+│   │   ├── favorites/      # GET/POST/DELETE favoritos del usuario autenticado
 │   │   ├── notifications/  # Consulta y estado de alertas de usuario
 │   │   ├── orders/         # Creación y consulta de pedidos (con tracking de cupones)
 │   │   └── payment-settings/ # Configuración pública de métodos de pago
@@ -75,17 +80,32 @@ src/
 │   └── sitemap.ts          # Generador de sitemap dinámico para productos y paquetes
 ├── components/             # Componentes UI reutilizables
 │   ├── admin/              # Componentes especializados para CRUD y tablas del admin
+│   │   ├── FormField.tsx   # Campo de formulario reutilizable (usa PasswordInput para type="password")
+│   │   └── ProductExportCard.tsx # Tarjeta de exportación promocional con QR (servicios)
 │   ├── AuthModal.tsx       # Modal de inicio de sesión / registro (con verificación de email)
 │   ├── BundleCard.tsx      # Tarjeta reutilizable de paquetes promocionales
+│   ├── BundleExportCard.tsx # Tarjeta de exportación promocional con QR (paquetes)
 │   ├── CartOffcanvas.tsx   # Panel lateral deslizante del carrito de compras
 │   ├── CouponCard.tsx      # Tarjeta pública de cupón (completamente bilingüe via next-intl)
+│   ├── ExternalProductCard.tsx # Tarjeta de producto externo (con botón de compra + confirmación + favoritos)
+│   ├── ExternalProductDetailClient.tsx # Detalle de producto externo (con confirmación de compra)
+│   ├── ExternalProductError.tsx # Estado de error para productos externos
+│   ├── ExternalProductExportCard.tsx # Tarjeta de exportación promocional con QR (productos externos)
+│   ├── ExternalProductNotFound.tsx # Estado 404 para productos externos
 │   ├── Footer.tsx          # Footer global minimalista (copyright, términos, privacidad, contacto)
+│   ├── PasswordInput.tsx   # Input de contraseña reutilizable con botón ojo (mostrar/ocultar)
 │   ├── PasswordStrength.tsx # Indicador visual interactivo de fortaleza de contraseña
-│   └── PortraitGuard.tsx   # Bloqueador de orientación para pantallas móviles
+│   ├── PortraitGuard.tsx   # Bloqueador de orientación para pantallas móviles
+│   ├── ServiceCard.tsx     # Tarjeta reutilizable de servicios (antes ProductCard)
+│   ├── ServiceDetailClient.tsx # Detalle de servicio con selección de variante y add-to-cart
+│   ├── ServiceError.tsx    # Estado de error para servicios
+│   └── ServiceNotFound.tsx # Estado 404 para servicios
 ├── context/                # Proveedores de contexto de React (React Context API)
 │   ├── AuthContext.tsx     # Estado de sesión de Supabase y roles de usuario
 │   ├── ThemeContext.tsx    # Estado y cookies del tema (claro/oscuro)
 │   └── ToastContext.tsx    # Sistema de notificaciones emergentes (Toasts)
+├── hooks/                  # Hooks personalizados de React
+│   └── useFavorites.ts    # Hook para gestionar favoritos del usuario autenticado
 ├── i18n/                   # Configuración interna del traductor (next-intl)
 ├── lib/                    # Utilidades comunes y clientes de terceros
 │   ├── supabase/           # Instancias de Supabase (Client, Server, Service)
@@ -107,6 +127,7 @@ El esquema relacional de la base de datos se describe en [schema.sql](file:///g:
 erDiagram
     users ||--o| profiles : "has profile"
     profiles ||--o{ orders : "places"
+    profiles ||--o{ favorites : "saves"
     categories ||--o{ products : "categorizes (legacy FK)"
     categories ||--o{ product_categories : "tagged in"
     products ||--o{ product_categories : "belongs to"
@@ -278,13 +299,50 @@ Registro de lectura de notificaciones por usuario.
 * `read_at` (TIMESTAMPTZ).
 * **RLS:** Inserción y lectura permitida solo para el usuario propietario.
 
-#### 12. `admin_keys`
+#### 12. `external_products`
+Productos que enlazan a tiendas externas (Amazon, Mercado Libre, etc.) — NO son servicios de TechnoFix.
+* `id` (SERIAL, PK).
+* `name_es` / `name_en` (TEXT).
+* `slug` (TEXT, UNIQUE).
+* `description_es` / `description_en` (TEXT).
+* `price` (NUMERIC): Precio mostrado en la plataforma.
+* `original_price` (NUMERIC, Nullable): Precio anterior para mostrar descuento.
+* `image_url` (TEXT): URL pública de la imagen.
+* `external_url` (TEXT): Enlace a la tienda externa (Amazon, Mercado Libre, etc.).
+* `store_name` (TEXT): Nombre de la tienda externa (ej: "Amazon", "Mercado Libre").
+* `active` (BOOLEAN): Estado de visibilidad (soft-delete).
+* `category_id` (INTEGER, FK): Referencia a `categories(id)`.
+* **RLS:** Lectura pública para productos activos. Escritura restringida a administradores.
+
+#### 13. `favorites`
+Registro de productos externos marcados como favoritos por usuarios autenticados.
+* `id` (SERIAL, PK).
+* `user_id` (UUID, FK): Referencia a `profiles(id)`.
+* `external_product_id` (INTEGER, FK): Referencia a `external_products(id)` con eliminación en cascada.
+* `created_at` (TIMESTAMPTZ): Fecha de marcado como favorito.
+* **Unique Constraint:** `(user_id, external_product_id)` — un usuario no puede marcar el mismo producto dos veces.
+* **RLS:** Cada usuario autenticado puede leer/insertar/eliminar únicamente sus propios favoritos (`auth.uid() = user_id`).
+
+#### 14. `admin_keys`
 Almacena las llaves dinámicas generadas temporalmente para desbloquear el panel de bases de datos.
 * `id` (SERIAL, PK).
 * `key_hash` (TEXT, UNIQUE): Hash SHA-256 de la llave en texto plano.
+* `key_value` (TEXT, Nullable): Texto plano de la llave (para revelado en UI). `NULL` para llaves creadas antes de la migración `00003`.
 * `expires_at` (TIMESTAMPTZ): Marca de tiempo de expiración.
 * `is_active` (BOOLEAN): Estado de activación de la clave.
 * **RLS:** Acceso reservado únicamente a administradores a través del Service Client en backend.
+
+---
+
+### Migraciones SQL
+
+Las migraciones se almacenan en `supabase/migrations/` con nomenclatura secuencial (`00001_descripcion.sql`, `00002_descripcion.sql`, etc.). Se aplican mediante la **Supabase Management API** usando el token de acceso personal (`sbp_*`). Los scripts son idempotentes cuando es posible (usan `DROP POLICY IF EXISTS`, `IF NOT EXISTS`).
+
+| Migración | Descripción |
+|:---|---|
+| `00001_initial.sql` | Esquema inicial: tablas `profiles`, `categories`, `products`, `product_categories`, `bundles`, `bundle_items`, `bundle_categories`, `coupons`, `coupon_usages`, `orders`, `order_items`, `appointment_slots`, `notifications`, `notification_reads`, `admin_keys`, `payment_settings` + RLS + triggers + índices |
+| `00002_external_products_and_favorites.sql` | Nuevas tablas `external_products` y `favorites` con RLS |
+| `00003_admin_keys_value.sql` | Columna `key_value TEXT` en `admin_keys` para almacenar texto plano de llaves |
 
 ---
 
@@ -376,6 +434,13 @@ Obtiene las notificaciones pendientes de leer del usuario actual.
 Marca una notificación específica o todas las notificaciones como leídas.
 * **Body:** `{ "id": 5 }` (si se omite `id`, se marcan todas como leídas).
 
+#### `GET | POST | DELETE /api/favorites`
+Gestiona los favoritos de productos externos del usuario autenticado.
+* **GET:** Lista los IDs de `external_products` favoritos del usuario actual.
+* **POST:** Marca un producto externo como favorito. **Body:** `{ "external_product_id": 1 }`
+* **DELETE:** Elimina un favorito. **Query Params:** `?external_product_id=1`
+* **Seguridad:** Requiere sesión activa. RLS garantiza que cada usuario solo accede a sus propios favoritos.
+
 #### `POST /api/profile/upload-avatar`
 Procesa y sube la imagen de avatar del usuario autenticado actual.
 * **Headers:** Requiere cookie de sesión activa.
@@ -414,6 +479,13 @@ Administra el inventario de productos.
 * **POST:** Inserta un nuevo producto. Acepta un array `category_ids` en el body para sincronizar categorías en la tabla puente `product_categories` y almacena la primera categoría como `category_id` de compatibilidad.
 * **PUT:** Modifica un producto existente. Resincroniza las categorías eliminando las anteriores e insertando las nuevas.
 * **DELETE:** Desactiva un producto marcándolo como `active = false` (soft-delete).
+
+#### `GET | POST | PUT | DELETE /api/admin/external-products`
+Administra productos externos (enlaces a tiendas como Amazon, Mercado Libre, etc.).
+* **GET:** Devuelve todos los productos externos.
+* **POST:** Crea un nuevo producto externo con campos bilingües (`name_es`/`name_en`), precio, `external_url`, `store_name` y `category_id`.
+* **PUT:** Actualiza un producto externo existente por `id`.
+* **DELETE:** Desactiva un producto (`active = false`, soft-delete).
 
 #### `GET | POST | PUT | DELETE /api/admin/appointments`
 Manejo de la agenda de citas.
@@ -454,8 +526,8 @@ Genera scripts de administración para base de datos (limpiar tablas, seeders de
 
 #### `GET | POST | DELETE /api/admin/keys`
 Administra las claves dinámicas de desbloqueo para el panel de base de datos.
-* **GET:** Lista llaves activas y su expiración (sin exponer el hash SHA-256).
-* **POST:** Crea una nueva llave aleatoria (UUID), la hashea y define su expiración. Retorna la llave raw una única vez.
+* **GET:** Lista llaves activas, su expiración y su `key_value` (texto plano, `null` para claves legacy pre-migración `00003`).
+* **POST:** Crea una nueva llave aleatoria (UUID), almacena tanto el hash SHA-256 como el texto plano en `key_value`, y define su expiración. Retorna la llave raw una única vez.
 * **DELETE:** Revoca una llave marcándola como inactiva.
 
 #### `POST /api/admin/validate-key`
@@ -495,8 +567,9 @@ Para salvaguardar la consola SQL e impedir accesos accidentales o maliciosos:
 1. **Acceso Jerárquico por Claves Dinámicas:** El panel administrativo de base de datos (`/admin/bd`) requiere ingresar una clave dinámica de un solo uso que se guarda hasheada (SHA-256) en la tabla `admin_keys` si existen llaves activas en el sistema.
 2. **Ocultación total de Claves:** La vista para administrar e inactivar llaves (`/admin/keys`) está excluida de los menús laterales tradicionales del dashboard. Se requiere presionar un atajo de teclado secreto (`Ctrl + Alt + K`) desde cualquier página del administrador para acceder a ella.
 3. **Contraseña Maestra Adicional (MFA local):** Si la variable de entorno `MASTER_ADMIN_PASSWORD` está definida en el servidor, `/admin/keys` exige validar la contraseña maestra antes de mostrar el creador de llaves temporales.
-4. **Protección contra Inyecciones SQL y SQL de Solo Lectura:** El endpoint `/api/admin/database` rechaza sentencias de escritura (solo permite `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`), y el exportador de tablas `/api/admin/database/export` valida rigurosamente los nombres de las tablas mediante expresión regular (`/^[a-zA-Z0-9_]+$/`) antes de procesar las consultas dinámicas.
-5. **Rate Limiting:** Todos los endpoints críticos de las APIs públicas y de administración cuentan con limitadores de velocidad en memoria (`checkRateLimit`) para mitigar ataques de denegación de servicio (DoS) y fuerza bruta en cupones o llaves.
+4. **Revelado Bajo Demanda (key_value):** Cada llave en la lista de `/admin/keys` tiene un botón de revelar/ocultar que muestra el texto plano (`key_value`). Antes de revelar, se solicita la contraseña maestra (`MASTER_ADMIN_PASSWORD`) como verificación adicional. Una vez revelada, aparece un botón de copia al portapapeles.
+5. **Protección contra Inyecciones SQL y SQL de Solo Lectura:** El endpoint `/api/admin/database` rechaza sentencias de escritura (solo permite `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`), y el exportador de tablas `/api/admin/database/export` valida rigurosamente los nombres de las tablas mediante expresión regular (`/^[a-zA-Z0-9_]+$/`) antes de procesar las consultas dinámicas.
+6. **Rate Limiting:** Todos los endpoints críticos de las APIs públicas y de administración cuentan con limitadores de velocidad en memoria (`checkRateLimit`) para mitigar ataques de denegación de servicio (DoS) y fuerza bruta en cupones o llaves.
 
 ---
 
@@ -542,13 +615,20 @@ El proveedor `AuthProvider` gestiona de forma centralizada la sesión de Supabas
 El carrito identifica cada ítem de forma única mediante la combinación de tres claves: `product_id`, `isBundle` y `selectedVariation?.id`. Esto permite que **el mismo producto con diferentes variaciones coexista como ítems independientes** en el carrito. Por ejemplo, un servicio de respaldo con variante "5 GB" y otro con variante "10 GB" se muestran y gestionan por separado.
 
 #### Cálculo del Precio por Variante
-Cuando un producto tiene variaciones habilitadas (`has_variations: true`), el precio almacenado en el carrito es el **precio absoluto de la variante** (`price_modifier`), **no** una suma sobre el precio base. Si el usuario selecciona la opción "Estándar (Base)", se utiliza el `price` original del producto. Esta lógica se implementa en `AddToCartSection` y `ProductDetailClient`.
+Cuando un producto tiene variaciones habilitadas (`has_variations: true`), el precio almacenado en el carrito es el **precio absoluto de la variante** (`price_modifier`), **no** una suma sobre el precio base. Si el usuario selecciona la opción "Estándar (Base)", se utiliza el `price` original del producto. Esta lógica se implementa en `AddToCartSection` y `ServiceDetailClient`.
 
 #### Métodos Principales:
 * `addItem(product)`: Agrega o incrementa la cantidad de un artículo. Compara el ID del producto, la bandera `isBundle` y el `selectedVariation?.id` para determinar si el ítem ya existe en el carrito.
 * `removeItem(productId, isBundle, selectedVariationId)`: Elimina un elemento específico del carrito identificado por su combinación única de claves.
 * `updateQuantity(productId, quantity, isBundle, selectedVariationId)`: Modifica la cantidad de compra. Si la cantidad baja a `0`, invoca automáticamente `removeItem`.
 * `applyCoupon(code, discount, type, couponId)`: Almacena el descuento calculado por la API y recalcula el monto final a pagar.
+
+### 3. Hook `useFavorites`
+Hook personalizado (`src/hooks/useFavorites.ts`) para gestionar favoritos de productos externos.
+* **Internamente:** Usa `useSWR` para obtener los IDs favoritos del usuario desde `GET /api/favorites`.
+* **Métodos:** `isFavorite(id)`, `toggleFavorite(id)`, `favorites` (conjunto de IDs).
+* **Optimista:** Actualiza el estado local inmediatamente antes de enviar la petición POST/DELETE; revierte en caso de error.
+* **Integración:** Usado en `ExternalProductCard.tsx` y `ExternalProductDetailClient.tsx` para mostrar el icono de corazón lleno/vacío.
 
 ---
 
@@ -566,6 +646,8 @@ El proyecto cuenta con soporte bilingüe completo (español/inglés).
 
 ### Generación Dinámica de Sitemap (`sitemap.ts`)
 Para asegurar un SEO impecable, la plataforma cuenta con una API dinámica de sitemap. La función consulta los productos y paquetes activos en Supabase usando el cliente de servicio para generar un listado xml completo con las URL bilingües de cada elemento de forma automática:
+* `/es/servicios/[slug]`
+* `/en/servicios/[slug]`
 * `/es/productos/[slug]`
 * `/en/productos/[slug]`
 * `/es/paquetes/[slug]`
@@ -643,7 +725,7 @@ El panel de cobros cuenta con selectores de tipo switch para habilitar o deshabi
 
 Toda la plataforma ha sido estandarizada para operar en Pesos Mexicanos. Se aplican las siguientes pautas visuales de forma estricta:
 * Todo precio o valor monetario (incluyendo subtotales, descuentos de cupones, recargos y totales de facturación) debe terminar de forma explícita con el sufijo `" MXN"` precedido por el símbolo de pesos (ejemplo: `"$1,250.00 MXN"`).
-* Esta consistencia se aplica globalmente tanto en componentes del catálogo de productos y paquetes (`ProductCard`, `BundleCard`), carrito de compras, resumen de checkout, panel de administración de órdenes y en el ticket PDF autogenerado.
+* Esta consistencia se aplica globalmente tanto en componentes del catálogo de servicios y paquetes (`ServiceCard`, `BundleCard`), carrito de compras, resumen de checkout, panel de administración de órdenes y en el ticket PDF autogenerado.
 
 ---
 
@@ -671,6 +753,14 @@ Indicador interactivo reutilizable (`src/components/PasswordStrength.tsx`) que e
 * Presencia de caracteres especiales
 * Muestra una barra de progreso con color y texto según el nivel (Débil / Media / Fuerte / Muy fuerte).
 * Integrado en los formularios de registro (`AuthModal.tsx`, `login/page.tsx`) y en la página de restablecimiento.
+
+### 4. Componente `PasswordInput`
+Campo de contraseña reutilizable con botón de visibilidad (`src/components/PasswordInput.tsx`). Implementa un toggle ojo 👁️ para mostrar/ocultar el texto. Se integra automáticamente en `FormField.tsx` cuando `type="password"` y se usa directamente en:
+* `login/page.tsx` — inicio de sesión
+* `AuthModal.tsx` — registro e inicio de sesión modal
+* `reset-password/page.tsx` — nueva contraseña + confirmación
+* `admin/bd/page.tsx` — clave de acceso a base de datos
+* `admin/keys/page.tsx` — entrada de contraseña maestra
 
 ---
 
@@ -757,7 +847,7 @@ La página `src/app/[locale]/(public)/terminos/page.tsx` contiene:
 
 ---
 
-## 📝 18. Convenciones y Buenas Prácticas de Código
+## 📝 19. Convenciones y Buenas Prácticas de Código
 
 Para mantener la base de código limpia y libre de fallos durante el desarrollo, respeta siempre las siguientes convenciones:
 

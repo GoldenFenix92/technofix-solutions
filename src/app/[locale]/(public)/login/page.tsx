@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
-import { Mail, Lock, User, Phone } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/client";
@@ -21,6 +21,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [registeredSuccess, setRegisteredSuccess] = useState(false);
@@ -192,13 +193,21 @@ function LoginForm() {
             size={18}
           />
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder={t("password")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-4 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
+            className="w-full bg-bg-secondary/50 border-b-2 border-border-subtle focus:border-accent-mint outline-none py-3 pl-10 pr-10 rounded-t-lg text-text-primary placeholder:text-text-secondary transition-colors"
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+            tabIndex={-1}
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
         </div>
 
         {isLogin && (

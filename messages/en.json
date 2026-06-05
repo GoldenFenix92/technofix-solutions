@@ -479,7 +479,9 @@
       "expire1hour": "1 hour",
       "expire1day": "1 day",
       "expire7days": "7 days",
-      "expire30days": "30 days"
+      "expire30days": "30 days",
+      "cancel": "Cancel",
+      "verifying": "Verifying..."
     },
     "sidebar": {
       "dashboard": "Dashboard",

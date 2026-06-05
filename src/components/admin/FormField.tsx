@@ -1,5 +1,7 @@
 "use client";
 
+import PasswordInput from "@/components/PasswordInput";
+
 interface FormFieldProps {
   label: string;
   name: string;
@@ -54,6 +56,13 @@ export default function FormField({
           required={required}
           placeholder={placeholder}
           rows={4}
+          className={baseInputClasses}
+        />
+      ) : type === "password" ? (
+        <PasswordInput
+          value={value?.toString() ?? ""}
+          onChange={onChange as (e: React.ChangeEvent<HTMLInputElement>) => void}
+          placeholder={placeholder}
           className={baseInputClasses}
         />
       ) : (
