@@ -208,10 +208,17 @@ export async function getItemData(
     image = extractImage(html);
   }
 
+  if (!title || !price || price <= 0) {
+    throw new Error(
+      "No se pudo obtener el precio del producto. Mercado Libre bloqueó la solicitud (posible protección anti-bot). " +
+      "Intenta de nuevo más tarde o actualiza el precio manualmente."
+    );
+  }
+
   return {
     id: itemId,
     title,
-    price: price || 0,
+    price,
     original_price: originalPrice || null,
     currency_id: currency,
     available_quantity: 1,
