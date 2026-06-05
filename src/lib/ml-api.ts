@@ -88,9 +88,9 @@ export async function getItemData(itemId: string): Promise<MLItemData> {
 
 export function extractItemId(url: string): string | null {
   const patterns = [
-    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe|ec|uy|bo|cR|do|sv|gt|hn|ni|pa|py|ve)\/[^\s]*(MLA?\d{7,15})/i,
-    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe|ec|uy|bo|cR|do|sv|gt|hn|ni|pa|py|ve)\/[^\s]*\/p\/(MLA?\d{7,15})/i,
-    /meli\.la\/[^\s]*/i,
+    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe|ec|uy|bo|cR|do|sv|gt|hn|ni|pa|py|ve)\/[^\s]*(ML[A-Z]{1,3}\d{7,15})/i,
+    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe|ec|uy|bo|cR|do|sv|gt|hn|ni|pa|py|ve)\/[^\s]*\/p\/(ML[A-Z]{1,3}\d{7,15})/i,
+    /meli\.la\/([A-Za-z0-9]+)/i,
   ];
 
   for (const pattern of patterns) {
