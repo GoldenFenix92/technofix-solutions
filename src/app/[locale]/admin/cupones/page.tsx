@@ -6,7 +6,7 @@ import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
-import { Plus, Edit, Trash2, RefreshCw } from "lucide-react";
+import { Plus, Edit, Trash2, RefreshCw, Eye, RotateCcw, Loader } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface Coupon {
@@ -22,6 +22,15 @@ interface Coupon {
   used_count: number;
   active: boolean;
   user_id?: string | null;
+}
+
+interface CouponUsage {
+  id: string;
+  created_at: string;
+  user_id: string;
+  order_id: number;
+  full_name: string;
+  email: string;
 }
 
 const emptyCoupon = {
@@ -46,6 +55,12 @@ export default function AdminCupones() {
   const [form, setForm] = useState(emptyCoupon);
   const [deleteTarget, setDeleteTarget] = useState<Coupon | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [showUsages, setShowUsages] = useState(false);
+  const [usagesTarget, setUsagesTarget] = useState<Coupon | null>(null);
+  const [usagesList, setUsagesList] = useState<CouponUsage[]>([]);
+  const [loadingUsages, setLoadingUsages] = useState(false);
+  const [resettingId, setResettingId] = useState<string | null>(null);
 
   const fetchCoupons = useCallback(async () => {
     const res = await fetch("/api/admin/coupons");
@@ -167,6 +182,48 @@ export default function AdminCupones() {
     return new Date(dateStr).toLocaleDateString();
   };
 
+  const openUsages = async (coupon: Coupon) => {
+    setUsagesTarget(coupon);
+    setShowUsages(true);
+    setLoadingUsages(true);
+    try {
+      const res = await fetch(`/api/admin/coupons/usages?coupon_id=${coupon.id}`);
+      if (res.ok) setUsagesList(await res.json());
+      else setUsagesList([]);
+    } catch {
+      setUsagesList([]);
+    }
+    setLoadingUsages(false);
+  };
+
+  const closeUsages = () => {
+    setShowUsages(false);
+    setUsagesTarget(null);
+    setUsagesList([]);
+  };
+
+  const handleResetUsage = async (usage: CouponUsage) => {
+    setResettingId(usage.id);
+    try {
+      const res = await fetch("/api/admin/coupons/usages", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usage_id: usage.id }),
+      });
+      if (res.ok) {
+        setUsagesList((prev) => prev.filter((u) => u.id !== usage.id));
+        await fetchCoupons();
+        addToast(t("usageReset"), "success");
+      } else {
+        const err = await res.json().catch(() => ({ error: "Desconocido" }));
+        addToast(`${t("resetError")}: ${err.error}`, "error");
+      }
+    } catch {
+      addToast(t("resetError"), "error");
+    }
+    setResettingId(null);
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -229,6 +286,11 @@ export default function AdminCupones() {
                   <td className="p-3"><StatusBadge active={coupon.active} /></td>
                   <td className="p-3">
                     <div className="flex gap-2">
+                      {coupon.used_count > 0 && (
+                        <button onClick={() => openUsages(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title={t("viewUsages")}>
+                          <Eye size={16} className="text-text-secondary" />
+                        </button>
+                      )}
                       <button onClick={() => openForm(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                         <Edit size={16} className="text-accent-cyan" />
                       </button>
@@ -290,6 +352,54 @@ export default function AdminCupones() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal isOpen={showUsages} onClose={closeUsages} title={`${t("usagesTitle")} — ${usagesTarget?.code ?? ""}`} size="lg">
+        {loadingUsages ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader size={24} className="text-text-secondary animate-spin" />
+          </div>
+        ) : usagesList.length === 0 ? (
+          <div className="text-center py-12 text-text-secondary">{t("noUsages")}</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
+                  <th className="text-left p-3">{t("userColumn")}</th>
+                  <th className="text-left p-3">{t("emailColumn")}</th>
+                  <th className="text-left p-3">{t("orderColumn")}</th>
+                  <th className="text-left p-3">{t("dateColumn")}</th>
+                  <th className="text-left p-3">{t("actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usagesList.map((usage) => (
+                  <tr key={usage.id} className="border-b border-border-subtle/50 hover:bg-bg-elevated/30 transition-colors">
+                    <td className="p-3 text-text-primary font-medium">{usage.full_name || "—"}</td>
+                    <td className="p-3 text-text-secondary">{usage.email}</td>
+                    <td className="p-3 text-text-secondary">#{usage.order_id}</td>
+                    <td className="p-3 text-text-secondary">{new Date(usage.created_at).toLocaleDateString()}</td>
+                    <td className="p-3">
+                      <button
+                        onClick={() => handleResetUsage(usage)}
+                        disabled={resettingId === usage.id}
+                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-error/10 text-error hover:bg-error hover:text-white transition-all text-xs font-semibold cursor-pointer disabled:opacity-50"
+                      >
+                        {resettingId === usage.id ? (
+                          <Loader size={12} className="animate-spin" />
+                        ) : (
+                          <RotateCcw size={12} />
+                        )}
+                        {t("resetUsage")}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Modal>
 
       <DeleteConfirmModal

@@ -275,7 +275,14 @@
     "remaining": "{count} restantes",
     "yourUses": "Tus usos del cupón:",
     "noLimit": " (sin límite)",
-    "max": "max"
+    "max": "max",
+    "usageHistory": "Historial de usos",
+    "noUsageHistory": "Aún no has usado ningún cupón.",
+    "code": "Código",
+    "loading": "Cargando...",
+    "discount": "Descuento",
+    "orderLabel": "Orden",
+    "dateLabel": "Fecha"
   },
   "promo": {
     "title": "Promociones",
@@ -331,6 +338,7 @@
     "status_shipped": "Enviado",
     "status_delivered": "Entregado",
     "status_cancelled": "Cancelado",
+    "status_completed": "Completada",
     "modify": "Modificar cita",
     "viewTicket": "Ver ticket",
     "hideFromHistory": "Ocultar del historial",
@@ -694,8 +702,18 @@
       "maxUsesPerClient": "Usos máx por cliente",
       "exclusiveUser": "Usuario exclusivo (opcional)",
       "public": "Público",
-      "usesMax": "{count} usos max",
-      "noLimitLabel": "Sin límite"
+    "usesMax": "{count} usos max",
+    "noLimitLabel": "Sin límite",
+    "viewUsages": "Ver usos del cupón",
+    "usagesTitle": "Usos del cupón",
+    "noUsages": "No hay usos registrados para este cupón.",
+    "userColumn": "Usuario",
+    "emailColumn": "Email",
+    "orderColumn": "Orden",
+    "dateColumn": "Fecha",
+    "resetUsage": "Reactivar",
+    "usageReset": "Uso eliminado — el cupón está disponible de nuevo para el usuario",
+    "resetError": "Error al reactivar el uso"
     },
     "bundles": {
       "title": "Paquetes",
@@ -807,6 +825,7 @@
       "hiddenToast": "Orden ocultada",
       "hideError": "Error al ocultar",
       "connectionError": "Error de conexión",
+      "completed": "Completada",
       "downloadPdf": "Descargar PDF",
       "varLabel": "Var:"
     },

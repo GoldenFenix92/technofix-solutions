@@ -289,7 +289,7 @@ export default function AdminOrdenes() {
             rel="noopener noreferrer"
             className="px-3 py-1.5 bg-accent-mint/10 text-accent-mint rounded-lg hover:bg-accent-mint hover:text-bg-primary transition-all text-xs font-semibold flex items-center gap-1.5"
           >
-            <Download size={14} /> t("downloadPdf")
+            <Download size={14} /> {t("downloadPdf")}
           </a>
         </div>
       }>

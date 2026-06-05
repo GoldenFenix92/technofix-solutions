@@ -274,7 +274,14 @@
     "remaining": "{count} remaining",
     "yourUses": "Your coupon uses:",
     "noLimit": " (no limit)",
-    "max": "max"
+    "max": "max",
+    "usageHistory": "Usage history",
+    "noUsageHistory": "You haven't used any coupons yet.",
+    "code": "Code",
+    "loading": "Loading...",
+    "discount": "Discount",
+    "orderLabel": "Order",
+    "dateLabel": "Date"
   },
   "promo": {
     "title": "Promotions",
@@ -330,6 +337,7 @@
     "status_shipped": "Shipped",
     "status_delivered": "Delivered",
     "status_cancelled": "Cancelled",
+    "status_completed": "Completed",
     "modify": "Modify appointment",
     "viewTicket": "View ticket",
     "hideFromHistory": "Hide from history",
@@ -693,8 +701,18 @@
       "maxUsesPerClient": "Max uses per client",
       "exclusiveUser": "Exclusive user (optional)",
       "public": "Public",
-      "usesMax": "{count} uses max",
-      "noLimitLabel": "No limit"
+    "usesMax": "{count} uses max",
+    "noLimitLabel": "No limit",
+    "viewUsages": "View coupon usages",
+    "usagesTitle": "Coupon usages",
+    "noUsages": "No usages registered for this coupon.",
+    "userColumn": "User",
+    "emailColumn": "Email",
+    "orderColumn": "Order",
+    "dateColumn": "Date",
+    "resetUsage": "Reactivate",
+    "usageReset": "Usage removed — coupon is available again for the user",
+    "resetError": "Error reactivating usage"
     },
     "bundles": {
       "title": "Bundles",
@@ -806,6 +824,7 @@
       "hiddenToast": "Order hidden",
       "hideError": "Error hiding",
       "connectionError": "Connection error",
+      "completed": "Completed",
       "downloadPdf": "Download PDF",
       "varLabel": "Var:"
     },

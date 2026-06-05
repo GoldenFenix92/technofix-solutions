@@ -147,7 +147,16 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
                     <div key={item.product_id} className="flex items-center gap-4 p-3 bg-bg-primary rounded-xl border border-border-subtle/50">
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-bg-secondary shrink-0">
                         <Image
-                          src={item.products?.image_url || "/images/placeholder-product.png"}
+                          src={
+                            !item.products?.image_url ||
+                            item.products?.image_url === "/images/placeholder-product.png" ||
+                            item.products?.image_url === "/images/placeholder-product.webp" ||
+                            item.products?.image_url === "/images/placeholder-product.svg"
+                              ? theme === "dark"
+                                ? "/images/placeholder-product-dark.webp"
+                                : "/images/placeholder-product-light.webp"
+                              : item.products.image_url
+                          }
                           alt={locale === "en" ? (item.products?.name_en || item.products?.name_es || "Product") : (item.products?.name_es || "Producto")}
                           width={48}
                           height={48}

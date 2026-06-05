@@ -1,8 +1,11 @@
 -- ============================================================
 -- TECHNOFIX SOLUTIONS – ESQUEMA COMPLETO DE BASE DE DATOS
 -- ============================================================
+-- Este archivo contiene la definición completa de todas las
+-- tablas, políticas RLS, funciones y triggers necesarios
+-- para que el proyecto funcione correctamente.
+-- ============================================================
 
--- Extensión para UUIDs
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ============================================================
@@ -25,7 +28,6 @@ CREATE POLICY "Perfil propio" ON public.profiles
 CREATE POLICY "Actualizar perfil propio" ON public.profiles
   FOR UPDATE USING (auth.uid() = id);
 
--- Trigger para crear perfil automáticamente al registrarse
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -88,7 +90,7 @@ CREATE POLICY "Productos visibles para todos" ON public.products
   FOR SELECT USING (active = true);
 
 -- ============================================================
--- 3b. CATEGORÍAS DE PRODUCTOS (Relación Muchos a Muchos)
+-- 3b. CATEGORÍAS DE PRODUCTOS (relación muchos a muchos)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.product_categories (
   product_id INTEGER REFERENCES public.products(id) ON DELETE CASCADE,
@@ -122,6 +124,7 @@ CREATE TABLE IF NOT EXISTS public.coupons (
   valid_until TIMESTAMPTZ,
   usage_limit INTEGER,
   used_count INTEGER DEFAULT 0,
+  max_uses_per_user INTEGER,
   active BOOLEAN DEFAULT true,
   user_id UUID REFERENCES auth.users(id),
   created_at TIMESTAMPTZ DEFAULT now()
@@ -131,6 +134,22 @@ ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Cupones visibles" ON public.coupons
   FOR SELECT USING (active = true AND (valid_until IS NULL OR valid_until > now()));
+
+-- ============================================================
+-- 4b. USOS DE CUPONES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.coupon_usages (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  coupon_id INTEGER REFERENCES public.coupons(id),
+  user_id UUID REFERENCES auth.users(id),
+  order_id INTEGER REFERENCES public.orders(id),
+  created_at TIMESTAMPTZ DEFAULT now() NOT NULL
+);
+
+ALTER TABLE public.coupon_usages ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Usuarios ven sus usos de cupones" ON public.coupon_usages
+  FOR SELECT USING (auth.uid() = user_id);
 
 -- ============================================================
 -- 5. PAQUETES (BUNDLES)
@@ -161,7 +180,7 @@ CREATE POLICY "Paquetes visibles" ON public.bundles
   FOR SELECT USING (active = true);
 
 -- ============================================================
--- 5b. CATEGORÍAS DE PAQUETES (Relación Muchos a Muchos)
+-- 5b. CATEGORÍAS DE PAQUETES (relación muchos a muchos)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.bundle_categories (
   bundle_id INTEGER REFERENCES public.bundles(id) ON DELETE CASCADE,
@@ -284,12 +303,14 @@ CREATE POLICY "Cualquiera puede ver configuración de pagos" ON public.payment_s
 CREATE TABLE IF NOT EXISTS public.notifications (
   id SERIAL PRIMARY KEY,
   user_id UUID REFERENCES auth.users(id) NULL,
-  type TEXT DEFAULT 'general',
+  type TEXT DEFAULT 'info' NOT NULL,
   title_es TEXT NOT NULL,
   title_en TEXT NOT NULL,
-  body_es TEXT NOT NULL,
-  body_en TEXT NOT NULL,
+  body_es TEXT,
+  body_en TEXT,
   link TEXT,
+  read BOOLEAN DEFAULT false,
+  message TEXT DEFAULT '' NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -319,10 +340,73 @@ CREATE POLICY "Usuarios insertan sus lecturas" ON public.notification_reads
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 -- ============================================================
--- 13. FUNCIONES ADICIONALES Y PROCEDIMIENTOS ALMACENADOS (RPC)
+-- 13. PRODUCTOS EXTERNOS (afiliados)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.external_products (
+  id SERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name_es TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  description_es TEXT,
+  description_en TEXT,
+  price NUMERIC(10,2) NOT NULL,
+  original_price NUMERIC(10,2),
+  image_url TEXT,
+  external_url TEXT NOT NULL,
+  store_name TEXT DEFAULT 'other',
+  store_product_id TEXT,
+  sync_url TEXT,
+  last_synced_at TIMESTAMPTZ,
+  sync_enabled BOOLEAN DEFAULT true,
+  active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.external_products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Productos externos visibles para todos" ON public.external_products
+  FOR SELECT USING (active = true);
+
+-- ============================================================
+-- 14. FAVORITOS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.favorites (
+  id SERIAL PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) NOT NULL,
+  product_id INTEGER REFERENCES public.external_products(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(user_id, product_id)
+);
+
+ALTER TABLE public.favorites ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Ver favoritos propios" ON public.favorites
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Insertar favorito propio" ON public.favorites
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Eliminar favorito propio" ON public.favorites
+  FOR DELETE USING (auth.uid() = user_id);
+
+-- ============================================================
+-- 15. CLAVES DE ADMINISTRACIÓN
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.admin_keys (
+  id SERIAL PRIMARY KEY,
+  key_hash TEXT NOT NULL,
+  key_value TEXT,
+  is_active BOOLEAN DEFAULT true,
+  expires_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.admin_keys ENABLE ROW LEVEL SECURITY;
+
+-- ============================================================
+-- 16. FUNCIONES ADICIONALES (RPC)
 -- ============================================================
 
--- Función para verificar si un usuario ya existe por email o teléfono
 CREATE OR REPLACE FUNCTION public.check_user_exists(p_email text, p_phone text)
  RETURNS TABLE(email_exists boolean, phone_exists boolean)
  LANGUAGE plpgsql
@@ -336,13 +420,11 @@ BEGIN
 END;
 $$;
 
--- Función y disparador para asegurar que el rol no sea modificado por el usuario
 CREATE OR REPLACE FUNCTION public.preserve_role_on_update()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $$
 BEGIN
-  -- Solo preserva el rol si la actualización la realiza el propio usuario
   IF auth.uid() = NEW.id THEN
     NEW.role := OLD.role;
   END IF;

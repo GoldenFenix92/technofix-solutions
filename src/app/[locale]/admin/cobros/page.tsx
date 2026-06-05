@@ -121,7 +121,7 @@ export default function AdminCobros() {
               onChange={handleChange}
               className="rounded accent-accent-mint"
             />
-            t("acceptPaypal")
+            {t("acceptPaypal")}
           </label>
           <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
             <input
@@ -131,7 +131,7 @@ export default function AdminCobros() {
               onChange={handleChange}
               className="rounded accent-accent-mint"
             />
-            t("acceptMercadoPago")
+            {t("acceptMercadoPago")}
           </label>
         </div>
         <button

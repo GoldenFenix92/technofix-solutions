@@ -285,10 +285,9 @@ Estado: ${updatedOrder.status}
             <>
               <div className="bg-bg-primary rounded-xl p-3 text-sm space-y-1">
                 <p className="text-text-secondary">
-                  {t("currentDate")} {" "}
-                  {new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString(
-                    "es-MX"
-                  )}
+                  {t("currentDate", {
+                    date: new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString("es-MX")
+                  })}
                 </p>
                 <p className="text-text-secondary">
                   {t("currentTime", { time: selectedOrder.appointment_time })}
