@@ -24,7 +24,7 @@ interface Product {
 export default async function PromocionesPage() {
   const supabase = createServiceClient();
 
-  const [productsRes, bundlesRes] = await Promise.all([
+  const [productsRes, bundlesRes, externalRes] = await Promise.all([
     supabase
       .from("products")
       .select("*, categories!category_id(name_es, name_en)")
@@ -33,6 +33,11 @@ export default async function PromocionesPage() {
     supabase
       .from("bundles")
       .select("*, bundle_categories(category_id, categories(name_es, name_en)), bundle_items(quantity, products(name_es, name_en, price, image_url))")
+      .eq("active", true)
+      .not("original_price", "is", null),
+    supabase
+      .from("external_products")
+      .select("*")
       .eq("active", true)
       .not("original_price", "is", null)
   ]);
@@ -51,5 +56,18 @@ export default async function PromocionesPage() {
     );
   }
 
-  return <PromocionesClient initialProducts={discountedProducts} initialBundles={discountedBundles} />;
+  let discountedExternal: any[] = [];
+  if (!externalRes.error && externalRes.data) {
+    discountedExternal = externalRes.data.filter(
+      (e: any) => e.original_price && e.original_price > e.price
+    );
+  }
+
+  return (
+    <PromocionesClient
+      initialProducts={discountedProducts}
+      initialBundles={discountedBundles}
+      initialExternal={discountedExternal}
+    />
+  );
 }

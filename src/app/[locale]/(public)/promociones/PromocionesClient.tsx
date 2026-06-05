@@ -1,9 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import ServiceCard from "@/components/ServiceCard";
 import BundleCard from "@/components/BundleCard";
-import { Sparkles } from "lucide-react";
+import ExternalProductCard from "@/components/ExternalProductCard";
+import { Sparkles, Package, Layers, Globe, Cpu } from "lucide-react";
 
 interface Product {
   id: number;
@@ -20,17 +22,34 @@ interface Product {
   has_variations?: boolean;
 }
 
+type FilterTab = "all" | "services" | "bundles" | "external";
+
 export default function PromocionesClient({
   initialProducts,
   initialBundles = [],
+  initialExternal = [],
 }: {
   initialProducts: Product[];
   initialBundles: any[];
+  initialExternal: any[];
 }) {
   const t = useTranslations("promo");
   const tc = useTranslations("common");
+  const locale = useLocale();
+  const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
 
-  const totalPromos = initialProducts.length + initialBundles.length;
+  const totalPromos = initialProducts.length + initialBundles.length + initialExternal.length;
+
+  const filteredProducts = activeFilter === "all" || activeFilter === "services" ? initialProducts : [];
+  const filteredBundles = activeFilter === "all" || activeFilter === "bundles" ? initialBundles : [];
+  const filteredExternal = activeFilter === "all" || activeFilter === "external" ? initialExternal : [];
+
+  const tabs: { key: FilterTab; label: string; icon: typeof Cpu; count: number }[] = [
+    { key: "all", label: locale === "en" ? "All" : "Todos", icon: Sparkles, count: totalPromos },
+    { key: "services", label: tc("services"), icon: Cpu, count: initialProducts.length },
+    { key: "bundles", label: tc("bundles"), icon: Layers, count: initialBundles.length },
+    { key: "external", label: tc("products"), icon: Globe, count: initialExternal.length },
+  ];
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
@@ -50,6 +69,31 @@ export default function PromocionesClient({
           </p>
         </div>
 
+        {/* Filter tabs */}
+        {totalPromos > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveFilter(tab.key)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  activeFilter === tab.key
+                    ? "bg-accent-mint text-bg-primary shadow-neon-mint"
+                    : "bg-bg-secondary/50 border border-border-subtle text-text-secondary hover:border-accent-mint/50 hover:text-text-primary"
+                }`}
+              >
+                <tab.icon size={14} />
+                {tab.label}
+                <span className={`ml-1 px-1.5 py-0.5 rounded text-[10px] ${
+                  activeFilter === tab.key ? "bg-bg-primary/20 text-bg-primary" : "bg-bg-primary text-text-secondary"
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Promo grid */}
         {totalPromos === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border-subtle rounded-3xl bg-bg-secondary/10">
@@ -61,27 +105,40 @@ export default function PromocionesClient({
           </div>
         ) : (
           <div className="space-y-12">
-            {initialProducts.length > 0 && (
+            {filteredProducts.length > 0 && (
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold font-mono text-text-primary border-b border-border-subtle pb-2 flex items-center gap-2">
-                  <span className="text-accent-mint">&#9670;</span> {tc("products")}
+                  <Package size={20} className="text-accent-mint" /> {tc("services")}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                  {initialProducts.map((product: Product) => (
+                  {filteredProducts.map((product: Product) => (
                     <ServiceCard key={`prod-${product.id}`} product={product} />
                   ))}
                 </div>
               </div>
             )}
 
-            {initialBundles.length > 0 && (
+            {filteredBundles.length > 0 && (
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold font-mono text-text-primary border-b border-border-subtle pb-2 flex items-center gap-2">
-                  <span className="text-accent-magenta">&#9670;</span> {tc("bundles")}
+                  <Layers size={20} className="text-accent-magenta" /> {tc("bundles")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {initialBundles.map((bundle: any) => (
+                  {filteredBundles.map((bundle: any) => (
                     <BundleCard key={`bundle-${bundle.id}`} bundle={bundle} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredExternal.length > 0 && (
+              <div className="space-y-6">
+                <h2 className="text-2xl font-bold font-mono text-text-primary border-b border-border-subtle pb-2 flex items-center gap-2">
+                  <Globe size={20} className="text-accent-cyan" /> {tc("products")}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  {filteredExternal.map((ext: any) => (
+                    <ExternalProductCard key={`ext-${ext.id}`} product={ext} />
                   ))}
                 </div>
               </div>

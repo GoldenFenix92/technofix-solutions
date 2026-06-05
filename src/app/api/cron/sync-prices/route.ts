@@ -68,7 +68,8 @@ export async function POST(request: NextRequest) {
 
     for (const product of products) {
       try {
-        const itemId = product.store_product_id || extractItemId(product.external_url);
+        const syncUrl = product.sync_url || product.external_url;
+        const itemId = product.store_product_id || extractItemId(syncUrl);
 
         if (!itemId) {
           results.push({
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        const itemData = await getItemData(itemId, product.external_url);
+        const itemData = await getItemData(itemId, syncUrl);
 
         const updateData: Record<string, any> = {
           price: itemData.price,

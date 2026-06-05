@@ -308,10 +308,13 @@ Productos que enlazan a tiendas externas (Amazon, Mercado Libre, etc.) — NO so
 * `price` (NUMERIC): Precio mostrado en la plataforma.
 * `original_price` (NUMERIC, Nullable): Precio anterior para mostrar descuento.
 * `image_url` (TEXT): URL pública de la imagen.
-* `external_url` (TEXT): Enlace a la tienda externa (Amazon, Mercado Libre, etc.).
-* `store_name` (TEXT): Nombre de la tienda externa (ej: "Amazon", "Mercado Libre").
+* `external_url` (TEXT): Enlace a la tienda externa (ej: link de afiliado meli.la). Usado por el botón "Comprar" para preservar comisión de afiliado.
+* `sync_url` (TEXT, Nullable): URL real del producto en la tienda externa (ej: `https://www.mercadolibre.com.mx/p/MLM...`). Se usa exclusivamente para sincronizar precios mediante web scraping. No afecta el link de afiliado.
+* `store_name` (TEXT): Nombre de la tienda externa (ej: "mercadolibre", "amazon", "other").
+* `store_product_id` (TEXT): ID del producto en la tienda externa (ej: `MLM51382855`). Se extrae automáticamente de `sync_url` o `external_url`.
+* `last_synced_at` (TIMESTAMPTZ): Última sincronización de precio exitosa.
+* `sync_enabled` (BOOLEAN, DEFAULT true): Habilita/deshabilita la sincronización automática.
 * `active` (BOOLEAN): Estado de visibilidad (soft-delete).
-* `category_id` (INTEGER, FK): Referencia a `categories(id)`.
 * **RLS:** Lectura pública para productos activos. Escritura restringida a administradores.
 
 #### 13. `favorites`
@@ -339,10 +342,12 @@ Almacena las llaves dinámicas generadas temporalmente para desbloquear el panel
 Las migraciones se almacenan en `supabase/migrations/` con nomenclatura secuencial (`00001_descripcion.sql`, `00002_descripcion.sql`, etc.). Se aplican mediante la **Supabase Management API** usando el token de acceso personal (`sbp_*`). Los scripts son idempotentes cuando es posible (usan `DROP POLICY IF EXISTS`, `IF NOT EXISTS`).
 
 | Migración | Descripción |
-|:---|---|
+|:---|---:|
 | `00001_initial.sql` | Esquema inicial: tablas `profiles`, `categories`, `products`, `product_categories`, `bundles`, `bundle_items`, `bundle_categories`, `coupons`, `coupon_usages`, `orders`, `order_items`, `appointment_slots`, `notifications`, `notification_reads`, `admin_keys`, `payment_settings` + RLS + triggers + índices |
 | `00002_external_products_and_favorites.sql` | Nuevas tablas `external_products` y `favorites` con RLS |
 | `00003_admin_keys_value.sql` | Columna `key_value TEXT` en `admin_keys` para almacenar texto plano de llaves |
+| `00004_external_products_price_sync.sql` | Columnas `store_name`, `store_product_id`, `last_synced_at`, `sync_enabled` en `external_products` para sincronización de precios ML |
+| `00005_external_products_sync_url.sql` | Columna `sync_url TEXT` en `external_products` para separar URL de afiliado de URL de sincronización |
 
 ---
 
@@ -483,9 +488,34 @@ Administra el inventario de productos.
 #### `GET | POST | PUT | DELETE /api/admin/external-products`
 Administra productos externos (enlaces a tiendas como Amazon, Mercado Libre, etc.).
 * **GET:** Devuelve todos los productos externos.
-* **POST:** Crea un nuevo producto externo con campos bilingües (`name_es`/`name_en`), precio, `external_url`, `store_name` y `category_id`.
+* **POST:** Crea un nuevo producto externo con campos bilingües (`name_es`/`name_en`), precio, `external_url`, `store_name` y `category_id`. También acepta `sync_url` para separar la URL de sincronización de la URL de afiliado.
 * **PUT:** Actualiza un producto externo existente por `id`.
 * **DELETE:** Desactiva un producto (`active = false`, soft-delete).
+
+#### `PUT /api/admin/external-products/sync`
+Sincroniza el precio de un producto externo de Mercado Libre mediante web scraping.
+* **Body:** `{ "id": 1 }`
+* **Comportamiento:**
+  1. Extrae el ID del producto ML de `store_product_id` o lo resuelve desde `sync_url`/`external_url`.
+  2. Obtiene la página pública del producto y extrae precio, descuento y título mediante JSON-LD y regex.
+  3. Actualiza `price`, `original_price` y `last_synced_at` en la base de datos.
+* **Response:**
+  ```json
+  { "success": true, "product": { ... }, "oldPrice": 100, "newPrice": 85 }
+  ```
+
+#### `POST /api/cron/sync-prices`
+Endpoint para sincronización automática masiva vía cron-job.org.
+* **Headers:** `Authorization: Bearer {CRON_SECRET}`
+* **Query Params:** `?product_id=N` (opcional, sincroniza un producto específico).
+* **Rate Limit:** 10 solicitudes por minuto.
+* **Comportamiento:** Sincroniza todos los productos externos con `sync_enabled = true` y `store_name = "mercadolibre"`.
+
+#### `GET | POST /api/ml-callback`
+Endpoint OAuth2 de Mercado Libre para obtener el `refresh_token`.
+* **GET (sin `code`):** Muestra la página de autorización con flujo PKCE.
+* **GET (con `code`):** Intercambia el código por tokens y muestra el `refresh_token`.
+* **GET (con `error`):** Muestra el error de autorización de ML.
 
 #### `GET | POST | PUT | DELETE /api/admin/appointments`
 Manejo de la agenda de citas.
@@ -856,6 +886,42 @@ Para mantener la base de código limpia y libre de fallos durante el desarrollo,
 3. **Control de RLS en Supabase:** Al modificar la estructura de base de datos en `supabase/schema.sql`, asegúrate de habilitar RLS en cada tabla y definir políticas adecuadas para clientes y administradores.
 4. **Validaciones en API:** Valida la presencia de parámetros obligatorios y el tipo de dato recibido de peticiones de usuario.
 5. **Commits Limpios:** Sigue la convención de commits descriptivos en español sobre tus cambios de código.
+
+---
+
+## 🔄 20. Sincronización de Precios — Mercado Libre
+
+### Visión General
+Para productos externos de Mercado Libre, el sistema puede sincronizar precios automáticamente. ML bloqueó el acceso a su API de items para productos de terceros (error `403 PA_UNAUTHORIZED_RESULT_FROM_POLICIES`), por lo que se usa **web scraping** de la página pública del producto.
+
+### Flujo de Sincronización
+1. **Admin ingresa la URL de afiliado** (`external_url` — ej: `meli.la/...`) y opcionalmente la **URL real del producto** (`sync_url` — ej: `https://www.mercadolibre.com.mx/p/MLM...`).
+2. Al hacer clic en **Sync Now**, el endpoint `PUT /api/admin/external-products/sync`:
+   - Extrae el `store_product_id` de `sync_url` o `external_url`
+   - Construye la URL pública del producto y raspa el HTML
+   - Extrae precio, descuento y título via JSON-LD (`<script type="application/ld+json">`) o regex de respaldo
+   - Actualiza `price`, `original_price` y `last_synced_at`
+3. El **botón "Comprar"** en la UI pública sigue usando `external_url` (link de afiliado) para preservar la comisión.
+
+### Web Scraping (`src/lib/ml-api.ts`)
+* **User-Agent:** Se usa un User-Agent de Chrome real para evitar bloqueos.
+* **JSON-LD:** Primero intenta extraer datos del script `application/ld+json` con `@type: "Product"`.
+* **Regex:** Si no encuentra JSON-LD, usa regex sobre el HTML para precio, descuento y moneda.
+* **Fallback de URL:** Si `sync_url` está presente se usa para raspar; si no, se construye desde el `store_product_id` usando el dominio correspondiente (`mercadolibre.com.mx` para `MLM`, etc.).
+
+### OAuth2 (Token de Acceso)
+Aunque la API de items ya no funciona para productos de terceros, el flujo OAuth2 se mantiene para posible uso futuro:
+1. Visitar `GET /api/ml-callback` → autorizar la app de ML.
+2. Copiar el `ML_REFRESH_TOKEN` generado.
+3. Configurar en Vercel: `ML_CLIENT_ID`, `ML_CLIENT_SECRET`, `ML_REFRESH_TOKEN`.
+4. El sistema renueva el `access_token` automáticamente cada 6 horas.
+5. **PKCE:** El flujo OAuth2 implementa PKCE (code verifier + code challenge) obligatorio cuando Refresh Token está habilitado.
+
+### Programación Automática (cron-job.org)
+1. Crear cuenta en [cron-job.org](https://cron-job.org).
+2. Configurar job: `POST https://web-technofix-solutions.vercel.app/api/cron/sync-prices`
+3. Header: `Authorization: Bearer {CRON_SECRET}`
+4. Frecuencia: cada 6 horas.
 
 ---
 

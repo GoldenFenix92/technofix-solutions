@@ -24,6 +24,7 @@ interface Product {
   original_price?: number;
   image_url?: string;
   external_url: string;
+  sync_url?: string;
   active: boolean;
   store_name?: string;
   store_product_id?: string;
@@ -41,6 +42,7 @@ const emptyProduct = {
   original_price: 0,
   image_url: "",
   external_url: "",
+  sync_url: "",
   store_name: "other",
   store_product_id: "",
   sync_enabled: true,
@@ -192,6 +194,7 @@ export default function AdminProductosExternos() {
         original_price: product.original_price || 0,
         image_url: product.image_url || "",
         external_url: product.external_url,
+        sync_url: product.sync_url || "",
         store_name: product.store_name || "other",
         store_product_id: product.store_product_id || "",
         sync_enabled: product.sync_enabled ?? true,
@@ -218,6 +221,16 @@ export default function AdminProductosExternos() {
         ...prev,
         external_url: value,
         store_name: detected.store,
+        store_product_id: detected.productId || prev.store_product_id,
+      }));
+      return;
+    }
+
+    if (name === "sync_url") {
+      const detected = detectStore(value);
+      setForm((prev) => ({
+        ...prev,
+        sync_url: value,
         store_product_id: detected.productId || prev.store_product_id,
       }));
       return;
@@ -411,6 +424,20 @@ export default function AdminProductosExternos() {
             <ExternalLink size={14} />
             <span>{t("externalUrlPlaceholder")}</span>
           </div>
+
+          {form.store_name === "mercadolibre" && (
+            <div className="space-y-2">
+              <FormField
+                label={t("syncUrlField")}
+                name="sync_url"
+                type="url"
+                value={form.sync_url}
+                onChange={handleChange}
+                placeholder="https://www.mercadolibre.com.mx/p/MLM..."
+              />
+              <p className="text-[10px] text-text-secondary/60">{t("syncUrlHelp")}</p>
+            </div>
+          )}
           <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />

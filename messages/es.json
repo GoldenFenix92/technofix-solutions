@@ -645,7 +645,9 @@
       "syncing": "Sincronizando...",
       "syncSuccess": "Precio actualizado correctamente",
       "syncError": "Error al sincronizar precio",
-      "syncNotAvailable": "No disponible para esta tienda"
+      "syncNotAvailable": "No disponible para esta tienda",
+      "syncUrlField": "URL para sincronizar precio",
+      "syncUrlHelp": "URL real del producto en Mercado Libre. Se usa para raspar el precio automáticamente. No afecta el link de afiliado."
     },
     "coupons": {
       "title": "Cupones",

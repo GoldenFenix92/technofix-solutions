@@ -644,7 +644,9 @@
       "syncing": "Syncing...",
       "syncSuccess": "Price updated successfully",
       "syncError": "Error syncing price",
-      "syncNotAvailable": "Not available for this store"
+      "syncNotAvailable": "Not available for this store",
+      "syncUrlField": "Sync URL",
+      "syncUrlHelp": "Real product URL on Mercado Libre. Used to scrape price automatically. Does not affect the affiliate link."
     },
     "coupons": {
       "title": "Coupons",

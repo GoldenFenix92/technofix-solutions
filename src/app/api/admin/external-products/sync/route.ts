@@ -21,6 +21,10 @@ async function resolveProductId(url: string): Promise<string | null> {
   return null;
 }
 
+function syncUrlForProduct(product: any): string {
+  return product.sync_url || product.external_url;
+}
+
 export async function PUT(request: NextRequest) {
   try {
     const authError = await verifyAdminAccess(request);
@@ -47,7 +51,8 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Este producto no es de Mercado Libre" }, { status: 400 });
     }
 
-    const itemId = product.store_product_id || (await resolveProductId(product.external_url));
+    const syncUrl = syncUrlForProduct(product);
+    const itemId = product.store_product_id || (await resolveProductId(syncUrl));
     if (!itemId) {
       return NextResponse.json(
         { error: "No se pudo extraer el ID de Mercado Libre desde la URL" },
@@ -55,7 +60,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const itemData = await getItemData(itemId, product.external_url);
+    const itemData = await getItemData(itemId, syncUrl);
 
     const updateData: Record<string, any> = {
       price: itemData.price,
