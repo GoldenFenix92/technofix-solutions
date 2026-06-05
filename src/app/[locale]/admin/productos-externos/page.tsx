@@ -48,13 +48,13 @@ const emptyProduct = {
 
 function detectStore(url: string): { store: string; productId: string | null } {
   const mlPatterns = [
-    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe)\/[^\s]*(MLA?\d{7,15})/i,
-    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe)\/[^\s]*\/p\/(MLA?\d{7,15})/i,
-    /\/MLA?\d{7,15}/i,
+    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe|ec|uy|bo|cR|do|sv|gt|hn|ni|pa|py|ve)\/[^\s]*(ML[A-Z]{1,3}\d{7,15})/i,
+    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe|ec|uy|bo|cR|do|sv|gt|hn|ni|pa|py|ve)\/[^\s]*\/p\/(ML[A-Z]{1,3}\d{7,15})/i,
+    /ML[A-Z]{1,3}\d{7,15}/i,
   ];
   for (const pat of mlPatterns) {
     const m = url.match(pat);
-    if (m) return { store: "mercadolibre", productId: m[1] || null };
+    if (m) return { store: "mercadolibre", productId: m[1] || m[0] };
   }
   const amazonMatch = url.match(/\/dp\/([A-Z0-9]{10})/i) || url.match(/\/gp\/product\/([A-Z0-9]{10})/i);
   if (amazonMatch) return { store: "amazon", productId: amazonMatch[1] };

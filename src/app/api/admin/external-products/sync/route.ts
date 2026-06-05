@@ -3,6 +3,24 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
 import { getItemData, extractItemId } from "@/lib/ml-api";
 
+async function resolveProductId(url: string): Promise<string | null> {
+  const fromUrl = extractItemId(url);
+  if (fromUrl) return fromUrl;
+
+  if (/meli\.la/i.test(url)) {
+    try {
+      const res = await fetch(url, { redirect: "manual" });
+      const location = res.headers.get("location");
+      if (location) {
+        const resolved = extractItemId(location);
+        if (resolved) return resolved;
+      }
+    } catch {}
+  }
+
+  return null;
+}
+
 export async function PUT(request: NextRequest) {
   try {
     const authError = await verifyAdminAccess(request);
@@ -29,7 +47,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Este producto no es de Mercado Libre" }, { status: 400 });
     }
 
-    const itemId = product.store_product_id || extractItemId(product.external_url);
+    const itemId = product.store_product_id || (await resolveProductId(product.external_url));
     if (!itemId) {
       return NextResponse.json(
         { error: "No se pudo extraer el ID de Mercado Libre desde la URL" },
