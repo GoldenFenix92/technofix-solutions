@@ -149,7 +149,7 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
           </span>
           <ul className="space-y-1.5">
             {(bundle.bundle_items || bundle.items)?.map((item, idx) => (
-              <li key={item.id ?? `bi-${item.product_id}-${idx}`} className="text-xs text-text-primary flex items-center gap-2">
+              <li key={`${item.product_id}-${idx}`} className="text-xs text-text-primary flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-accent-mint rounded-full shadow-neon-mint" />
                 <span className="font-semibold text-accent-mint">{item.quantity}x</span>
                 <span className="truncate">
