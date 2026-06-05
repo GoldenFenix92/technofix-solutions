@@ -73,12 +73,20 @@ export interface MLItemData {
 }
 
 export async function getItemData(itemId: string): Promise<MLItemData> {
-  const token = await getAccessToken();
-  const res = await fetch(`${ML_API_URL}/items/${itemId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const res = await fetch(`${ML_API_URL}/items/${itemId}`);
 
   if (!res.ok) {
+    if (res.status === 403) {
+      const token = await getAccessToken();
+      const authedRes = await fetch(`${ML_API_URL}/items/${itemId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!authedRes.ok) {
+        const err = await authedRes.text();
+        throw new Error(`ML API error [${authedRes.status}] para item ${itemId}: ${err}`);
+      }
+      return authedRes.json();
+    }
     const err = await res.text();
     throw new Error(`ML API error [${res.status}] para item ${itemId}: ${err}`);
   }
