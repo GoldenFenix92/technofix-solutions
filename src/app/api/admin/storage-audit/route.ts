@@ -17,10 +17,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: listError.message }, { status: 500 });
   }
 
-  // 2. Obtener URLs en uso desde productos, bundles y profiles
-  const [productsRes, bundlesRes, profilesRes] = await Promise.all([
+  // 2. Obtener URLs en uso desde productos, bundles, external_products y profiles
+  const [productsRes, bundlesRes, externalProductsRes, profilesRes] = await Promise.all([
     supabase.from("products").select("image_url"),
     supabase.from("bundles").select("image_url"),
+    supabase.from("external_products").select("image_url"),
     supabase.from("profiles").select("avatar_url"),
   ]);
 
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
   [
     ...(productsRes.data || []),
     ...(bundlesRes.data || []),
+    ...(externalProductsRes.data || []),
     ...(profilesRes.data || []),
   ].forEach((row: any) => {
     const url = row.image_url || row.avatar_url;

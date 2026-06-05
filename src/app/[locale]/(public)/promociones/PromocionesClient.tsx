@@ -123,7 +123,7 @@ export default function PromocionesClient({
                 <h2 className="text-2xl font-bold font-mono text-text-primary border-b border-border-subtle pb-2 flex items-center gap-2">
                   <Layers size={20} className="text-accent-magenta" /> {tc("bundles")}
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredBundles.map((bundle: any) => (
                     <BundleCard key={`bundle-${bundle.id}`} bundle={bundle} />
                   ))}

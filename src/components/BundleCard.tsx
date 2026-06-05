@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
+import Image from "next/image";
 import { ShoppingCart, Eye, Tag, Layers } from "lucide-react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/formatPrice";
@@ -76,7 +77,7 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
         href={`/paquetes/${bundle.slug}`}
         className="relative aspect-square overflow-hidden bg-bg-primary border-b border-border-subtle cursor-pointer"
       >
-        <img
+        <Image
           src={
             !bundle.image_url || bundle.image_url === "/images/placeholder-product.webp"
               ? theme === "dark"
@@ -85,7 +86,9 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
               : bundle.image_url
           }
           alt={locale === "en" ? bundle.name_en : bundle.name_es}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
         />
         {hasDiscount && (
           <span className="absolute top-3 left-3 z-10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
