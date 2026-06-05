@@ -53,6 +53,7 @@ export default function Navbar() {
   };
 
   const navLinks = [
+    { href: "/servicios", label: t("services") },
     { href: "/productos", label: t("products") },
     { href: "/cupones", label: t("coupons") },
     { href: "/promociones", label: t("promos") },

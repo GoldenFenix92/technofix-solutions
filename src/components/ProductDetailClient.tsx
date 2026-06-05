@@ -96,7 +96,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         {/* Navigation */}
         <div className="flex items-center justify-between">
           <Link
-            href="/productos"
+            href="/servicios"
             className="flex items-center gap-2 text-text-secondary hover:text-accent-mint transition-colors text-sm font-semibold uppercase tracking-wider group"
           >
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
@@ -105,7 +105,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary font-medium">
             <Link href="/" className="hover:text-accent-mint transition-colors">Inicio</Link>
             <span>/</span>
-            <Link href="/productos" className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
+            <Link href="/servicios" className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
             <span>/</span>
             <span className="text-text-primary font-bold">{categoryName}</span>
           </div>
@@ -115,7 +115,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-accent-mint/5 rounded-full blur-3xl pointer-events-none" />
           <Link
-            href="/productos"
+            href="/servicios"
             className="absolute top-4 right-4 z-20 p-2 rounded-full bg-bg-primary/80 backdrop-blur-sm border border-border-subtle text-text-secondary hover:text-accent-mint hover:border-accent-mint transition-colors"
             aria-label={t("close")}
           >

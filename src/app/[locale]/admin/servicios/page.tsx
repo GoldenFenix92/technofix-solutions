@@ -73,7 +73,7 @@ const emptyProduct = {
   tag_return_en: "",
 };
 
-export default function AdminProductos() {
+export default function AdminServicios() {
   const t = useTranslations("admin.products");
   const { addToast } = useToast();
   const { theme } = useTheme();

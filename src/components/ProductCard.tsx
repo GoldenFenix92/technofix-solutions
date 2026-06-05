@@ -63,7 +63,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           : "Este producto cuenta con múltiples variaciones. Por favor selecciona una a continuación.",
         "info"
       );
-      router.push(`/productos/${product.slug}`);
+      router.push(`/servicios/${product.slug}`);
       return;
     }
 
@@ -85,7 +85,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           -{discountPercent}% OFF
         </span>
       )}
-      <Link href={`/productos/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
+      <Link href={`/servicios/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
           src={
             !product.image_url || product.image_url === "/images/placeholder-product.webp" || product.image_url === "/images/placeholder-product.webp"
@@ -127,7 +127,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </span>
         </div>
         <div className="flex gap-2 mt-4">
-          <Link href={`/productos/${product.slug}`} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 conversational-glow cursor-pointer">
+          <Link href={`/servicios/${product.slug}`} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 conversational-glow cursor-pointer">
             <Eye size={14} /> {t("viewDetails")}
           </Link>
           <button onClick={handleAddToCart} disabled={product.stock <= 0} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-accent-mint disabled:bg-bg-primary disabled:text-text-secondary disabled:border-border-subtle disabled:shadow-none text-bg-primary rounded-xl text-xs font-bold uppercase tracking-wider hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all duration-300 cursor-pointer">

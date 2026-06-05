@@ -12,7 +12,7 @@ export default function ProductNotFound() {
         <h2 className="text-2xl font-bold text-text-primary">{t("notFound")}</h2>
         <p className="text-text-secondary text-sm">{t("notFoundDesc")}</p>
         <Link
-          href="/productos"
+          href="/servicios"
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] hover:scale-105 active:scale-95 transition-all text-sm uppercase tracking-wider cursor-pointer"
         >
           <ArrowLeft size={16} />

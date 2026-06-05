@@ -62,7 +62,7 @@ export default function ProductExportCard({ product }: { product: Product }) {
   useEffect(() => {
     if (!isOpen) return;
     const origin = window.location.origin;
-    const url = `${origin}/productos/${product.slug}`;
+    const url = `${origin}/servicios/${product.slug}`;
     QRCode.toDataURL(url, { width: 120, margin: 1, color: { dark: "#ffffff", light: "#00000000" } })
       .then(setQrDataUrl)
       .catch(() => {});

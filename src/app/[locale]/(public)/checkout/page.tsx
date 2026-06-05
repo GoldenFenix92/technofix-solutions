@@ -605,7 +605,7 @@ export default function CheckoutPage() {
                 onClick={() => {
                   clearCart();
                   addToast("Pedido cancelado", "info");
-                  router.push("/productos");
+                  router.push("/servicios");
                 }}
                 className="w-full mt-6 py-3 border border-error text-error font-medium rounded-xl hover:bg-error/10 transition-all cursor-pointer"
               >

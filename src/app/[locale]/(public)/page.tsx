@@ -13,7 +13,7 @@ export default function Home() {
       </p>
       <div className="mt-10 flex gap-4 justify-center md:justify-start">
         <Link
-          href="/productos"
+          href="/servicios"
           className="rounded-lg bg-accent-mint px-6 py-3 font-semibold text-bg-primary transition-all hover:shadow-neon-mint hover:scale-105"
         >
           {t("explore")}

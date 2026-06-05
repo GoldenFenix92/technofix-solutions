@@ -64,3 +64,4 @@ skills-lock.json
 
 # opencode config local (contiene tokens MCP)
 opencode.json
+.opencode/

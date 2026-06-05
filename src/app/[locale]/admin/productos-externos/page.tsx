@@ -1,0 +1,293 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
+import Modal from "@/components/admin/Modal";
+import FormField from "@/components/admin/FormField";
+import ImageUpload from "@/components/admin/ImageUpload";
+import StatusBadge from "@/components/admin/StatusBadge";
+import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
+import SlugField from "@/components/admin/SlugField";
+import { Plus, Edit, Trash2, Search, RefreshCw, ExternalLink } from "lucide-react";
+import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
+
+interface Product {
+  id: number;
+  name_es: string;
+  name_en: string;
+  slug: string;
+  description_es?: string;
+  description_en?: string;
+  price: number;
+  original_price?: number;
+  image_url?: string;
+  external_url: string;
+  active: boolean;
+}
+
+const emptyProduct = {
+  name_es: "",
+  name_en: "",
+  slug: "",
+  description_es: "",
+  description_en: "",
+  price: 0,
+  original_price: 0,
+  image_url: "",
+  external_url: "",
+};
+
+export default function AdminProductosExternos() {
+  const t = useTranslations("admin.externalProducts");
+  const { addToast } = useToast();
+  const { theme } = useTheme();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [form, setForm] = useState(emptyProduct);
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const fetchProducts = useCallback(async () => {
+    const res = await fetch("/api/admin/external-products");
+    if (res.ok) {
+      const data = await res.json();
+      setProducts(data.filter((p: Product) => p.active));
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const handleSave = async () => {
+    setLoading(true);
+    const url = "/api/admin/external-products";
+    const method = editingProduct ? "PUT" : "POST";
+
+    let slug = form.slug;
+    if (!slug && form.name_es) {
+      slug = form.name_es.toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
+    }
+
+    const payload = {
+      ...form,
+      slug,
+      price: Number(form.price),
+      original_price: form.original_price ? Number(form.original_price) : undefined,
+      image_url: form.image_url || null,
+      ...(editingProduct ? { id: editingProduct.id } : {}),
+    };
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) {
+      await fetchProducts();
+      closeForm();
+      addToast(editingProduct ? t("updated") : t("created"), "success");
+    } else {
+      const err = await res.json();
+      addToast(`${t("saveError")}: ${err.error || "Desconocido"}`, "error");
+    }
+    setLoading(false);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    const res = await fetch("/api/admin/external-products", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: deleteTarget.id }),
+    });
+    if (res.ok) {
+      await fetchProducts();
+      setDeleteTarget(null);
+      addToast(t("deactivated"), "info");
+    } else {
+      const err = await res.json();
+      addToast(`${t("deleteError")}: ${err.error || "Desconocido"}`, "error");
+    }
+  };
+
+  const openForm = (product?: Product) => {
+    if (product) {
+      setEditingProduct(product);
+      setForm({
+        name_es: product.name_es,
+        name_en: product.name_en,
+        slug: product.slug,
+        description_es: product.description_es || "",
+        description_en: product.description_en || "",
+        price: product.price,
+        original_price: product.original_price || 0,
+        image_url: product.image_url || "",
+        external_url: product.external_url,
+      });
+    } else {
+      setEditingProduct(null);
+      setForm(emptyProduct);
+    }
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingProduct(null);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageUploaded = (url: string) => {
+    setForm((prev) => ({ ...prev, image_url: url }));
+  };
+
+  const filteredProducts = products.filter(
+    (product) =>
+      product.name_es.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.slug.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex items-start md:items-center gap-3">
+          <div>
+            <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
+            <p className="text-text-secondary text-sm">{t("subtitle")}</p>
+          </div>
+          <button onClick={fetchProducts} className="p-2 mt-1 md:mt-0 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title={t("refresh")}>
+            <RefreshCw size={18} className="text-text-secondary" />
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => openForm()} className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer text-sm">
+            <Plus size={18} />
+            {t("newProduct")}
+          </button>
+        </div>
+      </div>
+
+      <div className="relative">
+        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-text-secondary">
+          <Search size={18} />
+        </span>
+        <input
+          type="text"
+          placeholder={t("search")}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2.5 bg-bg-secondary border border-border-subtle rounded-xl text-text-primary text-sm focus:border-accent-mint focus:outline-none transition-all placeholder:text-text-secondary/50"
+        />
+      </div>
+
+      <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
+                <th className="text-left p-3">{t("image")}</th>
+                <th className="text-left p-3">{t("name")}</th>
+                <th className="text-left p-3">{t("price")}</th>
+                <th className="text-left p-3">{t("status")}</th>
+                <th className="text-left p-3">{t("actions")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredProducts.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-8 text-center text-text-secondary">{t("noResults")}</td>
+                </tr>
+              ) : (
+                filteredProducts.map((product) => (
+                  <tr key={product.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
+                    <td className="p-3">
+                      <img
+                        src={
+                          !product.image_url || product.image_url === "/images/placeholder-product.webp"
+                            ? theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp"
+                            : product.image_url
+                        }
+                        alt={product.name_es}
+                        className="w-10 h-10 object-cover rounded-lg border border-border-subtle bg-bg-primary"
+                      />
+                    </td>
+                    <td className="p-3">
+                      <div className="font-semibold text-text-primary">{product.name_es}</div>
+                      <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
+                    </td>
+                    <td className="p-3 text-text-primary font-bold">
+                      ${product.price}
+                      {product.external_url && (
+                        <a href={product.external_url} target="_blank" rel="noopener noreferrer" className="ml-2 text-accent-cyan inline-flex items-center gap-1 text-xs">
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </td>
+                    <td className="p-3"><StatusBadge active={product.active} /></td>
+                    <td className="p-3">
+                      <div className="flex gap-2">
+                        <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                          <Edit size={16} className="text-accent-cyan" />
+                        </button>
+                        <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                          <Trash2 size={16} className="text-error" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal isOpen={showForm} onClose={closeForm} title={editingProduct ? t("editProduct") : t("newProductTitle")} size="lg">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField label={t("nameEs")} name="name_es" value={form.name_es} onChange={handleChange} required placeholder={t("placeholderNameEs")} />
+            <FormField label={t("nameEn")} name="name_en" value={form.name_en} onChange={handleChange} required placeholder={t("placeholderNameEn")} />
+          </div>
+          <SlugField value={form.slug} onChange={(newSlug) => setForm((prev) => ({ ...prev, slug: newSlug }))} sourceName={form.name_es} required />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <FormField label={t("priceField")} name="price" type="number" value={form.price} onChange={handleChange} required />
+            <FormField label={t("originalPrice")} name="original_price" type="number" value={form.original_price || ""} onChange={handleChange} placeholder={t("placeholderPrice")} />
+            <FormField label={t("externalUrlField")} name="external_url" type="url" value={form.external_url} onChange={handleChange} required placeholder={t("placeholderExternalUrl")} />
+          </div>
+          <div className="flex items-center gap-2 text-xs text-text-secondary">
+            <ExternalLink size={14} />
+            <span>{t("externalUrlPlaceholder")}</span>
+          </div>
+          <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />
+            <FormField label={t("descriptionEn")} name="description_en" value={form.description_en || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEn")} />
+          </div>
+          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border-subtle">
+            <button onClick={closeForm} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer">{t("cancel")}</button>
+            <button onClick={handleSave} disabled={loading} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">
+              {loading ? t("saving") : t("save")}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        itemName={deleteTarget?.name_es ?? ""}
+      />
+    </div>
+  );
+}

@@ -16,7 +16,8 @@ import { useTranslations, useLocale } from "next-intl";
 
 const menuItems = [
   { href: "/admin", labelKey: "dashboard", icon: BarChart3 },
-  { href: "/admin/productos", labelKey: "products", icon: Package },
+  { href: "/admin/servicios", labelKey: "services", icon: Package },
+  { href: "/admin/productos-externos", labelKey: "externalProducts", icon: Package },
   { href: "/admin/paquetes", labelKey: "packages", icon: Package },
   { href: "/admin/cupones", labelKey: "coupons", icon: Ticket },
   { href: "/admin/ordenes", labelKey: "orders", icon: ShoppingBag },

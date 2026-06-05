@@ -1,7 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service";
-import ProductDetailClient from "@/components/ProductDetailClient";
-import ProductError from "@/components/ProductError";
-import ProductNotFound from "@/components/ProductNotFound";
+import ExternalProductDetailClient from "@/components/ExternalProductDetailClient";
+import ExternalProductError from "@/components/ExternalProductError";
+import ExternalProductNotFound from "@/components/ExternalProductNotFound";
 
 export const dynamic = "force-dynamic";
 
@@ -9,18 +9,17 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default async function ProductDetailPage({ params }: PageProps) {
+export default async function ExternalProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const supabase = createServiceClient();
   const { data: product, error } = await supabase
-    .from("products")
-    .select("*, categories!category_id(name_es, name_en), product_categories(category_id, categories(name_es, name_en))")
+    .from("external_products")
+    .select("*")
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();
 
-  if (error) return <ProductError message={error.message} />;
-  if (!product) return <ProductNotFound />;
-
-  return <ProductDetailClient product={product} />;
+  if (error) return <ExternalProductError message={error.message} />;
+  if (!product) return <ExternalProductNotFound />;
+  return <ExternalProductDetailClient product={product} />;
 }

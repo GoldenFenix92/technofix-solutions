@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import ProductCard from "@/components/ProductCard";
+import ServiceCard from "@/components/ServiceCard";
 import BundleCard from "@/components/BundleCard";
 import { Sparkles } from "lucide-react";
 
@@ -68,7 +68,7 @@ export default function PromocionesClient({
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                   {initialProducts.map((product: Product) => (
-                    <ProductCard key={`prod-${product.id}`} product={product} />
+                    <ServiceCard key={`prod-${product.id}`} product={product} />
                   ))}
                 </div>
               </div>

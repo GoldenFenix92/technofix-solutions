@@ -191,7 +191,7 @@ Estado: ${updatedOrder.status}
         <div className="bg-bg-secondary rounded-2xl p-12 text-center border border-border-subtle">
           <Calendar size={48} className="mx-auto text-text-secondary/40 mb-4" />
           <p className="text-text-secondary">{t("noAppointments")}</p>
-          <Link href="/productos" className="mt-4 inline-block text-accent-mint hover:underline">
+          <Link href="/servicios" className="mt-4 inline-block text-accent-mint hover:underline">
             {t("goToProducts")}
           </Link>
         </div>

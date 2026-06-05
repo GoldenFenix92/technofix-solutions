@@ -163,7 +163,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
             <ShoppingBag size={48} className="text-text-secondary/35 stroke-[1.5]" />
             <p className="text-text-secondary">{t("emptyCart")}</p>
             <Link
-              href="/productos"
+              href="/servicios"
               onClick={onClose}
               className="px-4 py-2 border border-accent-mint/35 text-accent-mint rounded-xl text-xs uppercase tracking-wider font-bold hover:bg-accent-mint hover:text-bg-primary transition-all duration-300"
             >
@@ -194,7 +194,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <Link
-                    href={item.isBundle ? "/paquetes" : `/productos/${item.slug}`}
+                    href={item.isBundle ? "/paquetes" : `/servicios/${item.slug}`}
                     onClick={onClose}
                     className="font-semibold text-text-primary hover:text-accent-mint text-sm line-clamp-1 transition-colors block"
                   >
