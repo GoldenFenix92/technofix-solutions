@@ -12,6 +12,7 @@ import { Plus, Edit, Trash2, Tag, Search, RefreshCw } from "lucide-react";
 import ProductExportCard from "@/components/admin/ProductExportCard";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface Variation {
   id: string;
@@ -358,7 +359,7 @@ export default function AdminServicios() {
                         )}
                       </div>
                     </td>
-                    <td className="p-3 text-text-primary font-bold">${product.price}</td>
+                    <td className="p-3 text-text-primary font-bold">{formatPrice(product.price)}</td>
                     <td className="p-3 text-text-primary font-semibold">{product.stock} u.</td>
                     <td className="p-3"><StatusBadge active={product.active} /></td>
                     <td className="p-3">

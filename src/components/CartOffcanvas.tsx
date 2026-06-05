@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
+import { formatPrice, formatPriceValue } from "@/lib/formatPrice";
 import { useTranslations, useLocale } from "next-intl";
 
 interface CartOffcanvasProps {
@@ -79,7 +80,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
           data.discountType,
           data.couponId
         );
-        const successMsg = t("couponApplied", { discount: data.discount.toFixed(2) });
+        const successMsg = t("couponApplied", { discount: formatPriceValue(data.discount) });
         setCouponSuccess(successMsg);
         setCouponInput("");
         addToast(t("couponAppliedSuccess", { code: couponInput.trim().toUpperCase() }), "success");
@@ -206,7 +207,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                     </span>
                   )}
                   <p className="text-accent-mint font-semibold font-mono text-xs mt-0.5">
-                    ${(item.price * item.quantity).toFixed(2)} MXN
+                    {formatPrice(item.price * item.quantity)}
                   </p>
                   <div className="flex items-center gap-2 mt-2">
                     <div className="flex items-center border border-border-subtle rounded bg-bg-primary/50">
@@ -245,7 +246,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
             <div className="space-y-1.5 font-mono text-xs">
               <div className="flex justify-between text-text-secondary">
                 <span>{cTrans("subtotal")}</span>
-                <span>${subtotal.toFixed(2)} MXN</span>
+                <span>{formatPrice(subtotal)}</span>
               </div>
               {couponCode && (
                 <div className="flex justify-between text-accent-cyan items-center">
@@ -256,7 +257,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span>-${discount.toFixed(2)} MXN</span>
+                    <span>-{formatPrice(discount)}</span>
                     <button
                       onClick={handleRemoveCoupon}
                       className="text-error hover:underline text-[10px] uppercase font-bold tracking-wider cursor-pointer"
@@ -268,7 +269,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
               )}
               <div className="flex justify-between text-base font-bold text-text-primary border-t border-border-subtle/30 pt-2 mt-2">
                 <span>{cTrans("total")}</span>
-                <span className="text-accent-mint">${total.toFixed(2)} MXN</span>
+                <span className="text-accent-mint">{formatPrice(total)}</span>
               </div>
             </div>
 

@@ -11,6 +11,7 @@ import { useTranslations, useLocale } from "next-intl";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/client";
+import { formatPrice } from "@/lib/formatPrice";
 
 const countryCodes = [
   { code: "+52", country: "México", maxDigits: 10 },
@@ -476,8 +477,7 @@ export default function CheckoutPage() {
                       <p className="text-text-secondary">Titular: {paymentSettings.account_holder}</p>
                       <p className="text-text-secondary">CLABE: {paymentSettings.interbank_key}</p>
                       <p className="text-accent-mint font-bold mt-2">
-                        Debes transferir al menos el {paymentSettings.min_percentage}%: $
-                        {(total * paymentSettings.min_percentage / 100).toFixed(2)} MXN
+                        Debes transferir al menos el {paymentSettings.min_percentage}%: {formatPrice(total * paymentSettings.min_percentage / 100)}
                       </p>
                       <p className="text-text-secondary text-xs mt-1 italic">
                         * El anticipo del {paymentSettings.min_percentage}% cubre la compra de materiales y asegura la prestación del servicio.
@@ -490,7 +490,7 @@ export default function CheckoutPage() {
                       <p className="text-text-primary font-semibold">Pago en Efectivo</p>
                       <p className="text-text-secondary">{t("cashInfo")}</p>
                       <p className="text-accent-mint font-bold mt-2">
-                        Anticipo: ${(total * 0.5).toFixed(2)} MXN
+                        Anticipo: {formatPrice(total * 0.5)}
                       </p>
                     </div>
                   )}
@@ -502,7 +502,7 @@ export default function CheckoutPage() {
                         {t("paypalInfo")}
                       </p>
                       <div className="py-1.5 px-3 bg-blue-500/10 text-blue-400 font-mono text-[10px] rounded border border-blue-500/20 w-fit">
-                        PREPARADO: Simulando cobro total de ${total.toFixed(2)} MXN
+                        PREPARADO: Simulando cobro total de {formatPrice(total)}
                       </div>
                     </div>
                   )}
@@ -514,7 +514,7 @@ export default function CheckoutPage() {
                         {t("mercadopagoInfo")}
                       </p>
                       <div className="py-1.5 px-3 bg-accent-cyan/10 text-accent-cyan font-mono text-[10px] rounded border border-accent-cyan/20 w-fit">
-                        PREPARADO: Simulando cobro total de ${total.toFixed(2)} MXN
+                        PREPARADO: Simulando cobro total de {formatPrice(total)}
                       </div>
                     </div>
                   )}
@@ -571,11 +571,11 @@ export default function CheckoutPage() {
                         </p>
                       )}
                       <p className="text-xs text-text-secondary">
-                        {item.quantity} × ${item.price.toFixed(2)} MXN
+                        {item.quantity} × {formatPrice(item.price)}
                       </p>
                     </div>
                     <p className="text-sm font-bold font-mono text-accent-mint">
-                      ${(item.quantity * item.price).toFixed(2)} MXN
+                      {formatPrice(item.quantity * item.price)}
                     </p>
                   </div>
                 ))}
@@ -585,18 +585,18 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-sm text-text-secondary font-mono">
                   <span>{t("subtotal")}</span>
                   <span>
-                    ${items.reduce((sum, i) => sum + i.quantity * i.price, 0).toFixed(2)} MXN
+                    {formatPrice(items.reduce((sum, i) => sum + i.quantity * i.price, 0))}
                   </span>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-sm text-accent-cyan font-mono font-bold">
                     <span>{t("discount")} {couponCode && `(${couponCode})`}</span>
-                    <span>-${discount.toFixed(2)} MXN</span>
+                    <span>-{formatPrice(discount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-lg text-text-primary pt-3 mt-3 border-t border-border-subtle/50 font-mono">
                   <span>{t("total")}</span>
-                  <span className="text-accent-mint text-xl drop-shadow-[0_0_5px_var(--accent-mint-glow)]">${total.toFixed(2)} MXN</span>
+                  <span className="text-accent-mint text-xl drop-shadow-[0_0_5px_var(--accent-mint-glow)]">{formatPrice(total)}</span>
                 </div>
               </div>
 

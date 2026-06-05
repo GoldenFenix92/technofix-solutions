@@ -756,6 +756,7 @@ El panel de cobros cuenta con selectores de tipo switch para habilitar o deshabi
 Toda la plataforma ha sido estandarizada para operar en Pesos Mexicanos. Se aplican las siguientes pautas visuales de forma estricta:
 * Todo precio o valor monetario (incluyendo subtotales, descuentos de cupones, recargos y totales de facturación) debe terminar de forma explícita con el sufijo `" MXN"` precedido por el símbolo de pesos (ejemplo: `"$1,250.00 MXN"`).
 * Esta consistencia se aplica globalmente tanto en componentes del catálogo de servicios y paquetes (`ServiceCard`, `BundleCard`), carrito de compras, resumen de checkout, panel de administración de órdenes y en el ticket PDF autogenerado.
+* **Utilidad `formatPrice`** (`src/lib/formatPrice.ts`): Centraliza el formateo de precios usando `toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })` para agregar separadores de miles con comas automáticamente. Exporta `formatPrice(value: number): string` (incluye `$` + ` MXN`) y `formatPriceValue(value: number): string` (solo el número formateado, sin moneda). Todos los componentes deben usar `formatPrice()` para mantener consistencia global.
 
 ---
 

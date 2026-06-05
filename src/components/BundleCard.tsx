@@ -6,6 +6,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { ShoppingCart, Eye, Tag, Layers } from "lucide-react";
 import Link from "next/link";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface BundleItem {
   product_id: number;
@@ -165,11 +166,11 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
         <div className="pt-2 border-t border-border-subtle/40 space-y-3">
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-text-primary font-mono">
-              ${bundle.price.toFixed(2)} MXN
+              {formatPrice(bundle.price)}
             </span>
             {hasDiscount && (
               <span className="text-xs text-text-secondary line-through font-mono">
-                ${bundle.original_price!.toFixed(2)} MXN
+                {formatPrice(bundle.original_price)}
               </span>
             )}
           </div>

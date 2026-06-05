@@ -8,6 +8,7 @@ import Image from "next/image";
 import { ArrowLeft, Heart, ExternalLink, Star, Tag, AlertTriangle, X } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useFavorites } from "@/hooks/useFavorites";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface Product {
   id: number;
@@ -118,11 +119,11 @@ export default function ExternalProductDetailClient({ product }: { product: Prod
               </div>
               <div className="flex items-baseline gap-3 py-2">
                 <span className="text-3xl font-extrabold text-text-primary font-mono tracking-tight">
-                  ${product.price.toFixed(2)} <span className="text-sm font-semibold text-text-secondary">MXN</span>
+                  {formatPrice(product.price)}
                 </span>
                 {hasDiscount && (
                   <span className="text-lg text-text-secondary line-through font-mono">
-                    ${product.original_price!.toFixed(2)} <span className="text-xs">MXN</span>
+                    {formatPrice(product.original_price)}
                   </span>
                 )}
               </div>

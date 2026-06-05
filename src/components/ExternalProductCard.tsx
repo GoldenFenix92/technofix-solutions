@@ -8,6 +8,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useTranslations, useLocale } from "next-intl";
 import { useFavorites } from "@/hooks/useFavorites";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface ExternalProductCardProps {
   product: {
@@ -97,8 +98,8 @@ export default function ExternalProductCard({ product }: ExternalProductCardProp
           </h3>
           <div className="mt-auto flex items-end justify-between">
             <div className="flex flex-col">
-              {hasDiscount && <span className="text-xs text-text-secondary line-through mb-0.5">${product.original_price} MXN</span>}
-              <span className="text-lg font-bold text-text-primary font-mono leading-none">${product.price} MXN</span>
+              {hasDiscount && <span className="text-xs text-text-secondary line-through mb-0.5">{formatPrice(product.original_price)}</span>}
+              <span className="text-lg font-bold text-text-primary font-mono leading-none">{formatPrice(product.price)}</span>
             </div>
           </div>
           <div className="flex gap-2 mt-4">

@@ -23,8 +23,9 @@
 - 🏷️ **Tags de Detalle Administrables**: Etiquetas inferiores de envío, garantía y devolución personalizables individualmente por producto y paquete desde el administrador.
 - 📂 **Multi-Categorías**: Cada producto y paquete puede pertenecer a múltiples categorías simultáneamente mediante tablas puente (`product_categories`, `bundle_categories`), resolviendo conflictos de relaciones múltiples de base de datos de manera robusta.
 - ⏳ **Resiliencia en Carga**: Animaciones de carga fluidas y optimizadas para evitar bucles infinitos en producción (Vercel) ante demoras o errores de conexión de base de datos.
-- 🖼️ **Exportación de Imágenes con QR**: Generación de tarjetas promocionales PNG (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos mediante `html-to-image` + `qrcode`
+- 🖼️ **Exportación de Imágenes con QR**: Generación de tarjetas promocionales PNG (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos mediante `html-to-image` + `qrcode`. Las imágenes se optimizan automáticamente a WebP calidad 0.85 con `imageSmoothingQuality: high` y máximo 800px manteniendo la relación de aspecto.
 - 👤 **Perfil del Usuario con Avatar**: Autenticación segura (email + Google) con visualización de avatar en el Navbar. Incluye una interfaz de recorte circular mediante canvas HTML5 y conversión automática a formato **WebP** antes de la subida para ahorrar espacio y mejorar el rendimiento de la base de datos.
+- 🖼️ **Imágenes Optimizadas Automáticamente**: Al subir imágenes para productos, paquetes y servicios (componente `ImageUpload`), se redimensionan a máximo 800px manteniendo la relación de aspecto original (sin recortar), con `imageSmoothingQuality: high` para evitar pixelado, y se convierten a WebP calidad 0.85.
 - 🔐 **Campos de Contraseña con Visibilidad**: Todos los campos de contraseña del proyecto incluyen botón ojo 👁️ para mostrar/ocultar, implementado mediante el componente `PasswordInput`
 - 🚫 **Validación de Duplicados**: Verificación automática en tiempo real de números de teléfono y direcciones de correo electrónico duplicadas utilizando una función RPC de base de datos (`check_user_exists`) e índices parciales únicos, protegiendo tanto el registro como la actualización de perfiles.
 - ⚡ **Optimización Supabase Free tier**: Índices específicos en claves foráneas en la base de datos para evitar escaneos de tabla completos, manteniendo un consumo óptimo de CPU en la capa gratuita de Supabase.
@@ -40,7 +41,7 @@
 - 🔑 **Recuperación de Contraseña**: Flujo completo (`/recuperar-password` → `/reset-password`) con indicador interactivo de fortaleza de contraseña (`PasswordStrength`).
 - 💳 **Métodos de Pago Públicos**: Endpoint público `/api/payment-settings` que carga la configuración de pago sin requerir autenticación administrativa.
 - 💳 **PayPal y Mercado Pago**: Integración de interfaz lista para PayPal y Mercado Pago, editable dinámicamente desde el panel del administrador y disponible en checkout.
-- 🇲🇽 **Moneda Principal MXN**: Estandarización de toda la plataforma a Pesos Mexicanos (MXN) para precios, cupones y cobros.
+- 🇲🇽 **Moneda Principal MXN**: Estandarización de toda la plataforma a Pesos Mexicanos (MXN) para precios, cupones y cobros. Todos los precios se formatean globalmente con separador de miles (comas) y 2 decimales mediante la utilidad `formatPrice()` en `src/lib/formatPrice.ts`, asegurando consistencia en tarjetas, carrito, checkout, PDFs y panel admin.
 - 📅 Citas con calendario interactivo y persistencia de notificaciones (marcado explícito).
 - 📱 Totalmente responsive (móvil, tablet, escritorio)
 - 🔔 Notificaciones en tiempo real para usuarios

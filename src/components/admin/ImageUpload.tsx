@@ -20,10 +20,10 @@ async function optimizeImage(file: File): Promise<Blob> {
       let h = img.height;
       if (w > maxDim || h > maxDim) {
         if (w > h) {
-          h = (h / w) * maxDim;
+          h = Math.round((h / w) * maxDim);
           w = maxDim;
         } else {
-          w = (w / h) * maxDim;
+          w = Math.round((w / h) * maxDim);
           h = maxDim;
         }
       }
@@ -31,6 +31,8 @@ async function optimizeImage(file: File): Promise<Blob> {
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d")!;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, w, h);
       URL.revokeObjectURL(img.src);
       canvas.toBlob(
@@ -39,7 +41,7 @@ async function optimizeImage(file: File): Promise<Blob> {
           else reject(new Error("Could not convert to WebP"));
         },
         "image/webp",
-        0.8
+        0.85
       );
     };
     img.onerror = () => reject(new Error("Error loading image"));

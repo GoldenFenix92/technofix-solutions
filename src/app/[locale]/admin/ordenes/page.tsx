@@ -7,6 +7,7 @@ import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import { Eye, RefreshCw, Edit3, Trash2, X, Printer, Download } from "lucide-react";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface OrderItem {
   id: number;
@@ -245,7 +246,7 @@ export default function AdminOrdenes() {
                         {order.profiles?.phone && <p className="text-text-secondary text-xs">{order.profiles.phone}</p>}
                       </div>
                     </td>
-                    <td className="p-3 text-text-primary font-medium">${order.total.toFixed(2)} MXN</td>
+                    <td className="p-3 text-text-primary font-medium">{formatPrice(order.total)}</td>
                     <td className="p-3">
                       {order.coupons ? <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span> : <span className="text-text-secondary">—</span>}
                     </td>
@@ -331,18 +332,18 @@ export default function AdminOrdenes() {
                           t("varLabel") {item.selected_variation.name_es} ({item.selected_variation.name_en})
                         </p>
                       )}
-                      <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × ${item.price_at_time} MXN</p>
+                      <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × {formatPrice(item.price_at_time)}</p>
                     </div>
-                    <p className="font-medium text-text-primary">${(item.quantity * item.price_at_time).toFixed(2)} MXN</p>
+                    <p className="font-medium text-text-primary">{formatPrice(item.quantity * item.price_at_time)}</p>
                   </div>
                 ))}
               </div>
             </div>
             <div className="bg-bg-primary rounded-xl p-4">
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between text-text-secondary"><span>{t("subtotal")}</span><span>${selectedOrder.total.toFixed(2)} MXN</span></div>
-                {selectedOrder.coupons && <div className="flex justify-between text-accent-cyan"><span>{t("coupon")}: {selectedOrder.coupons.code}</span><span>{selectedOrder.coupons.discount_type === "percentage" ? `${selectedOrder.coupons.discount_value}%` : `$${selectedOrder.coupons.discount_value} MXN`}</span></div>}
-                <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle"><span>{t("total")}</span><span className="text-accent-mint">${selectedOrder.total.toFixed(2)} MXN</span></div>
+                <div className="flex justify-between text-text-secondary"><span>{t("subtotal")}</span><span>{formatPrice(selectedOrder.total)}</span></div>
+                {selectedOrder.coupons && <div className="flex justify-between text-accent-cyan"><span>{t("coupon")}: {selectedOrder.coupons.code}</span><span>{selectedOrder.coupons.discount_type === "percentage" ? `${selectedOrder.coupons.discount_value}%` : formatPrice(selectedOrder.coupons.discount_value)}</span></div>}
+                <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle"><span>{t("total")}</span><span className="text-accent-mint">{formatPrice(selectedOrder.total)}</span></div>
               </div>
             </div>
           </div>
@@ -453,8 +454,8 @@ export default function AdminOrdenes() {
                       )}
                     </td>
                     <td className="py-2.5 text-center">{item.quantity}</td>
-                    <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)} MXN</td>
-                    <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)} MXN</td>
+                    <td className="py-2.5 text-right">{formatPrice(item.price_at_time)}</td>
+                    <td className="py-2.5 text-right font-semibold">{formatPrice(item.quantity * item.price_at_time)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -466,7 +467,7 @@ export default function AdminOrdenes() {
             <div className="w-64 space-y-1.5 text-xs text-right border-t border-gray-200 pt-3">
               <div className="flex justify-between text-gray-500">
                 <span>Subtotal:</span>
-                <span className="text-black">${selectedOrder.total.toFixed(2)} MXN</span>
+                <span className="text-black">{formatPrice(selectedOrder.total)}</span>
               </div>
               {selectedOrder.coupons && (
                 <div className="flex justify-between text-gray-500">
@@ -474,13 +475,13 @@ export default function AdminOrdenes() {
                   <span className="text-black">
                     {selectedOrder.coupons.discount_type === "percentage"
                       ? `${selectedOrder.coupons.discount_value}% desc.`
-                      : `-$${selectedOrder.coupons.discount_value} MXN`}
+                      : formatPrice(selectedOrder.coupons.discount_value)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">
                 <span>Total a Cobrar:</span>
-                <span className="text-black text-base">${selectedOrder.total.toFixed(2)} MXN</span>
+                <span className="text-black text-base">{formatPrice(selectedOrder.total)}</span>
               </div>
             </div>
           </div>
@@ -533,7 +534,7 @@ export default function AdminOrdenes() {
                             setEditItems(newItems);
                           }}
                           className="w-16 bg-bg-secondary border border-border-subtle rounded px-2 py-1 text-xs text-text-primary text-center" />
-                        <span className="text-xs text-text-secondary">× ${item.price_at_time}</span>
+                        <span className="text-xs text-text-secondary">× {formatPrice(item.price_at_time)}</span>
                       </div>
                     </div>
                     <button onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))} className="text-error hover:text-red-400"><X size={16} /></button>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X } from "lucide-react";
 import AddToCartSection from "@/components/AddToCartSection";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface Variation {
   id: string;
@@ -165,11 +166,11 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
               </div>
               <div className="flex items-baseline gap-3 py-2">
                 <span className="text-3xl font-extrabold text-text-primary font-mono tracking-tight">
-                  ${currentPrice.toFixed(2)} <span className="text-sm font-semibold text-text-secondary">MXN</span>
+                  {formatPrice(currentPrice)}
                 </span>
                 {hasDiscount && (
                   <span className="text-lg text-text-secondary line-through font-mono">
-                    ${product.original_price!.toFixed(2)} <span className="text-xs">MXN</span>
+                    {formatPrice(product.original_price!)}
                   </span>
                 )}
               </div>
@@ -214,7 +215,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
                   </button>
                   {product.variations.map((v) => {
                     const price = v.price_modifier;
-                    const priceText = `($${price.toFixed(2)} MXN)`;
+                    const priceText = `(${formatPrice(price)})`;
                     const name = locale === "en" ? v.name_en : v.name_es;
                     const isSelected = selectedVariation?.id === v.id;
                     return (

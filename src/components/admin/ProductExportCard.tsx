@@ -6,6 +6,7 @@ import Modal from "./Modal";
 import { ImageDown, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import QRCode from "qrcode";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface Variation {
   id: string;
@@ -171,11 +172,11 @@ export default function ProductExportCard({ product }: { product: Product }) {
                     {/* Precio */}
                     <div className="flex items-baseline justify-center gap-2" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                       <span className="text-[32px] font-black tracking-tight">
-                        ${product.price.toLocaleString("es-MX")} <span className="text-base font-semibold">MXN</span>
+                        {formatPrice(product.price)}
                       </span>
                       {discount > 0 && (
                         <span className="text-sm line-through text-white/40 font-medium">
-                          ${product.original_price!.toLocaleString("es-MX")}
+                          {formatPrice(product.original_price!)}
                         </span>
                       )}
                     </div>
@@ -233,12 +234,12 @@ export default function ProductExportCard({ product }: { product: Product }) {
                     {/* Precio */}
                     <div className="flex items-center justify-center gap-2 flex-wrap" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                       <span className="text-[26px] font-black tracking-tight">
-                        ${product.price.toLocaleString("es-MX")} <span className="text-sm font-semibold">MXN</span>
+                        {formatPrice(product.price)}
                       </span>
                       {discount > 0 && (
                         <>
                           <span className="text-sm line-through text-white/40 font-medium">
-                            ${product.original_price!.toLocaleString("es-MX")}
+                            {formatPrice(product.original_price!)}
                           </span>
                           <span className="px-2.5 py-0.5 rounded-full bg-red-500/30 text-white text-[10px] font-bold border border-white/20 backdrop-blur-sm">
                             -{discount}%
