@@ -55,7 +55,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const itemData = await getItemData(itemId);
+    const itemData = await getItemData(itemId, product.external_url);
 
     const updateData: Record<string, any> = {
       price: itemData.price,

@@ -72,26 +72,153 @@ export interface MLItemData {
   pictures: { url: string }[];
 }
 
-export async function getItemData(itemId: string): Promise<MLItemData> {
-  const res = await fetch(`${ML_API_URL}/items/${itemId}`);
+const ITEM_DOMAINS: Record<string, string> = {
+  MLM: "mercadolibre.com.mx",
+  MLA: "mercadolibre.com.ar",
+  MLB: "mercadolivre.com.br",
+  MLC: "mercadolibre.cl",
+  MLCO: "mercadolibre.com.co",
+  MLPE: "mercadolibre.com.pe",
+  MLU: "mercadolibre.com.uy",
+  MLEC: "mercadolibre.com.ec",
+  MLBO: "mercadolibre.com.bo",
+  MLCR: "mercadolibre.co.cr",
+  MLDO: "mercadolibre.com.do",
+  MLSV: "mercadolibre.com.sv",
+  MLGT: "mercadolibre.com.gt",
+  MLHN: "mercadolibre.hn",
+  MLNI: "mercadolibre.com.ni",
+  MLPA: "mercadolibre.com.pa",
+  MLPY: "mercadolibre.com.py",
+  MLVE: "mercadolibre.com.ve",
+};
+
+function getSiteForItem(itemId: string): string {
+  for (const [prefix, domain] of Object.entries(ITEM_DOMAINS)) {
+    if (itemId.startsWith(prefix)) return domain;
+  }
+  return "mercadolibre.com.mx";
+}
+
+function buildProductUrl(itemId: string): string {
+  return `https://www.${getSiteForItem(itemId)}/p/${itemId}`;
+}
+
+function extractJsonLd(html: string): Record<string, any> | null {
+  const regex = /<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = regex.exec(html)) !== null) {
+    try {
+      const data = JSON.parse(match[1].trim());
+      if (data["@type"] === "Product" || data["@type"] === "ItemPage") {
+        return data;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function extractPriceFromHtml(html: string): number | null {
+  const patterns = [
+    /"price"\s*:\s*([\d.]+)/,
+    /"amount"\s*:\s*([\d.]+)/,
+    /andes-money-amount__fraction[^>]*>([^<]+)</,
+  ];
+  for (const pat of patterns) {
+    const m = html.match(pat);
+    if (m) {
+      const val = parseFloat(m[1].replace(/[,.]/g, (_, i, s) => (s.indexOf(".") < i ? "" : ".")).replace(/[^0-9.]/g, ""));
+      if (!isNaN(val) && val > 0) return val;
+    }
+  }
+  return null;
+}
+
+function extractOriginalPriceFromHtml(html: string): number | null {
+  const patterns = [
+    /"original_price"\s*:\s*([\d.]+)/,
+    /andes-money-amount--previous[^>]*>.*?andes-money-amount__fraction[^>]*>([^<]+)</,
+  ];
+  for (const pat of patterns) {
+    const m = html.match(pat);
+    if (m) {
+      const val = parseFloat(m[1].replace(/[,.]/g, (_, i, s) => (s.indexOf(".") < i ? "" : ".")).replace(/[^0-9.]/g, ""));
+      if (!isNaN(val) && val > 0) return val;
+    }
+  }
+  return null;
+}
+
+function extractCurrency(html: string): string {
+  const m = html.match(/"priceCurrency"\s*:\s*"([^"]+)"/) || html.match(/"currencyId"\s*:\s*"([^"]+)"/);
+  return m ? m[1] : "MXN";
+}
+
+function extractTitle(html: string): string {
+  const m = html.match(/<meta\s+property="og:title"\s+content="([^"]+)"/i)
+    || html.match(/<title>([^<]+)<\/title>/i);
+  return m ? m[1].trim() : "";
+}
+
+function extractImage(html: string): string {
+  const m = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
+  return m ? m[1] : "";
+}
+
+const SCRAPE_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "es-MX,es;q=0.9,en;q=0.8",
+};
+
+export async function getItemData(
+  itemId: string,
+  externalUrl?: string
+): Promise<MLItemData> {
+  const url = externalUrl || buildProductUrl(itemId);
+
+  const res = await fetch(url, { headers: SCRAPE_HEADERS });
 
   if (!res.ok) {
-    if (res.status === 403) {
-      const token = await getAccessToken();
-      const authedRes = await fetch(`${ML_API_URL}/items/${itemId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!authedRes.ok) {
-        const err = await authedRes.text();
-        throw new Error(`ML API error [${authedRes.status}] para item ${itemId}: ${err}`);
-      }
-      return authedRes.json();
-    }
-    const err = await res.text();
-    throw new Error(`ML API error [${res.status}] para item ${itemId}: ${err}`);
+    throw new Error(`Error al obtener la página del producto [${res.status}]`);
   }
 
-  return res.json();
+  const html = await res.text();
+
+  const ld = extractJsonLd(html);
+
+  const title = ld?.name || extractTitle(html);
+  let price = ld?.offers?.price ?? null;
+  let originalPrice = ld?.offers?.highPrice ?? null;
+
+  if (!price || price <= 0) {
+    price = extractPriceFromHtml(html);
+  }
+  if (!originalPrice || originalPrice <= 0) {
+    originalPrice = extractOriginalPriceFromHtml(html);
+  }
+
+  const currency = ld?.offers?.priceCurrency || extractCurrency(html);
+
+  let image = "";
+  if (ld?.image) {
+    image = Array.isArray(ld.image) ? ld.image[0] : ld.image;
+  }
+  if (!image) {
+    image = extractImage(html);
+  }
+
+  return {
+    id: itemId,
+    title,
+    price: price || 0,
+    original_price: originalPrice || null,
+    currency_id: currency,
+    available_quantity: 1,
+    permalink: url,
+    thumbnail: image,
+    pictures: image ? [{ url: image }] : [],
+  };
 }
 
 export function extractItemId(url: string): string | null {
