@@ -629,7 +629,22 @@
       "updated": "External product updated successfully",
       "deactivated": "External product deactivated successfully",
       "saveError": "Error saving external product",
-      "deleteError": "Error deactivating external product"
+      "deleteError": "Error deactivating external product",
+      "storeName": "Store",
+      "storeNamePlaceholder": "Select the store",
+      "storeMercadolibre": "Mercado Libre",
+      "storeAmazon": "Amazon",
+      "storeOther": "Other",
+      "storeProductId": "Store product ID",
+      "storeProductIdHelp": "Auto-extracted from the URL",
+      "syncEnabled": "Auto sync",
+      "lastSync": "Last sync",
+      "never": "Never",
+      "syncNow": "Sync now",
+      "syncing": "Syncing...",
+      "syncSuccess": "Price updated successfully",
+      "syncError": "Error syncing price",
+      "syncNotAvailable": "Not available for this store"
     },
     "coupons": {
       "title": "Coupons",

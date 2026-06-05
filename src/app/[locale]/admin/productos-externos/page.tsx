@@ -9,7 +9,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
 import ExternalProductExportCard from "@/components/admin/ExternalProductExportCard";
-import { Plus, Edit, Trash2, Search, RefreshCw, ExternalLink } from "lucide-react";
+import { Plus, Edit, Trash2, Search, RefreshCw, ExternalLink, RotateCcw } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -25,6 +25,10 @@ interface Product {
   image_url?: string;
   external_url: string;
   active: boolean;
+  store_name?: string;
+  store_product_id?: string;
+  last_synced_at?: string | null;
+  sync_enabled?: boolean;
 }
 
 const emptyProduct = {
@@ -37,7 +41,35 @@ const emptyProduct = {
   original_price: 0,
   image_url: "",
   external_url: "",
+  store_name: "other",
+  store_product_id: "",
+  sync_enabled: true,
 };
+
+function detectStore(url: string): { store: string; productId: string | null } {
+  const mlPatterns = [
+    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe)\/[^\s]*(MLA?\d{7,15})/i,
+    /mercadolibre\.com\.(?:mx|ar|cl|co|br|pe)\/[^\s]*\/p\/(MLA?\d{7,15})/i,
+    /\/MLA?\d{7,15}/i,
+  ];
+  for (const pat of mlPatterns) {
+    const m = url.match(pat);
+    if (m) return { store: "mercadolibre", productId: m[1] || null };
+  }
+  const amazonMatch = url.match(/\/dp\/([A-Z0-9]{10})/i) || url.match(/\/gp\/product\/([A-Z0-9]{10})/i);
+  if (amazonMatch) return { store: "amazon", productId: amazonMatch[1] };
+  return { store: "other", productId: null };
+}
+
+function formatLastSync(dateStr: string | null | undefined, t: (key: string) => string): string {
+  if (!dateStr) return t("never");
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const hours = Math.floor(diff / 3600000);
+  if (hours < 1) return t("never");
+  if (hours < 24) return `${hours}h`;
+  const days = Math.floor(hours / 24);
+  return `${days}d`;
+}
 
 export default function AdminProductosExternos() {
   const t = useTranslations("admin.externalProducts");
@@ -49,6 +81,7 @@ export default function AdminProductosExternos() {
   const [form, setForm] = useState(emptyProduct);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [loading, setLoading] = useState(false);
+  const [syncingIds, setSyncingIds] = useState<Set<number>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
 
   const fetchProducts = useCallback(async () => {
@@ -63,6 +96,32 @@ export default function AdminProductosExternos() {
     fetchProducts();
   }, [fetchProducts]);
 
+  const handleSync = async (productId: number) => {
+    setSyncingIds((prev) => new Set(prev).add(productId));
+    try {
+      const res = await fetch("/api/admin/external-products/sync", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: productId }),
+      });
+      if (res.ok) {
+        await fetchProducts();
+        addToast(t("syncSuccess"), "success");
+      } else {
+        const err = await res.json();
+        addToast(`${t("syncError")}: ${err.error || "Desconocido"}`, "error");
+      }
+    } catch {
+      addToast(t("syncError"), "error");
+    } finally {
+      setSyncingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(productId);
+        return next;
+      });
+    }
+  };
+
   const handleSave = async () => {
     setLoading(true);
     const url = "/api/admin/external-products";
@@ -73,7 +132,7 @@ export default function AdminProductosExternos() {
       slug = form.name_es.toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
     }
 
-    const payload = {
+    const payload: Record<string, any> = {
       ...form,
       slug,
       price: Number(form.price),
@@ -81,6 +140,10 @@ export default function AdminProductosExternos() {
       image_url: form.image_url || null,
       ...(editingProduct ? { id: editingProduct.id } : {}),
     };
+
+    if (form.store_name === "other") {
+      payload.store_product_id = null;
+    }
 
     const res = await fetch(url, {
       method,
@@ -129,6 +192,9 @@ export default function AdminProductosExternos() {
         original_price: product.original_price || 0,
         image_url: product.image_url || "",
         external_url: product.external_url,
+        store_name: product.store_name || "other",
+        store_product_id: product.store_product_id || "",
+        sync_enabled: product.sync_enabled ?? true,
       });
     } else {
       setEditingProduct(null);
@@ -143,8 +209,24 @@ export default function AdminProductosExternos() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+
+    if (name === "external_url") {
+      const detected = detectStore(value);
+      setForm((prev) => ({
+        ...prev,
+        external_url: value,
+        store_name: detected.store,
+        store_product_id: detected.productId || prev.store_product_id,
+      }));
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
   const handleImageUploaded = (url: string) => {
@@ -199,6 +281,8 @@ export default function AdminProductosExternos() {
                 <th className="text-left p-3">{t("image")}</th>
                 <th className="text-left p-3">{t("name")}</th>
                 <th className="text-left p-3">{t("price")}</th>
+                <th className="text-left p-3">{t("storeName")}</th>
+                <th className="text-left p-3">{t("lastSync")}</th>
                 <th className="text-left p-3">{t("status")}</th>
                 <th className="text-left p-3">{t("actions")}</th>
               </tr>
@@ -206,7 +290,7 @@ export default function AdminProductosExternos() {
             <tbody>
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-text-secondary">{t("noResults")}</td>
+                  <td colSpan={7} className="p-8 text-center text-text-secondary">{t("noResults")}</td>
                 </tr>
               ) : (
                 filteredProducts.map((product) => (
@@ -235,13 +319,35 @@ export default function AdminProductosExternos() {
                         </a>
                       )}
                     </td>
+                    <td className="p-3">
+                      {product.store_name === "mercadolibre" ? (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-medium">{t("storeMercadolibre")}</span>
+                      ) : product.store_name === "amazon" ? (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-500 font-medium">{t("storeAmazon")}</span>
+                      ) : (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-500/10 text-text-secondary font-medium">{t("storeOther")}</span>
+                      )}
+                    </td>
+                    <td className="p-3 text-xs text-text-secondary font-mono">
+                      {formatLastSync(product.last_synced_at, t)}
+                    </td>
                     <td className="p-3"><StatusBadge active={product.active} /></td>
                     <td className="p-3">
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 items-center">
                         <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Edit size={16} className="text-accent-cyan" />
                         </button>
                         <ExternalProductExportCard product={product} />
+                        {product.store_name === "mercadolibre" && (
+                          <button
+                            onClick={() => handleSync(product.id)}
+                            disabled={syncingIds.has(product.id)}
+                            className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer disabled:opacity-40"
+                            title={t("syncNow")}
+                          >
+                            <RotateCcw size={16} className={`text-accent-mint ${syncingIds.has(product.id) ? "animate-spin" : ""}`} />
+                          </button>
+                        )}
                         <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                           <Trash2 size={16} className="text-error" />
                         </button>
@@ -266,6 +372,40 @@ export default function AdminProductosExternos() {
             <FormField label={t("priceField")} name="price" type="number" value={form.price} onChange={handleChange} required />
             <FormField label={t("originalPrice")} name="original_price" type="number" value={form.original_price || ""} onChange={handleChange} placeholder={t("placeholderPrice")} />
             <FormField label={t("externalUrlField")} name="external_url" type="url" value={form.external_url} onChange={handleChange} required placeholder={t("placeholderExternalUrl")} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-text-secondary mb-1.5">{t("storeName")}</label>
+              <select
+                name="store_name"
+                value={form.store_name}
+                onChange={handleChange}
+                className="w-full px-3 py-2.5 bg-bg-primary border border-border-subtle rounded-xl text-text-primary text-sm focus:border-accent-mint focus:outline-none transition-all"
+              >
+                <option value="mercadolibre">{t("storeMercadolibre")}</option>
+                <option value="amazon">{t("storeAmazon")}</option>
+                <option value="other">{t("storeOther")}</option>
+              </select>
+            </div>
+            <FormField
+              label={t("storeProductId")}
+              name="store_product_id"
+              value={form.store_product_id}
+              onChange={handleChange}
+              placeholder={t("storeProductIdHelp")}
+            />
+            <div className="flex items-end pb-2.5">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="sync_enabled"
+                  checked={form.sync_enabled}
+                  onChange={handleChange}
+                  className="w-4 h-4 rounded border-border-subtle bg-bg-primary text-accent-mint focus:ring-accent-mint"
+                />
+                <span className="text-sm text-text-secondary">{t("syncEnabled")}</span>
+              </label>
+            </div>
           </div>
           <div className="flex items-center gap-2 text-xs text-text-secondary">
             <ExternalLink size={14} />
