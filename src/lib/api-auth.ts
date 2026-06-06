@@ -57,12 +57,18 @@ export async function verifyAdminAccess(request: NextRequest) {
     }
   }
 
-  // Rate limiting: 120 req/min por admin (generoso para operaciones normales)
+  // Rate limiting: 120 req/min por admin (best-effort — no bloquea si el RPC no está migrado a producción)
   const rateKey = `admin:${user.id}`;
   const rateLimit = await checkRateLimit(rateKey, 120, 60000);
   if (!rateLimit.allowed) {
-    console.warn(`[RateLimit] Admin ${user.id} excedió límite de peticiones`);
-    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+    // Si es un error del RPC (no existe en prod), permitimos con advertencia
+    // Si es rate limit real, bloqueamos
+    if (rateLimit.error) {
+      console.warn(`[RateLimit] RPC no disponible para admin ${user.id} — permitiendo operación`);
+    } else {
+      console.warn(`[RateLimit] Admin ${user.id} excedió límite de peticiones`);
+      return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+    }
   }
 
   // Retorna null si la validación es exitosa

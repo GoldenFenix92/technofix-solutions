@@ -17,10 +17,10 @@ export async function checkRateLimit(key: string, limit = 20, windowMs = 60000) 
     console.error("[RateLimit] Fallo en checkRateLimit:", error?.message);
     // En producción, bloquear para ser conservadores (fail-closed)
     if (process.env.NODE_ENV === "production") {
-      return { allowed: false };
+      return { allowed: false, error };
     }
     // En desarrollo, permitir para no interrumpir
-    return { allowed: true };
+    return { allowed: true, error };
   }
 
   return { allowed: data.allowed ?? true };
