@@ -1,0 +1,15 @@
+{
+  "title": "Notificaciones",
+  "markAllRead": "Marcar todas leídas",
+  "noNotifications": "Sin notificaciones",
+  "markRead": "Marcar leída",
+  "goToLink": "Ir al enlace",
+  "sendTest": "Enviar notificación de prueba",
+  "sendTestDesc": "Envía una notificación de prueba a todos los usuarios. Aparecerá en la campana del Navbar.",
+  "titleField": "Título",
+  "messageField": "Mensaje",
+  "sending": "Enviando...",
+  "send": "Enviar notificación de prueba",
+  "sentSuccess": "Notificación enviada a todos los usuarios",
+  "sentError": "Error al enviar"
+}

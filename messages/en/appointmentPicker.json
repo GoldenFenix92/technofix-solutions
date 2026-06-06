@@ -1,0 +1,8 @@
+{
+  "title": "Select date and time",
+  "date": "Date",
+  "availableSlots": "Available slots",
+  "loading": "Loading slots...",
+  "noSlots": "No available slots for this date",
+  "occupied": "Occupied"
+}

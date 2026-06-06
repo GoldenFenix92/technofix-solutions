@@ -1,0 +1,15 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Mark all as read",
+  "noNotifications": "No notifications",
+  "markRead": "Mark read",
+  "goToLink": "Go to link",
+  "sendTest": "Send test notification",
+  "sendTestDesc": "Send a test notification to all users. It will appear in the Navbar bell.",
+  "titleField": "Title",
+  "messageField": "Message",
+  "sending": "Sending...",
+  "send": "Send test notification",
+  "sentSuccess": "Notification sent to all users",
+  "sentError": "Error sending"
+}

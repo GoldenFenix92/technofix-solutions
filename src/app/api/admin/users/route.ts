@@ -86,6 +86,23 @@ export async function PUT(request: NextRequest) {
   return NextResponse.json({ success: true });
 }
 
+export async function PATCH(request: NextRequest) {
+  const authError = await verifyAdminAccess(request);
+  if (authError) return authError;
+
+  const supabase = createServiceClient();
+  const { id, password } = await request.json();
+
+  if (!id || !password || typeof password !== "string" || password.length < 8) {
+    return NextResponse.json({ error: "Contraseña inválida (mínimo 8 caracteres)" }, { status: 400 });
+  }
+
+  const { error } = await supabase.auth.admin.updateUserById(id, { password });
+  if (error) return apiError(error, "AdminUsers PATCH");
+
+  return NextResponse.json({ success: true });
+}
+
 export async function DELETE(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
   if (authError) return authError;

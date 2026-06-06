@@ -1,0 +1,12 @@
+{
+  "change": "Cambiar",
+  "uploading": "Optimizando y subiendo...",
+  "dropHere": "Haz clic para subir o arrastra la imagen",
+  "resizeInfo": "Se redimensiona a 800×800 px y se convierte a WebP automáticamente",
+  "errorConvert": "No se pudo convertir a WebP",
+  "errorLoad": "Error al cargar la imagen",
+  "errorUpload": "Error al subir la imagen",
+  "errorOnlyImages": "Solo se permiten archivos de imagen",
+  "errorMaxSize": "La imagen debe pesar menos de 10 MB",
+  "alt": "Product image"
+}

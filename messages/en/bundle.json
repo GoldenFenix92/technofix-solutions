@@ -1,0 +1,22 @@
+{
+  "errorConnection": "Connection Error",
+  "problemLoading": "There was a problem loading the bundle.",
+  "backToBundles": "Back to Bundles",
+  "notFound": "Bundle Not Found",
+  "notFoundDesc": "The requested bundle does not exist or has been deactivated.",
+  "includedProducts": "Included Products",
+  "quantity": "Quantity:",
+  "description": "Description",
+  "noDescription": "This bundle does not have an English description.",
+  "bestPrice": "Best Price",
+  "premiumQuality": "Premium Quality",
+  "exclusiveCombo": "Exclusive Combo",
+  "bundleTag": "Bundle",
+  "discount": "SAVINGS",
+  "close": "Close",
+  "loadingBundles": "Loading bundles...",
+  "viewDetails": "View Details",
+  "addToCart": "Add to Cart",
+  "bannerDesc": "Get maximum performance at the best price by combining selected hardware in optimized kits.",
+  "breadcrumbHome": "Home"
+}

@@ -25,6 +25,7 @@
 - ⏳ **Resiliencia en Carga**: Animaciones de carga fluidas y optimizadas para evitar bucles infinitos en producción (Vercel) ante demoras o errores de conexión de base de datos.
 - 🖼️ **Exportación de Imágenes con QR**: Generación de tarjetas promocionales PNG (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos mediante `html-to-image` + `qrcode`. Las imágenes se optimizan automáticamente a WebP calidad 0.85 con `imageSmoothingQuality: high` y máximo 800px manteniendo la relación de aspecto.
 - 👤 **Perfil del Usuario con Avatar**: Autenticación segura (email + Google) con visualización de avatar en el Navbar. Incluye una interfaz de recorte circular mediante canvas HTML5 y conversión automática a formato **WebP** antes de la subida para ahorrar espacio y mejorar el rendimiento de la base de datos.
+- 🔑 **Reset de Contraseña desde Admin**: Los administradores pueden resetear la contraseña de cualquier usuario desde el panel de usuarios. Genera contraseñas aleatorias seguras (12 caracteres, `crypto.getRandomValues`) o permite ingresar una personalizada. La actualización se realiza mediante `supabase.auth.admin.updateUserById()`.
 - 🖼️ **Imágenes Optimizadas Automáticamente**: Al subir imágenes para productos, paquetes y servicios (componente `ImageUpload`), se redimensionan a máximo 800px manteniendo la relación de aspecto original (sin recortar), con `imageSmoothingQuality: high` para evitar pixelado, y se convierten a WebP calidad 0.85.
 - 🔐 **Campos de Contraseña con Visibilidad**: Todos los campos de contraseña del proyecto incluyen botón ojo 👁️ para mostrar/ocultar, implementado mediante el componente `PasswordInput`
 - 🚫 **Validación de Duplicados**: Verificación automática en tiempo real de números de teléfono y direcciones de correo electrónico duplicadas utilizando una función RPC de base de datos (`check_user_exists`) e índices parciales únicos, protegiendo tanto el registro como la actualización de perfiles.
@@ -52,6 +53,7 @@
   - 🔄 **Scripts de Administración**: Genera scripts para truncar, resetear IDs, y poblar datos de prueba
   - 📊 **Queries de Solo Lectura**: Consultas predefinidas (conteos, órdenes recientes, productos top, etc.) sin necesidad de funciones custom
   - 🔐 **Protección por Claves Dinámicas**: Acceso al panel de BD protegido por llaves temporales hasheadas
+  - 🖼️ **Auditoría de Almacenamiento**: Escanea los buckets `product-images` y `avatars`, detecta archivos huérfanos y permite eliminarlos de forma segura agrupando por bucket
 - 🔒 Autenticación segura (email + Google)
 
 

@@ -1,0 +1,22 @@
+{
+  "errorConnection": "Error de Conexión",
+  "errorDb": "Error de base de datos:",
+  "problemLoading": "Hubo un problema al cargar el producto.",
+  "backToCatalog": "Volver a Productos",
+  "notFound": "Producto No Encontrado",
+  "notFoundDesc": "Lo sentimos, el producto solicitado no existe o fue desactivado.",
+  "description": "Descripción",
+  "noDescription": "Este producto no cuenta con una descripción en español por el momento.",
+  "discount": "DESCUENTO",
+  "close": "Cerrar",
+  "buyNow": "Comprar ahora",
+  "externalStore": "Tienda externa",
+  "buyWarning": "Al hacer clic en 'Comprar ahora' serás redirigido a una tienda externa para completar tu compra.",
+  "goToStore": "Ir a la tienda externa",
+  "favorite": "Favorito",
+  "removeFavorite": "Quitar de favoritos",
+  "addFavorite": "Agregar a favoritos",
+  "favoritesOnly": "Mis favoritos",
+  "allProducts": "Todos los productos",
+  "rating": "(4.9 - 18 Valoraciones)"
+}

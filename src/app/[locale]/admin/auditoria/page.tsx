@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { RefreshCw, Trash2, HardDrive, Image } from "lucide-react";
+import { RefreshCw, Trash2, HardDrive } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface FileInfo {
@@ -11,6 +11,7 @@ interface FileInfo {
   size_mb: string;
   used: boolean;
   created_at: string;
+  bucket: string;
 }
 
 export default function AdminAuditoria() {
@@ -42,13 +43,27 @@ export default function AdminAuditoria() {
     if (selected.size === 0) return;
     if (!confirm(t("deleteConfirm"))) return;
 
-    const res = await fetch("/api/admin/storage-audit", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fileNames: [...selected] }),
-    });
+    // Agrupar archivos seleccionados por bucket
+    const selectedFiles = files.filter((f) => selected.has(f.name));
+    const byBucket = new Map<string, string[]>();
+    for (const f of selectedFiles) {
+      const list = byBucket.get(f.bucket) || [];
+      list.push(f.name);
+      byBucket.set(f.bucket, list);
+    }
 
-    if (res.ok) {
+    // Enviar una solicitud DELETE por bucket
+    const results = await Promise.all(
+      [...byBucket.entries()].map(([bucket, fileNames]) =>
+        fetch("/api/admin/storage-audit", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileNames, bucket }),
+        }),
+      ),
+    );
+
+    if (results.every((r) => r.ok)) {
       addToast(t("deleteSuccess"), "success");
       setSelected(new Set());
       fetchAudit();

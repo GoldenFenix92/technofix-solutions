@@ -1,0 +1,12 @@
+{
+  "change": "Change",
+  "uploading": "Optimizing and uploading...",
+  "dropHere": "Click to upload or drag and drop an image",
+  "resizeInfo": "Resized to 800×800 px and converted to WebP automatically",
+  "errorConvert": "Could not convert to WebP",
+  "errorLoad": "Error loading image",
+  "errorUpload": "Error uploading image",
+  "errorOnlyImages": "Only image files are allowed",
+  "errorMaxSize": "Image must be less than 10 MB",
+  "alt": "Product image"
+}

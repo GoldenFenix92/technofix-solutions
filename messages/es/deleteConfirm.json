@@ -1,0 +1,8 @@
+{
+  "title": "Confirmar eliminación",
+  "message": "Esta acción es destructiva. ¿Estás seguro de que deseas eliminar {item}?",
+  "instruction": "Para confirmar, por favor escribe {code} a continuación:",
+  "label": "Escribe DELETE para continuar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar"
+}

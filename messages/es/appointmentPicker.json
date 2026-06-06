@@ -1,0 +1,8 @@
+{
+  "title": "Selecciona fecha y hora",
+  "date": "Fecha",
+  "availableSlots": "Horarios disponibles",
+  "loading": "Cargando horarios...",
+  "noSlots": "No hay horarios disponibles para esta fecha",
+  "occupied": "Ocupado"
+}

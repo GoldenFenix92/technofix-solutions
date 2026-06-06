@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
-import { RefreshCw, User, Plus, Edit, Trash2 } from "lucide-react";
+import { RefreshCw, User, Plus, Edit, Trash2, KeyRound } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface UserProfile {
@@ -26,6 +26,13 @@ const emptyUser = {
   role: "customer" as "customer" | "admin",
 };
 
+function generateRandomPassword(length = 12): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&";
+  const array = new Uint8Array(length);
+  crypto.getRandomValues(array);
+  return Array.from(array, (byte) => chars[byte % chars.length]).join("");
+}
+
 export default function AdminUsuarios() {
   const t = useTranslations("admin.users");
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -36,6 +43,13 @@ export default function AdminUsuarios() {
   const [deleteTarget, setDeleteTarget] = useState<UserProfile | null>(null);
   const [saving, setSaving] = useState(false);
   const { addToast } = useToast();
+
+  // Reset password state
+  const [showResetPwd, setShowResetPwd] = useState(false);
+  const [resetTarget, setResetTarget] = useState<UserProfile | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [resetting, setResetting] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -95,6 +109,44 @@ export default function AdminUsuarios() {
     }
   };
 
+  const handleResetPassword = async () => {
+    if (!resetTarget || !newPassword) return;
+    if (newPassword !== confirmPassword) {
+      addToast("Las contraseñas no coinciden", "error");
+      return;
+    }
+    if (newPassword.length < 8) {
+      addToast("La contraseña debe tener al menos 8 caracteres", "error");
+      return;
+    }
+
+    setResetting(true);
+    const res = await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: resetTarget.id, password: newPassword }),
+    });
+
+    if (res.ok) {
+      addToast("Contraseña actualizada correctamente", "success");
+      setShowResetPwd(false);
+      setResetTarget(null);
+      setNewPassword("");
+      setConfirmPassword("");
+    } else {
+      const err = await res.json();
+      addToast(err.error || "Error al actualizar contraseña", "error");
+    }
+    setResetting(false);
+  };
+
+  const openResetPwd = (user: UserProfile) => {
+    setResetTarget(user);
+    setNewPassword("");
+    setConfirmPassword("");
+    setShowResetPwd(true);
+  };
+
   const openForm = (user?: UserProfile) => {
     if (user) {
       setEditingUser(user);
@@ -117,7 +169,6 @@ export default function AdminUsuarios() {
     setEditingUser(null);
   };
 
-  // 🔧 Tipo ampliado para aceptar HTMLTextAreaElement también
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -201,10 +252,13 @@ export default function AdminUsuarios() {
                     <td className="p-3 text-text-secondary text-xs">{formatDate(user.last_sign_in || null)}</td>
                     <td className="p-3">
                       <div className="flex gap-2">
-                        <button onClick={() => openForm(user)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                        <button onClick={() => openForm(user)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title={t("editUser")}>
                           <Edit size={16} className="text-accent-cyan" />
                         </button>
-                        <button onClick={() => setDeleteTarget(user)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                        <button onClick={() => openResetPwd(user)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title="Resetear contraseña">
+                          <KeyRound size={16} className="text-accent-mint" />
+                        </button>
+                        <button onClick={() => setDeleteTarget(user)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title="Eliminar">
                           <Trash2 size={16} className="text-error" />
                         </button>
                       </div>
@@ -246,6 +300,70 @@ export default function AdminUsuarios() {
             </button>
             <button onClick={handleSave} disabled={saving} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer">
               {saving ? t("saving") : t("save")}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal resetear contraseña */}
+      <Modal
+        isOpen={showResetPwd}
+        onClose={() => setShowResetPwd(false)}
+        title="Resetear contraseña"
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-text-secondary">
+            {resetTarget?.full_name || resetTarget?.email}
+          </p>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-text-secondary">Nueva contraseña</label>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="flex-1 bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint"
+                placeholder="••••••••"
+              />
+              <button
+                onClick={() => {
+                  const pwd = generateRandomPassword();
+                  setNewPassword(pwd);
+                  setConfirmPassword(pwd);
+                }}
+                className="px-3 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-xs font-semibold whitespace-nowrap cursor-pointer"
+              >
+                Generar
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-text-secondary">Confirmar contraseña</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint"
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 mt-6">
+            <button
+              onClick={() => setShowResetPwd(false)}
+              className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={handleResetPassword}
+              disabled={resetting || !newPassword || !confirmPassword}
+              className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm cursor-pointer"
+            >
+              {resetting ? "Guardando..." : "Guardar"}
             </button>
           </div>
         </div>

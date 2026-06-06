@@ -1,0 +1,22 @@
+{
+  "errorConnection": "Connection Error",
+  "errorDb": "Database error:",
+  "problemLoading": "There was a problem loading the product.",
+  "backToCatalog": "Back to Products",
+  "notFound": "Product Not Found",
+  "notFoundDesc": "Sorry, the requested product does not exist or has been deactivated.",
+  "description": "Description",
+  "noDescription": "This product does not have an English description at the moment.",
+  "discount": "DISCOUNT",
+  "close": "Close",
+  "buyNow": "Buy Now",
+  "externalStore": "External Store",
+  "buyWarning": "By clicking 'Buy Now' you will be redirected to an external store to complete your purchase.",
+  "goToStore": "Go to external store",
+  "favorite": "Favorite",
+  "removeFavorite": "Remove from favorites",
+  "addFavorite": "Add to favorites",
+  "favoritesOnly": "My favorites",
+  "allProducts": "All products",
+  "rating": "(4.9 - 18 Reviews)"
+}

@@ -1,0 +1,22 @@
+{
+  "errorConnection": "Error de Conexión",
+  "problemLoading": "Hubo un problema al cargar el paquete.",
+  "backToBundles": "Volver a Paquetes",
+  "notFound": "Paquete No Encontrado",
+  "notFoundDesc": "El paquete solicitado no existe o fue desactivado.",
+  "includedProducts": "Productos incluidos",
+  "quantity": "Cantidad:",
+  "description": "Descripción",
+  "noDescription": "Este paquete no tiene descripción en español.",
+  "bestPrice": "Mejor Precio",
+  "premiumQuality": "Calidad Premium",
+  "exclusiveCombo": "Combo Exclusivo",
+  "bundleTag": "Paquete",
+  "discount": "AHORRO",
+  "close": "Cerrar",
+  "loadingBundles": "Cargando paquetes...",
+  "viewDetails": "Ver Detalles",
+  "addToCart": "Agregar al carrito",
+  "bannerDesc": "Consigue el máximo rendimiento al mejor precio combinando hardware selecto en kits optimizados.",
+  "breadcrumbHome": "Inicio"
+}

@@ -26,7 +26,7 @@ El proyecto se compone de las siguientes tecnologías core:
 | **Procesador CSS** | PostCSS 8 + Autoprefixer | Prefijos automáticos y procesamiento CSS moderno |
 | **Base de Datos** | Supabase PostgreSQL | Gestión relacional, RLS, triggers en PL/pgSQL |
 | **Autenticación** | Supabase Auth | Flujo de contraseñas y Google OAuth unificado |
-| **Almacenamiento** | Supabase Storage | Bucket público `product-images` para assets |
+| **Almacenamiento** | Supabase Storage | Buckets públicos `product-images` y `avatars` para assets |
 | **Estado Global** | Zustand 5.0.13 | Gestión de carrito, persistencia local (localStorage) |
 | **Localización** | next-intl 4.12.0 | Traducciones estructuradas por archivo JSON |
 | **Icons** | Lucide React 1.16.0 | Conjunto consistente de íconos vectoriales |
@@ -107,6 +107,7 @@ src/
 ├── hooks/                  # Hooks personalizados de React
 │   └── useFavorites.ts    # Hook para gestionar favoritos del usuario autenticado
 ├── i18n/                   # Configuración interna del traductor (next-intl)
+├── messages/                # Traducciones divididas por namespace (ver sección 9)
 ├── lib/                    # Utilidades comunes y clientes de terceros
 │   ├── supabase/           # Instancias de Supabase (Client, Server, Service)
 │   ├── api-auth.ts         # Helpers de validación de administrador en API
@@ -543,6 +544,7 @@ Manejo de la agenda de citas.
 #### `POST /api/admin/upload-image`
 Procesa y sube imágenes de productos a Supabase Storage.
 * **Body:** `FormData` conteniendo el archivo bajo la clave `file`.
+* **Seguridad:** Validación estricta de tipo MIME (solo `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `image/avif`) y límite de tamaño (5 MB).
 * **Comportamiento:**
   1. Extrae el archivo y genera un nombre aleatorio UUID para prevenir colisiones.
   2. Crea el bucket público `product-images` si no existe.
@@ -553,9 +555,15 @@ Procesa y sube imágenes de productos a Supabase Storage.
   { "url": "https://xxxxx.supabase.co/storage/v1/object/public/product-images/uuid.jpg" }
   ```
 
+#### `GET | DELETE /api/admin/storage-audit`
+Audita los archivos almacenados en los buckets públicos de Supabase Storage.
+* **GET:** Escanea los buckets `product-images` (listado plano) y `avatars` (listado recursivo por subdirectorios de usuario). Compara las URLs contra `products.image_url`, `bundles.image_url`, `external_products.image_url` y `profiles.avatar_url` para marcar archivos como "usados" u "huérfanos".
+* **DELETE:** Elimina archivos seleccionados. Acepta `{ fileNames: [...], bucket: "product-images|avatars" }` para especificar el bucket destino.
+* **Seguridad:** Validación MIME y tamaño en upload-image (solo imágenes, máx 5 MB). El frontend agrupa las eliminaciones por bucket automáticamente.
+
 #### `POST /api/admin/database`
 Ejecuta una consulta SQL relacional de solo lectura en Supabase a través del procedimiento `execute_sql`.
-* **Seguridad:** Permite exclusivamente consultas `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`.
+* **Seguridad:** Permite exclusivamente consultas `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`. Rechaza queries multi-statement (con `;`) o que accedan a esquemas sensibles (`auth.`, `pg_`, `storage.`).
 * **Body:** `{ "query": "SELECT * FROM public.products" }`
 * **Response:** `{ "result": [...] }`
 * **Requisito:** La función `execute_sql` debe estar instalada en la BD (ver `supabase/seed-functions.sql`). Si no existe, el endpoint devuelve el SQL necesario en `installSQL` para copiar y ejecutar.
@@ -631,7 +639,15 @@ Valida la llave dinámica ingresada por el administrador contra el hash SHA-256 
 Indica si la variable de entorno `MASTER_ADMIN_PASSWORD` se encuentra configurada en el servidor.
 
 #### `POST /api/admin/verify-master-password`
-Compara la contraseña ingresada por el administrador contra `MASTER_ADMIN_PASSWORD` (sin guardar logs del string en claro).
+Compara la contraseña ingresada por el administrador contra `MASTER_ADMIN_PASSWORD` (sin guardar logs del string en claro). Protegido con rate limiting (5 intentos/min por IP) y comparación timing-safe (`crypto.timingSafeEqual`).
+
+#### `PATCH /api/admin/users`
+Actualiza la contraseña de un usuario desde el panel de administración.
+* **Body:** `{ "id": "uuid-del-usuario", "password": "nueva-contraseña" }`
+* **Validación:** Contraseña mínimo 8 caracteres.
+* **Comportamiento:** Usa `supabase.auth.admin.updateUserById(id, { password })` con el service client para bypass de RLS.
+* **Response:** `{ "success": true }`
+* **Seguridad:** Requiere rol admin verificado mediante `verifyAdminAccess()`.
 
 ---
 
@@ -662,8 +678,12 @@ Para salvaguardar la consola SQL e impedir accesos accidentales o maliciosos:
 2. **Ocultación total de Claves:** La vista para administrar e inactivar llaves (`/admin/keys`) está excluida de los menús laterales tradicionales del dashboard. Se requiere presionar un atajo de teclado secreto (`Ctrl + Alt + K`) desde cualquier página del administrador para acceder a ella.
 3. **Contraseña Maestra Adicional (MFA local):** Si la variable de entorno `MASTER_ADMIN_PASSWORD` está definida en el servidor, `/admin/keys` exige validar la contraseña maestra antes de mostrar el creador de llaves temporales.
 4. **Revelado Bajo Demanda (key_value):** Cada llave en la lista de `/admin/keys` tiene un botón de revelar/ocultar que muestra el texto plano (`key_value`). Antes de revelar, se solicita la contraseña maestra (`MASTER_ADMIN_PASSWORD`) como verificación adicional. Una vez revelada, aparece un botón de copia al portapapeles.
-5. **Protección contra Inyecciones SQL y SQL de Solo Lectura:** El endpoint `/api/admin/database` rechaza sentencias de escritura (solo permite `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`), y el exportador de tablas `/api/admin/database/export` valida rigurosamente los nombres de las tablas mediante expresión regular (`/^[a-zA-Z0-9_]+$/`) antes de procesar las consultas dinámicas.
-6. **Rate Limiting:** Todos los endpoints críticos de las APIs públicas y de administración cuentan con limitadores de velocidad en memoria (`checkRateLimit`) para mitigar ataques de denegación de servicio (DoS) y fuerza bruta en cupones o llaves.
+5. **Protección contra Inyecciones SQL y SQL de Solo Lectura:** El endpoint `/api/admin/database` rechaza sentencias de escritura (solo permite `SELECT`, `SHOW`, `DESCRIBE` y `EXPLAIN`), detecta queries multi-statement (con `;` intermedio) y bloquea acceso a esquemas sensibles (`auth.`, `pg_`, `storage.`). El exportador de tablas `/api/admin/database/export` valida rigurosamente los nombres de las tablas mediante expresión regular (`/^[a-zA-Z0-9_]+$/`) antes de procesar las consultas dinámicas.
+6. **Rate Limiting:** Todos los endpoints críticos de las APIs públicas y de administración cuentan con limitadores de velocidad usando la función RPC `increment_rate_limit` en Supabase (persistente entre serverless instances). En caso de fallo del RPC, el sistema opera en modo "best-effort" para no bloquear el panel admin en producción.
+7. **Master Password Timing-Safe:** La verificación de `MASTER_ADMIN_PASSWORD` usa `crypto.timingSafeEqual()` con comparación de longitud previa para prevenir ataques de timing. Fail-closed: si no está configurada, retorna 403.
+8. **Upload Validation:** Los endpoints de subida de imágenes (`/api/admin/upload-image`, `/api/profile/upload-avatar`) validan tipo MIME real (whitelist: JPEG, PNG, WebP, GIF, AVIF) y tamaño máximo (5 MB) antes de procesar.
+9. **Error Handling Seguro:** Todos los endpoints de API usan el helper `apiError()` que oculta mensajes de error internos (detalles de Supabase, stack traces) y retorna solo `"Error interno del servidor"` al cliente. Los errores reales se registran en `console.error` con contexto.
+10. **Service Client Mínimo:** Los endpoints públicos (`/api/payment-settings`, `/api/favorites`) usan el Server Client (`createClient()`) que respeta RLS en vez del Service Client, reduciendo la superficie de ataque. El uso del Service Client queda reservado exclusivamente para operaciones administrativas que requieren bypass legítimo de RLS.
 
 ---
 
@@ -731,8 +751,10 @@ Hook personalizado (`src/hooks/useFavorites.ts`) para gestionar favoritos de pro
 El proyecto cuenta con soporte bilingüe completo (español/inglés).
 
 * **Enrutamiento:** Controlado por [routing.ts](file:///g:/Proyectos/web-technofix-solutions/src/i18n/routing.ts). Utiliza el esquema de idioma opcional (`localePrefix: "as-needed"`). Si la URL no contiene idioma, se asume español por defecto (`es`), mientras que para inglés las rutas se prefijan con `/en`.
-* **Carga de Traducciones:** Realizada dinámicamente en [request.ts](file:///g:/Proyectos/web-technofix-solutions/src/i18n/request.ts). Lee los archivos JSON correspondientes desde el directorio `/messages`.
+* **Carga de Traducciones:** Realizada dinámicamente en [request.ts](file:///g:/Proyectos/web-technofix-solutions/src/i18n/request.ts). Los mensajes están divididos en archivos por namespace dentro de `messages/{locale}/` (ej: `messages/es/auth.json`, `messages/en/admin.json`). En `request.ts`, se importan todos los namespaces en paralelo mediante `Promise.all` y se mergean en un solo objeto con la misma estructura que antes, garantizando compatibilidad total con el código existente.
+* **Namespaces disponibles (26 por idioma):** `common`, `auth`, `hero`, `product`, `externalProduct`, `bundle`, `checkout`, `profile`, `coupon`, `promo`, `productCatalog`, `externalProductsCatalog`, `cartOffcanvas`, `appointments`, `notifications`, `admin`, `footer`, `passwordStrength`, `appointmentPicker`, `statusBadge`, `deleteConfirm`, `imageUpload`, `recovery`, `pages`, `portraitGuard`, `mobileDebug`
 * **Componentes:** Se utiliza `useTranslations` para traducir textos de forma reactiva y `useLocale` para identificar el idioma seleccionado actualmente en componentes de cliente.
+* **Rich Text:** Para texto enriquecido con elementos React dentro de las traducciones, usa `t.rich("key", { tag: (chunks) => <Component>{chunks}</Component> })`. Los tags deben usar sintaxis HTML-like en el archivo JSON (`<tag>contenido</tag>`), no llaves (`{tag}`).
 
 ---
 
