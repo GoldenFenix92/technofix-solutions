@@ -1,5 +1,10 @@
 import { createServiceClient } from "@/lib/supabase/service";
 
+/**
+ * Verifica rate limiting contra Supabase RPC.
+ * En producción, si el RPC falla, bloquea la petición por seguridad (fail-closed).
+ * En desarrollo, permite el paso para no interrumpir el trabajo.
+ */
 export async function checkRateLimit(key: string, limit = 20, windowMs = 60000) {
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("increment_rate_limit", {
@@ -9,8 +14,13 @@ export async function checkRateLimit(key: string, limit = 20, windowMs = 60000) 
   });
 
   if (error || !data) {
-    console.warn("Rate limit check failed (table may not exist yet):", error?.message);
-    return { allowed: true }; // fail open if RPC doesn't exist yet
+    console.error("[RateLimit] Fallo en checkRateLimit:", error?.message);
+    // En producción, bloquear para ser conservadores (fail-closed)
+    if (process.env.NODE_ENV === "production") {
+      return { allowed: false };
+    }
+    // En desarrollo, permitir para no interrumpir
+    return { allowed: true };
   }
 
   return { allowed: data.allowed ?? true };

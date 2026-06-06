@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   // Rate limiting: 20 peticiones por minuto
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
     .select("notification_id")
     .eq("user_id", user.id);
 
-  if (readError) return NextResponse.json({ error: readError.message }, { status: 500 });
+  if (readError) return apiError(readError, "Notifications GET read");
 
   const readIds = new Set((readRows || []).map((r: any) => r.notification_id));
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
     .order("created_at", { ascending: false })
     .limit(30);
 
-  if (notifError) return NextResponse.json({ error: notifError.message }, { status: 500 });
+  if (notifError) return apiError(notifError, "Notifications GET list");
 
   // Filtrar las no leídas
   const unread = (allNotifications || []).filter((n: any) => !readIds.has(n.id));
