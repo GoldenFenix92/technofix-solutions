@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
 import { getItemData, extractItemId } from "@/lib/ml-api";
+import { apiError } from "@/lib/api-error";
 
 async function resolveProductId(url: string): Promise<string | null> {
   const fromUrl = extractItemId(url);
@@ -80,7 +81,7 @@ export async function PUT(request: NextRequest) {
       .single();
 
     if (updateError) {
-      return NextResponse.json({ error: updateError.message }, { status: 500 });
+      return apiError(updateError, "AdminExternalSync PUT");
     }
 
     return NextResponse.json({
@@ -90,6 +91,6 @@ export async function PUT(request: NextRequest) {
       newPrice: itemData.price,
     });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return apiError(err, "AdminExternalSync PUT");
   }
 }

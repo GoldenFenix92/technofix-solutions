@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     .eq("coupon_id", couponId)
     .order("created_at", { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminCouponUsages GET");
 
   if (!data || data.length === 0) return NextResponse.json([]);
 
@@ -72,7 +73,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   const { error } = await query;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminCouponUsages DELETE");
 
   if (targetCouponId) {
     const { count } = await supabase

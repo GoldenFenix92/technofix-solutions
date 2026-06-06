@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
     .select("*")
     .order("created_at", { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminNotifications GET");
   return NextResponse.json(data);
 }
 
@@ -50,10 +51,7 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json(
-      { error: error.message, code: error.code, details: error.details },
-      { status: 500 }
-    );
+    return apiError(error, "AdminNotifications POST");
   }
 
   return NextResponse.json({ success: true, notification: data }, { status: 201 });
@@ -83,7 +81,7 @@ export async function PUT(request: NextRequest) {
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminNotifications PUT");
   return NextResponse.json({ success: true, notification: data });
 }
 
@@ -98,7 +96,7 @@ export async function DELETE(request: NextRequest) {
 
   if (hard) {
     const { error } = await supabase.from("notifications").delete().eq("id", id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) return apiError(error, "AdminNotifications DELETE hard");
     return NextResponse.json({ success: true, hard: true });
   }
 
@@ -107,6 +105,6 @@ export async function DELETE(request: NextRequest) {
     .update({ active: false })
     .eq("id", id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminNotifications DELETE soft");
   return NextResponse.json({ success: true, hard: false });
 }
