@@ -62,6 +62,7 @@ estructura.txt
 .agents/
 skills-lock.json
 
-# opencode config local (contiene tokens MCP)
+# opencode / MCP config local (contiene tokens)
 opencode.json
 .opencode/
+.mcp.json

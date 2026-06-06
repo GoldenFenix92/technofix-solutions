@@ -121,27 +121,69 @@ Abre `.env.local` y completa los siguientes valores:
 | `SUPABASE_SERVICE_ROLE_KEY`     | Clave secreta administrativa (Service Role)                          |
 | `MASTER_ADMIN_PASSWORD`         | Contraseña maestra para proteger la creación de claves dinámicas     |
 
-### 4. Ejecutar el script SQL en Supabase
+### 4. Crear tu propio proyecto Supabase
 
-Ir al **SQL Editor** de tu proyecto en Supabase y pegar el contenido de:
+Este proyecto necesita una base de datos PostgreSQL. **No uses la base de datos de producción ni de debug del repositorio original**. Crea tu propia instancia:
+
+1. Ve a [Supabase Dashboard](https://supabase.com/dashboard) → **New Project**
+2. Ponle un nombre único (ej: `technofix-dev-tunombre`)
+3. Elige una región cercana y una contraseña de base de datos segura
+4. Espera a que termine el aprovisionamiento (~2 min)
+
+### 5. Configurar variables de entorno
+
+Copia el archivo .env.local de ejemplo y complétalo con los datos de **tu** proyecto:
+
+```bash
+copy .env.example .env.local
+```
+
+Abre `.env.local` y reemplaza los valores:
+
+| Variable                        | Dónde obtenerla                                                |
+| ------------------------------- | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Project Settings → API → Project URL                           |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → Anon / Public Key                     |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Project Settings → API → Service Role Key (⚠️ mantener secreta) |
+| `MASTER_ADMIN_PASSWORD`         | Opcional: contraseña maestra para el panel admin                |
+
+> [!IMPORTANT]
+> **Nunca subas `.env.local` al repositorio.** El `.gitignore` ya lo excluye automáticamente. Tampoco compartas tu `SUPABASE_SERVICE_ROLE_KEY` — da acceso administrativo total a tu base de datos.
+
+### 6. Crear las tablas
+
+En tu proyecto de Supabase, ve al **SQL Editor** y ejecuta el contenido de:
 
 ```
 supabase/schema.sql
 ```
 
-> [!NOTE]
-> Para habilitar la **consola SQL libre** en el panel de administración de BD, ejecuta también `supabase/seed-functions.sql` para instalar la función `execute_sql`. Las queries de solo lectura, el navegador de tablas y los scripts de administración funcionan sin este paso adicional.
+Este script crea todas las tablas, índices, políticas RLS y funciones necesarias.
 
-### 5. Configurar Base de Datos Debug (Opcional)
+Para limpiar los datos sin borrar las tablas, usa:
 
-Para auditar y probar la plataforma en un entorno seguro sin alterar producción, contamos con un proyecto de **Supabase Debug** con datos aleatorios ya poblados (clientes de prueba, órdenes reales y de servicio remoto, cupones activos, etc.):
+```
+supabase/clean_db.sql
+```
 
-* **URL del Proyecto Debug:** `https://ezrcdjjnatxzrfaekctr.supabase.co`
-* **Anon Key Debug:** `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6cmNkampuYXR4enJmYWVrY3RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNzIxODYsImV4cCI6MjA5NTc0ODE4Nn0.hAasowchcoUJff0ye5LtWKG1XoSleaxt7DS6qEExyV8`
+### 7. Poblar datos de prueba (opcional)
 
-Para utilizar esta base de datos, simplemente actualiza las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en tu `.env.local` con las credenciales anteriores.
+Si deseas precargar datos de demostración (categorías, productos, cupones, etc.):
 
-### 6. Iniciar el servidor de desarrollo
+1. Ejecuta el contenido de `supabase/seed_data.sql` en el **SQL Editor**
+2. Crea los usuarios de prueba desde la aplicación (ver sección [Usuarios de prueba](#-usuarios-de-prueba))
+
+También puedes usar el script automatizado:
+
+```bash
+# Requiere .env.local configurado con NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY
+node scripts/reset-debug-db.cjs
+```
+
+> [!TIP]
+> El script `reset-debug-db.cjs` vacía y repuebla todas las tablas públicas automáticamente usando la API REST de Supabase. Los usuarios deben crearse manualmente desde la app.
+
+### 8. Iniciar el servidor de desarrollo
 
 ```bash
 npm run dev
@@ -149,14 +191,42 @@ npm run dev
 
 Abrir [http://localhost:3000](http://localhost:3000) 🎉
 
+### 9. Crear usuarios de prueba
+
+Sigue las instrucciones en la sección [Usuarios de prueba](#-usuarios-de-prueba) más abajo.
+
 ---
 
 ## 🧪 Usuarios de prueba
 
-| Rol              | Email                   | Contraseña |
-| ---------------- | ----------------------- | ---------- |
-| 🛡️ Administrador | `admin@technofix.com`   | `123456`   |
-| 👤 Cliente       | `cliente@technofix.com` | `123456`   |
+| Rol              | Email                   | Contraseña      |
+| ---------------- | ----------------------- | --------------- |
+| 🛡️ Administrador | `admin@technofix.com`   | `TechnoFix2024!` |
+| 👤 Cliente       | `cliente@technofix.com` | `TechnoFix2024!` |
+
+### Crear usuarios manualmente
+
+Los usuarios deben registrarse desde la propia aplicación (no se insertan directamente en la BD):
+
+1. Inicia el servidor: `npm run dev`
+2. Abre [http://localhost:3000](http://localhost:3000)
+3. Haz clic en **Iniciar Sesión** → **Registrarse**
+4. Crea el **administrador** con email `admin@technofix.com` y contraseña `TechnoFix2024!`
+5. Crea el **cliente** con email `cliente@technofix.com` y contraseña `TechnoFix2024!`
+
+Después de registrar cada uno, ejecuta estos comandos en el **SQL Editor** de Supabase:
+
+```sql
+-- Confirmar email (si no se autoconfirmó)
+UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'admin@technofix.com';
+UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'cliente@technofix.com';
+
+-- Asignar rol administrador
+UPDATE public.profiles SET role = 'admin' WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
+```
+
+> [!TIP]
+> Una vez creados los usuarios, puedes repoblar las tablas públicas con `supabase/seed_data.sql` sin perder las cuentas de autenticación. El seed actualiza los perfiles automáticamente.
 
 ---
 

@@ -22,7 +22,6 @@ DELETE FROM public.bundle_items;
 DELETE FROM public.bundle_categories;
 DELETE FROM public.bundles;
 DELETE FROM public.product_categories;
-DELETE FROM public.product_categories;
 DELETE FROM public.external_products;
 DELETE FROM public.admin_keys;
 DELETE FROM public.coupons;

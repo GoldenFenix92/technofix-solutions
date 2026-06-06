@@ -874,23 +874,67 @@ La página `/terminos` presenta un Aviso de Privacidad bilingüe (español/ingl�
 ---
 
 
-## 🖥️ 16. Entorno de Base de Datos de Depuración (Debug)
+## 🖥️ 16. Configuración de Base de Datos desde Cero
 
-Para evitar modificar o corromper los datos del entorno de producción (`technofix-db`), hemos creado un proyecto de base de datos exclusivo para depuración: **`technofix-debug`**.
+Cada desarrollador debe crear su **propio proyecto Supabase** para trabajar. Esto evita conflictos y exposiciones de datos sensibles.
 
-### Detalles del Proyecto Debug
-* **ID / Ref del Proyecto:** `ezrcdjjnatxzrfaekctr`
-* **URL del Proyecto:** `https://ezrcdjjnatxzrfaekctr.supabase.co`
-* **Anon Key:** `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6cmNkampuYXR4enJmYWVrY3RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNzIxODYsImV4cCI6MjA5NTc0ODE4Nn0.hAasowchcoUJff0ye5LtWKG1XoSleaxt7DS6qEExyV8`
+### Paso 1: Crear un proyecto nuevo
 
-### Réplica y Semilla de Datos
-El proyecto tiene replicado el esquema de tablas completo de producción (`supabase/schema.sql`) y se encuentra precargado con datos ficticios realistas para auditoría integral de la web:
-* **Categorías y Productos:** Sincronizados exactamente con los de producción.
-* **Citas y Slots:** Slots autogenerados para las próximas 2 semanas.
-* **Perfiles y Órdenes:** Incluye perfiles de prueba cliente (`customer`) y administrador (`admin`), órdenes en estado `pending`, `processing`, `delivered`, así como servicios a domicilio y remotos listos para auditar.
+1. Ve a [Supabase Dashboard](https://supabase.com/dashboard) → **New Project**
+2. Asígnale un nombre único que te identifique (ej: `technofix-dev-tunombre`)
+3. Elige región y contraseña de base de datos
+4. Espera el aprovisionamiento
 
-### Uso
-Para auditar la web en modo debug, actualiza tu archivo local `.env.local` con las credenciales descritas anteriormente.
+### Paso 2: Obtener credenciales
+
+En la sección **Project Settings → API** de tu proyecto, copia:
+
+- **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+- **Anon / Public Key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- **Service Role Key** → `SUPABASE_SERVICE_ROLE_KEY` (⚠️ mantenla secreta, nunca la subas al repositorio)
+
+Configúralas en `.env.local`:
+
+```bash
+copy .env.example .env.local
+```
+
+### Paso 3: Crear tablas
+
+Ejecuta `supabase/schema.sql` en el **SQL Editor** de tu proyecto. Esto crea:
+
+- 15 tablas públicas con RLS, políticas, índices y triggers
+- Funciones RPC (`execute_sql`, `check_user_exists`, `preserve_role_on_update`)
+- Vista `table_columns` para el navegador de tablas del admin
+
+Para vaciar los datos sin eliminar las tablas, usa `supabase/clean_db.sql`.
+
+### Paso 4: Poblar datos de prueba
+
+Ejecuta `supabase/seed_data.sql` en el **SQL Editor** para insertar:
+
+- 4 categorías, 12 productos, 3 cupones, 2 paquetes
+- Slots de citas para los próximos 30 días hábiles
+- Configuración de pagos y notificación de bienvenida
+
+O usa el script automatizado (requiere `.env.local` configurado):
+
+```bash
+node scripts/reset-debug-db.cjs
+```
+
+### Paso 5: Crear usuarios desde la app
+
+Los usuarios de prueba deben registrarse manualmente desde la aplicación para evitar errores del servicio de autenticación (ver sección [Configuración de Usuarios de Prueba](#-21-configuración-de-usuarios-de-prueba)).
+
+### Archivos SQL incluidos
+
+| Archivo | Propósito |
+|---|---|
+| `supabase/schema.sql` | Creación completa del esquema (tablas, RLS, funciones) |
+| `supabase/seed_data.sql` | Datos de demostración (productos, cupones, bundles) |
+| `supabase/clean_db.sql` | Vacía todos los datos respetando dependencias FK |
+| `scripts/reset-debug-db.cjs` | Script automatizado que vacía + repuebla vía API REST |
 
 ---
 
@@ -987,6 +1031,65 @@ Aunque la API de items ya no funciona para productos de terceros, el flujo OAuth
 2. Configurar job: `POST https://web-technofix-solutions.vercel.app/api/cron/sync-prices`
 3. Header: `Authorization: Bearer {CRON_SECRET}`
 4. Frecuencia: cada 6 horas.
+
+---
+
+## 👥 21. Configuración de Usuarios de Prueba
+
+Para evitar errores con el servicio de autenticación de Supabase (Gotrue), los usuarios **no se insertan directamente en `auth.users`** desde el seed. En su lugar, deben crearse manualmente mediante el formulario de registro de la aplicación.
+
+### Paso 1: Registrar usuarios desde la app
+
+1. Inicia el servidor de desarrollo: `npm run dev`
+2. Abre [http://localhost:3000](http://localhost:3000)
+3. Haz clic en **Iniciar Sesión** → **Registrarse**
+4. Crea el **administrador**:
+   - Email: `admin@technofix.com`
+   - Contraseña: `TechnoFix2024!`
+   - Nombre: `Admin TechnoFix`
+5. Crea el **cliente**:
+   - Email: `cliente@technofix.com`
+   - Contraseña: `TechnoFix2024!`
+   - Nombre: `Cliente Demo`
+
+### Paso 2: Verificar email y asignar rol admin
+
+Ejecuta estos comandos en el **SQL Editor** de Supabase (o mediante la consola SQL del panel admin):
+
+```sql
+-- Confirmar emails (si la app no autoconfirmó automáticamente)
+UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'admin@technofix.com';
+UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'cliente@technofix.com';
+
+-- Promover al administrador
+UPDATE public.profiles SET role = 'admin' WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
+```
+
+### Paso 3: Repoblar datos de prueba
+
+Una vez creados los usuarios, ejecuta el seed para poblar las tablas públicas (categorías, productos, cupones, etc.):
+
+```sql
+-- Ejecutar en el SQL Editor de Supabase
+-- Copia y pega el contenido completo de supabase/seed_data.sql
+```
+
+El seed actualizará automáticamente los perfiles con teléfonos de prueba y el rol de administrador.
+
+### Credenciales de prueba
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| 🛡️ Administrador | `admin@technofix.com` | `TechnoFix2024!` |
+| 👤 Cliente | `cliente@technofix.com` | `TechnoFix2024!` |
+
+### Solución de problemas
+
+| Problema | Causa | Solución |
+|---|---|---|
+| `Database error querying schema` al iniciar sesión | Gotrue (Auth service) corrupto | Los usuarios se crearon directamente en `auth.users` en vez de mediante la app. Elimínalos desde el SQL Editor (`DELETE FROM auth.users WHERE email IN ('admin@technofix.com', 'cliente@technofix.com')`) y créalos de nuevo desde la app. |
+| Error 500 al abrir "Authentication" en dashboard | Gotrue caído | Usa el SQL Editor para cualquier operación sobre `auth.users`. |
+| El logo de admin no aparece en el navbar | Sin rol admin en `profiles` | Ejecuta el UPDATE correspondiente del Paso 2. |
 
 ---
 

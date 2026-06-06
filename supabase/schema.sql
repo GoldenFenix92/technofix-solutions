@@ -4,6 +4,9 @@
 -- Este archivo contiene la definición completa de todas las
 -- tablas, políticas RLS, funciones y triggers necesarios
 -- para que el proyecto funcione correctamente.
+--
+-- NOTA: Las tablas están ordenadas respetando las dependencias
+-- de claves foráneas. Ejecutar de arriba a abajo sin errores.
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -136,22 +139,6 @@ CREATE POLICY "Cupones visibles" ON public.coupons
   FOR SELECT USING (active = true AND (valid_until IS NULL OR valid_until > now()));
 
 -- ============================================================
--- 4b. USOS DE CUPONES
--- ============================================================
-CREATE TABLE IF NOT EXISTS public.coupon_usages (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  coupon_id INTEGER REFERENCES public.coupons(id),
-  user_id UUID REFERENCES auth.users(id),
-  order_id INTEGER REFERENCES public.orders(id),
-  created_at TIMESTAMPTZ DEFAULT now() NOT NULL
-);
-
-ALTER TABLE public.coupon_usages ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Usuarios ven sus usos de cupones" ON public.coupon_usages
-  FOR SELECT USING (auth.uid() = user_id);
-
--- ============================================================
 -- 5. PAQUETES (BUNDLES)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.bundles (
@@ -229,7 +216,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   appointment_slot_id INTEGER,
   appointment_date DATE,
   appointment_time TEXT,
-  payment_method TEXT DEFAULT 'transfer',
+  payment_method TEXT DEFAULT 'transfer' CHECK (payment_method IN ('transfer', 'card', 'cash', 'mercadopago', 'paypal')),
   hidden_by_user BOOLEAN DEFAULT false,
   hidden_by_admin BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT now()
@@ -239,6 +226,15 @@ ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Órdenes propias" ON public.orders
   FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Insertar orden propia" ON public.orders
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Actualizar orden propia" ON public.orders
+  FOR UPDATE USING (auth.uid() = user_id);
+
+CREATE POLICY "Eliminar orden propia" ON public.orders
+  FOR DELETE USING (auth.uid() = user_id);
 
 -- ============================================================
 -- 8. ITEMS DE ÓRDENES
@@ -259,8 +255,42 @@ CREATE POLICY "Items de orden propia" ON public.order_items
     order_id IN (SELECT id FROM public.orders WHERE user_id = auth.uid())
   );
 
+CREATE POLICY "Insertar items de orden propia" ON public.order_items
+  FOR INSERT WITH CHECK (
+    order_id IN (SELECT id FROM public.orders WHERE user_id = auth.uid())
+  );
+
+CREATE POLICY "Actualizar items de orden propia" ON public.order_items
+  FOR UPDATE USING (
+    order_id IN (SELECT id FROM public.orders WHERE user_id = auth.uid())
+  );
+
+CREATE POLICY "Eliminar items de orden propia" ON public.order_items
+  FOR DELETE USING (
+    order_id IN (SELECT id FROM public.orders WHERE user_id = auth.uid())
+  );
+
 -- ============================================================
--- 9. SLOTS DE CITAS
+-- 9. USOS DE CUPONES
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.coupon_usages (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  coupon_id INTEGER REFERENCES public.coupons(id),
+  user_id UUID REFERENCES auth.users(id),
+  order_id INTEGER REFERENCES public.orders(id),
+  created_at TIMESTAMPTZ DEFAULT now() NOT NULL
+);
+
+ALTER TABLE public.coupon_usages ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Usuarios ven sus usos de cupones" ON public.coupon_usages
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Usuarios insertan sus usos de cupones" ON public.coupon_usages
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- ============================================================
+-- 10. SLOTS DE CITAS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.appointment_slots (
   id SERIAL PRIMARY KEY,
@@ -279,7 +309,7 @@ CREATE POLICY "Cualquiera puede ver slots activos" ON public.appointment_slots
   FOR SELECT USING (is_active = true);
 
 -- ============================================================
--- 10. CONFIGURACIÓN DE PAGOS
+-- 11. CONFIGURACIÓN DE PAGOS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.payment_settings (
   id SERIAL PRIMARY KEY,
@@ -298,7 +328,7 @@ CREATE POLICY "Cualquiera puede ver configuración de pagos" ON public.payment_s
   FOR SELECT USING (true);
 
 -- ============================================================
--- 11. NOTIFICACIONES
+-- 12. NOTIFICACIONES
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.notifications (
   id SERIAL PRIMARY KEY,
@@ -326,7 +356,7 @@ CREATE POLICY "Admins pueden gestionar notificaciones" ON public.notifications
   FOR ALL USING (EXISTS(SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
 
 -- ============================================================
--- 12. LECTURAS DE NOTIFICACIONES
+-- 13. LECTURAS DE NOTIFICACIONES
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.notification_reads (
   user_id UUID REFERENCES auth.users(id) NOT NULL,
@@ -344,7 +374,7 @@ CREATE POLICY "Usuarios insertan sus lecturas" ON public.notification_reads
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 -- ============================================================
--- 13. PRODUCTOS EXTERNOS (afiliados)
+-- 14. PRODUCTOS EXTERNOS (afiliados)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.external_products (
   id SERIAL PRIMARY KEY,
@@ -372,7 +402,7 @@ CREATE POLICY "Productos externos visibles para todos" ON public.external_produc
   FOR SELECT USING (active = true);
 
 -- ============================================================
--- 14. FAVORITOS
+-- 15. FAVORITOS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.favorites (
   id SERIAL PRIMARY KEY,
@@ -394,7 +424,7 @@ CREATE POLICY "Eliminar favorito propio" ON public.favorites
   FOR DELETE USING (auth.uid() = user_id);
 
 -- ============================================================
--- 15. CLAVES DE ADMINISTRACIÓN
+-- 16. CLAVES DE ADMINISTRACIÓN
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.admin_keys (
   id SERIAL PRIMARY KEY,
@@ -411,7 +441,7 @@ ALTER TABLE public.admin_keys ENABLE ROW LEVEL SECURITY;
 -- Las claves se validan via API (POST /api/admin/validate-key) con service_role
 
 -- ============================================================
--- 16. FUNCIONES ADICIONALES (RPC)
+-- 17. FUNCIONES ADICIONALES (RPC)
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION public.check_user_exists(p_email text, p_phone text)
@@ -432,7 +462,12 @@ CREATE OR REPLACE FUNCTION public.preserve_role_on_update()
  LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF auth.uid() = NEW.id THEN
+  -- Los admins pueden cambiar roles libremente
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin') THEN
+    RETURN NEW;
+  END IF;
+  -- Los usuarios regulares no pueden cambiar su propio rol
+  IF auth.uid() = OLD.id THEN
     NEW.role := OLD.role;
   END IF;
   RETURN NEW;
