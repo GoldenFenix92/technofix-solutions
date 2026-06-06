@@ -552,14 +552,32 @@ CREATE OR REPLACE FUNCTION public.execute_sql(sql_query text)
 AS $$
 DECLARE
   result jsonb;
+  trimmed text;
+  upper_query text;
+  semi_pos int;
 BEGIN
+  trimmed := TRIM(sql_query);
+  upper_query := UPPER(trimmed);
+
+  -- Detectar múltiples statements (; en posición no-final)
+  semi_pos := POSITION(';' IN trimmed);
+  IF semi_pos > 0 AND semi_pos < LENGTH(trimmed) THEN
+    RAISE EXCEPTION 'No se permiten múltiples consultas en una sola petición';
+  END IF;
+
+  -- Bloquear acceso a esquemas internos/sensibles
+  IF trimmed ~* '(^|\s)(auth\.|pg_|storage\.)' THEN
+    RAISE EXCEPTION 'Acceso a esquemas internos no permitido';
+  END IF;
+
+  -- Solo permitir consultas de lectura
   IF NOT (
-    UPPER(TRIM(sql_query)) LIKE 'SELECT%' OR
-    UPPER(TRIM(sql_query)) LIKE 'SHOW%' OR
-    UPPER(TRIM(sql_query)) LIKE 'DESCRIBE%' OR
-    UPPER(TRIM(sql_query)) LIKE 'EXPLAIN%'
+    upper_query LIKE 'SELECT%' OR
+    upper_query LIKE 'SHOW%' OR
+    upper_query LIKE 'DESCRIBE%' OR
+    upper_query LIKE 'EXPLAIN%'
   ) THEN
-    RAISE EXCEPTION 'Solo se permiten consultas de lectura';
+    RAISE EXCEPTION 'Solo se permiten consultas de lectura (SELECT, SHOW, DESCRIBE, EXPLAIN)';
   END IF;
 
   EXECUTE 'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM (' || sql_query || ') t' INTO result;

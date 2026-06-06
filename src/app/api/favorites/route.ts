@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceClient } from "@/lib/supabase/service";
+import { createClient } from "@/lib/supabase/server";
 import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
-  const supabase = createServiceClient();
-  const authHeader = request.headers.get("Authorization");
-  if (!authHeader) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-
-  const token = authHeader.replace("Bearer ", "");
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const { data, error } = await supabase
@@ -21,12 +17,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = createServiceClient();
-  const authHeader = request.headers.get("Authorization");
-  if (!authHeader) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-
-  const token = authHeader.replace("Bearer ", "");
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const { product_id } = await request.json();
@@ -41,12 +33,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const supabase = createServiceClient();
-  const authHeader = request.headers.get("Authorization");
-  if (!authHeader) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-
-  const token = authHeader.replace("Bearer ", "");
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const { product_id } = await request.json();

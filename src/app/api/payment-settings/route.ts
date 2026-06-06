@@ -1,6 +1,6 @@
 // src/app/api/payment-settings/route.ts
 import { NextResponse } from "next/server";
-import { createServiceClient } from "@/lib/supabase/service";
+import { createClient } from "@/lib/supabase/server";
 import { apiError } from "@/lib/api-error";
 
 const DEFAULT_SETTINGS = {
@@ -14,7 +14,7 @@ const DEFAULT_SETTINGS = {
 };
 
 export async function GET() {
-  const supabase = createServiceClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("payment_settings")
     .select("*")
