@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { data, error } = await query;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminAppointments GET");
   return NextResponse.json(data);
 }
 
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
   }));
 
   const { error } = await supabase.from("appointment_slots").insert(inserts);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminAppointments POST");
   return NextResponse.json({ success: true }, { status: 201 });
 }
 
@@ -75,7 +76,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "ID de slot requerido" }, { status: 400 });
   }
   const { error } = await supabase.from("appointment_slots").update({ is_active }).eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminAppointments PUT");
   return NextResponse.json({ success: true });
 }
 
@@ -89,6 +90,6 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "ID de slot requerido" }, { status: 400 });
   }
   const { error } = await supabase.from("appointment_slots").delete().eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminAppointments DELETE");
   return NextResponse.json({ success: true });
 }

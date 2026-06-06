@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import crypto from "crypto";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 // GET: listar claves activas (key_value solo se devuelve si no es NULL)
 export async function GET(request: NextRequest) {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
     .eq("is_active", true)
     .order("created_at", { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminKeys GET");
   return NextResponse.json(data);
 }
 
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminKeys POST");
 
   return NextResponse.json({ id: data.id, key: plainKey, key_value: plainKey, expires_at: expiresAt }, { status: 201 });
 }
@@ -66,6 +67,6 @@ export async function DELETE(request: NextRequest) {
     .update({ is_active: false })
     .eq("id", id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminKeys DELETE");
   return NextResponse.json({ success: true });
 }

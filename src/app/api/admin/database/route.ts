@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function POST(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -62,7 +63,7 @@ END; $$;`;
         { status: 501 }
       );
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return apiError(error, "AdminDatabase POST");
   }
 
   // data es un JSONB que puede ser un array o un objeto. Normalizamos a array.

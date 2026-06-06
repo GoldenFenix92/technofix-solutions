@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 const DEFAULT_SETTINGS = {
   bank_name: "",
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
     .maybeSingle(); // no lanza error si no existe
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return apiError(error, "AdminPaymentSettings GET");
   }
 
   // Si no hay fila, devolvemos los valores por defecto
@@ -46,7 +47,7 @@ export async function PUT(request: NextRequest) {
     .upsert({ id: 1, ...fields }, { onConflict: "id" });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return apiError(error, "AdminPaymentSettings PUT");
   }
 
   return NextResponse.json({ success: true });

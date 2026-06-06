@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 const HANDLERS: Record<string, (supabase: ReturnType<typeof createServiceClient>) => Promise<any[]>> = {
   counts: async (supabase) => {
@@ -138,7 +139,7 @@ export async function POST(request: NextRequest) {
   try {
     const result = await HANDLERS[key](supabase);
     return NextResponse.json({ result });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Error al ejecutar la consulta" }, { status: 500 });
+  } catch (err: unknown) {
+    return apiError(err, "AdminReadonlyQueries POST");
   }
 }

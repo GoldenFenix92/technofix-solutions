@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -13,10 +14,10 @@ export async function GET(request: NextRequest) {
     .select("*")
     .order("created_at", { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminUsers GET");
 
   const { data: authUsers, error: listError } = await supabase.auth.admin.listUsers();
-  if (listError) return NextResponse.json({ error: listError.message }, { status: 500 });
+  if (listError) return apiError(listError, "AdminUsers GET");
 
   const usersWithEmail = profiles.map((profile) => {
     const authUser = authUsers.users.find((u) => u.id === profile.id);
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
   });
 
   if (createError || !authUser?.user) {
-    return NextResponse.json({ error: createError?.message || "Error al crear el usuario en Auth" }, { status: 500 });
+    return apiError(createError || "Usuario no creado", "AdminUsers POST");
   }
 
   // Actualizar el perfil con datos adicionales y rol
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     .update({ full_name, phone, role: role || "customer" })
     .eq("id", authUser.user.id);
 
-  if (profileError) return NextResponse.json({ error: profileError.message }, { status: 500 });
+  if (profileError) return apiError(profileError, "AdminUsers POST");
 
   return NextResponse.json({ success: true, user: authUser.user }, { status: 201 });
 }
@@ -80,7 +81,7 @@ export async function PUT(request: NextRequest) {
 
   const { error } = await supabase.from("profiles").update(updates).eq("id", id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminUsers PUT");
 
   return NextResponse.json({ success: true });
 }
@@ -102,31 +103,31 @@ export async function DELETE(request: NextRequest) {
 
   // 1. Eliminar referencias a auth.users.id (sin ON DELETE CASCADE en la BD)
   const { error: errReads } = await supabase.from("notification_reads").delete().eq("user_id", id);
-  if (errReads) return NextResponse.json({ error: errReads.message }, { status: 500 });
+  if (errReads) return apiError(errReads, "AdminUsers DELETE");
 
   const { error: errNotifs } = await supabase.from("notifications").delete().eq("user_id", id);
-  if (errNotifs) return NextResponse.json({ error: errNotifs.message }, { status: 500 });
+  if (errNotifs) return apiError(errNotifs, "AdminUsers DELETE");
 
   const { error: errCoupons } = await supabase.from("coupons").delete().eq("user_id", id);
-  if (errCoupons) return NextResponse.json({ error: errCoupons.message }, { status: 500 });
+  if (errCoupons) return apiError(errCoupons, "AdminUsers DELETE");
 
   // 2. Eliminar órdenes (order_items tiene ON DELETE CASCADE)
   const { data: orders } = await supabase.from("orders").select("id").eq("user_id", id);
   if (orders && orders.length > 0) {
     const orderIds = orders.map((o) => o.id);
     const { error: errItems } = await supabase.from("order_items").delete().in("order_id", orderIds);
-    if (errItems) return NextResponse.json({ error: errItems.message }, { status: 500 });
+    if (errItems) return apiError(errItems, "AdminUsers DELETE");
     const { error: errOrders } = await supabase.from("orders").delete().eq("user_id", id);
-    if (errOrders) return NextResponse.json({ error: errOrders.message }, { status: 500 });
+    if (errOrders) return apiError(errOrders, "AdminUsers DELETE");
   }
 
   // 3. Eliminar perfil
   const { error: errProfile } = await supabase.from("profiles").delete().eq("id", id);
-  if (errProfile) return NextResponse.json({ error: errProfile.message }, { status: 500 });
+  if (errProfile) return apiError(errProfile, "AdminUsers DELETE");
 
   // 4. Eliminar de auth.users
   const { error } = await supabase.auth.admin.deleteUser(id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminUsers DELETE");
 
   return NextResponse.json({ success: true });
 }

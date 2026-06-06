@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
     .list();
 
   if (listError) {
-    return NextResponse.json({ error: listError.message }, { status: 500 });
+    return apiError(listError, "AdminStorageAudit GET");
   }
 
   // 2. Obtener URLs en uso desde productos, bundles, external_products y profiles
@@ -67,6 +68,6 @@ export async function DELETE(request: NextRequest) {
     .from("product-images")
     .remove(fileNames);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminStorageAudit DELETE");
   return NextResponse.json({ success: true });
 }

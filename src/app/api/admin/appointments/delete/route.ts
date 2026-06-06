@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function POST(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -17,6 +18,6 @@ export async function POST(request: NextRequest) {
     .in("date", dates)
     .eq("start_time", start_time)
     .eq("end_time", end_time);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminAppointmentsDelete POST");
   return NextResponse.json({ success: true });
 }

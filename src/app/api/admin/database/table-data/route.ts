@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 const ALLOWED_TABLES = [
   "categories", "products", "bundles", "bundle_items", "coupons",
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error, count } = await query;
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminTableData POST");
 
   return NextResponse.json({
     data: data || [],

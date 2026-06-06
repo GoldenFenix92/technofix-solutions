@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const rateLimit = await checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 30, 60000);
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
 
   const { data: orders, error } = await query;
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminOrders GET");
 
   const enrichedOrders = await Promise.all(
     orders.map(async (order) => {
@@ -90,6 +91,6 @@ export async function PUT(request: NextRequest) {
     .update(updateData)
     .eq("id", id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "AdminOrders PUT");
   return NextResponse.json({ success: true });
 }

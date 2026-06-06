@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyAdminAccess } from "@/lib/api-auth";
+import { apiError } from "@/lib/api-error";
 
 export async function POST(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
       const { data: columns, error } = await supabase.rpc("execute_sql", { sql_query: ddlQuery });
 
       if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return apiError(error, "AdminDBExport DDL");
       }
 
       const cols = Array.isArray(columns) ? columns : [];
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
       const { data: rows, error } = await supabase.rpc("execute_sql", { sql_query: dmlQuery });
 
       if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return apiError(error, "AdminDBExport DML");
       }
 
       const records = Array.isArray(rows) ? rows : [];
