@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getItemData, extractItemId } from "@/lib/ml-api";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { apiError } from "@/lib/api-error";
 import { timingSafeEqual } from "crypto";
 
 function validateCronToken(request: NextRequest): boolean {
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     const { data: products, error: fetchError } = await query;
 
     if (fetchError) {
-      return NextResponse.json({ error: fetchError.message }, { status: 500 });
+      return apiError(fetchError, "Sync Prices POST fetch");
     }
 
     if (!products || products.length === 0) {
@@ -134,7 +135,7 @@ export async function POST(request: NextRequest) {
       results,
     });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return apiError(err, "Sync Prices POST main");
   }
 }
 

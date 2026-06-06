@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   const supabase = createServiceClient();
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
     .select("*, external_products(*)")
     .eq("user_id", user.id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "Favorites GET");
   return NextResponse.json(data);
 }
 
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "Favorites POST");
   return NextResponse.json(data, { status: 201 });
 }
 
@@ -55,6 +56,6 @@ export async function DELETE(request: NextRequest) {
     .eq("user_id", user.id)
     .eq("product_id", product_id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "Favorites DELETE");
   return NextResponse.json({ success: true });
 }

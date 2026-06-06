@@ -1,6 +1,7 @@
 // src/app/api/payment-settings/route.ts
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { apiError } from "@/lib/api-error";
 
 const DEFAULT_SETTINGS = {
   bank_name: "",
@@ -21,7 +22,7 @@ export async function GET() {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return apiError(error, "Payment Settings GET");
   }
 
   return NextResponse.json(data || DEFAULT_SETTINGS);

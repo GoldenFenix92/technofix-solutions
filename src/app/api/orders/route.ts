@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
 import { verifyAdminAccess } from "@/lib/api-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { apiError } from "@/lib/api-error";
 
 // GET: listado de órdenes (solo admin)
 export async function GET(request: NextRequest) {
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
 
   const { data: orders, error } = await query;
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "Orders GET");
 
   const enrichedOrders = await Promise.all(
     orders.map(async (order: any) => {
@@ -84,7 +85,7 @@ export async function PUT(request: NextRequest) {
     .update({ status })
     .eq("id", id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "Orders PUT");
   return NextResponse.json({ success: true });
 }
 
@@ -137,7 +138,7 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (orderError || !newOrder) {
-    return NextResponse.json({ error: orderError?.message || "Error al crear la orden" }, { status: 500 });
+    return apiError(orderError || new Error("Error al crear la orden"), "Orders POST");
   }
 
   // Insertar los items de la orden
@@ -154,7 +155,7 @@ export async function POST(request: NextRequest) {
   if (itemsError) {
     // Si falla la inserción de items, eliminamos la orden para mantener consistencia
     await serviceClient.from("orders").delete().eq("id", newOrder.id);
-    return NextResponse.json({ error: itemsError.message }, { status: 500 });
+    return apiError(itemsError, "Orders POST items");
   }
 
   // Incrementar used_count del cupón si se aplicó uno

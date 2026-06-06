@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
   // Rate limiting: 30 peticiones por minuto
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
     .not("status", "in", "('cancelled')")
     .not("appointment_slot_id", "is", null);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return apiError(error, "Occupied Slots GET");
 
   const occupiedIds = orders.map((o: any) => o.appointment_slot_id);
   return NextResponse.json(occupiedIds);
