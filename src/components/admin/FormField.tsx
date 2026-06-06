@@ -10,6 +10,7 @@ interface FormFieldProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
   required?: boolean;
   placeholder?: string;
+  maxLength?: number;
   options?: { value: string; label: string }[];
 }
 
@@ -21,6 +22,7 @@ export default function FormField({
   onChange,
   required = false,
   placeholder,
+  maxLength,
   options,
 }: FormFieldProps) {
   const baseInputClasses =
@@ -56,6 +58,7 @@ export default function FormField({
           required={required}
           placeholder={placeholder}
           rows={4}
+          maxLength={maxLength}
           className={baseInputClasses}
         />
       ) : type === "password" ? (
@@ -63,6 +66,7 @@ export default function FormField({
           value={value?.toString() ?? ""}
           onChange={onChange as (e: React.ChangeEvent<HTMLInputElement>) => void}
           placeholder={placeholder}
+          maxLength={maxLength}
           className={baseInputClasses}
         />
       ) : (
@@ -74,6 +78,7 @@ export default function FormField({
           onChange={onChange}
           required={required}
           placeholder={placeholder}
+          maxLength={maxLength}
           className={baseInputClasses}
         />
       )}

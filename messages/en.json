@@ -957,7 +957,7 @@
     },
     "slugField": {
       "label": "Slug",
-      "placeholder": "slug-del-producte",
+      "placeholder": "product-slug",
       "auto": "automatic"
     },
     "productExport": {

@@ -50,7 +50,7 @@ export default function PasswordStrength({ password }: { password: string; local
       
       {/* Strength Bar */}
       <div className="w-full bg-bg-secondary rounded-full h-1.5 overflow-hidden">
-        <div className={`h-full transition-all duration-300`} />
+        <div className={`h-full transition-all duration-300 ${progressWidth}`} />
       </div>
 
       {/* Criteria Checklist */}

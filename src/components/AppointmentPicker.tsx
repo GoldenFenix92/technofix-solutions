@@ -51,7 +51,7 @@ export default function AppointmentPicker({
     setLoading(true);
     try {
       const [year, month] = date.split("-");
-      const resSlots = await fetch("/api/admin/appointments?year=" + year + "&month=" + month);
+      const resSlots = await fetch("/api/appointments/slots?year=" + year + "&month=" + month);
       let daySlots: Slot[] = [];
       if (resSlots.ok) {
         const data = await resSlots.json();

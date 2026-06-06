@@ -9,6 +9,7 @@ interface PasswordInputProps {
   placeholder?: string;
   className?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  maxLength?: number;
 }
 
 export default function PasswordInput({
@@ -17,6 +18,7 @@ export default function PasswordInput({
   placeholder,
   className = "",
   onKeyDown,
+  maxLength,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
   return (
@@ -27,6 +29,7 @@ export default function PasswordInput({
         onChange={onChange}
         placeholder={placeholder}
         onKeyDown={onKeyDown}
+        maxLength={maxLength}
         className={className}
       />
       <button
