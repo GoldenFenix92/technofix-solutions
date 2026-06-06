@@ -122,6 +122,13 @@ export default function CheckoutPage() {
     }
   }, [user, authLoading, router]);
 
+  // Redirigir si el carrito está vacío (después de hidratación)
+  useEffect(() => {
+    if (mounted && items.length === 0 && user) {
+      router.push("/servicios");
+    }
+  }, [mounted, items, user, router]);
+
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, "");
     if (value.length <= maxDigits) setPhone(value);

@@ -7,7 +7,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   // Rate limiting: 10 peticiones por minuto
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
     10,
     60000

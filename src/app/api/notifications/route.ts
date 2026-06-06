@@ -4,7 +4,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
   // Rate limiting: 20 peticiones por minuto
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
     20,
     60000

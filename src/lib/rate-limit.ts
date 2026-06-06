@@ -1,18 +1,17 @@
-const rateLimit = new Map<string, { count: number; timestamp: number }>();
+import { createServiceClient } from "@/lib/supabase/service";
 
-export function checkRateLimit(key: string, limit = 20, windowMs = 60000) {
-  const now = Date.now();
-  const record = rateLimit.get(key);
+export async function checkRateLimit(key: string, limit = 20, windowMs = 60000) {
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.rpc("increment_rate_limit", {
+    p_key: key,
+    p_limit: limit,
+    p_window_ms: windowMs,
+  });
 
-  if (!record || now - record.timestamp > windowMs) {
-    rateLimit.set(key, { count: 1, timestamp: now });
-    return { allowed: true };
+  if (error || !data) {
+    console.warn("Rate limit check failed (table may not exist yet):", error?.message);
+    return { allowed: true }; // fail open if RPC doesn't exist yet
   }
 
-  if (record.count >= limit) {
-    return { allowed: false };
-  }
-
-  record.count++;
-  return { allowed: true };
+  return { allowed: data.allowed ?? true };
 }

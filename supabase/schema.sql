@@ -441,7 +441,22 @@ ALTER TABLE public.admin_keys ENABLE ROW LEVEL SECURITY;
 -- Las claves se validan via API (POST /api/admin/validate-key) con service_role
 
 -- ============================================================
--- 17. FUNCIONES ADICIONALES (RPC)
+-- 17. RATE LIMITING (para protección de API)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 1,
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
+
+-- Solo accesible via service_role (no se expone al cliente)
+CREATE POLICY "Solo server" ON public.rate_limits
+  FOR ALL USING (false);
+
+-- ============================================================
+-- 18. FUNCIONES ADICIONALES (RPC)
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION public.check_user_exists(p_email text, p_phone text)
@@ -479,6 +494,38 @@ CREATE TRIGGER trigger_preserve_role
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW
   EXECUTE FUNCTION public.preserve_role_on_update();
+
+-- ============================================================
+-- FUNCIÓN: increment_rate_limit (rate limiting sin memoria)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.increment_rate_limit(p_key text, p_limit int DEFAULT 20, p_window_ms int DEFAULT 60000)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path = 'public'
+AS $$
+DECLARE
+  v_count int;
+  v_expires_at timestamptz;
+BEGIN
+  -- Limpiar expirados
+  DELETE FROM public.rate_limits WHERE expires_at < now();
+
+  -- Insertar o incrementar
+  INSERT INTO public.rate_limits (key, count, expires_at)
+  VALUES (p_key, 1, now() + (p_window_ms || ' milliseconds')::interval)
+  ON CONFLICT (key) DO UPDATE
+    SET count = rate_limits.count + 1
+  RETURNING count, expires_at INTO v_count, v_expires_at;
+
+  -- Si se excede el límite, marcar como no permitido
+  IF v_count > p_limit THEN
+    RETURN jsonb_build_object('allowed', false, 'count', v_count);
+  END IF;
+
+  RETURN jsonb_build_object('allowed', true, 'count', v_count);
+END;
+$$;
 
 -- ============================================================
 -- VISTA: table_columns (expone information_schema vía PostgREST)

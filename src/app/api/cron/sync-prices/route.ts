@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const productId = searchParams.get("product_id");
 
-  const rateCheck = checkRateLimit("cron-sync-prices", 10, 60000);
+  const rateCheck = await checkRateLimit("cron-sync-prices", 10, 60000);
   if (!rateCheck.allowed) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }

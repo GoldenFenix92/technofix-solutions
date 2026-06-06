@@ -6,7 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 // GET: listado de órdenes (solo admin)
 export async function GET(request: NextRequest) {
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
     30,
     60000
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
 // PUT: actualizar estado de una orden (solo admin)
 export async function PUT(request: NextRequest) {
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
     20,
     60000
@@ -90,7 +90,7 @@ export async function PUT(request: NextRequest) {
 
 // POST: crear una nueva orden desde el checkout (usuario autenticado)
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
     5, // máximo 5 pedidos por minuto por IP para evitar spam
     60000

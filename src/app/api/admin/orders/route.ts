@@ -4,7 +4,7 @@ import { verifyAdminAccess } from "@/lib/api-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
-  const rateLimit = checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 30, 60000);
+  const rateLimit = await checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 30, 60000);
   if (!rateLimit.allowed) {
     return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
   }
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const rateLimit = checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 20, 60000);
+  const rateLimit = await checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 20, 60000);
   if (!rateLimit.allowed) {
     return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
   }
