@@ -263,4 +263,3 @@ MIT © TechnoFix Solutions
   <br/>
   <a href="docs/DEVELOPER.md">📖 Guía de Desarrollo</a>
 </div>
-# test
