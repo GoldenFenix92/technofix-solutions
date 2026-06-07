@@ -8,7 +8,7 @@
  */
 export function toastApiError(
   t: (key: string, opts?: any) => string,
-  addToast: (message: string, type?: string) => void,
+  addToast: (message: string, type?: "success" | "error" | "warning" | "info") => void,
   err: { error?: string; errorKey?: string; message?: string },
   prefixKey: string,
   type: "error" | "warning" = "error"
