@@ -9,7 +9,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
 import ExternalProductExportCard from "@/components/admin/ExternalProductExportCard";
-import { Plus, Edit, Trash2, Search, RefreshCw, ExternalLink, RotateCcw } from "lucide-react";
+import { Plus, Edit, Trash2, Search, RefreshCw, ExternalLink, Save, ListChecks } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -24,12 +24,9 @@ interface Product {
   original_price?: number;
   image_url?: string;
   external_url: string;
-  sync_url?: string;
   active: boolean;
   store_name?: string;
   store_product_id?: string;
-  last_synced_at?: string | null;
-  sync_enabled?: boolean;
 }
 
 const emptyProduct = {
@@ -42,10 +39,8 @@ const emptyProduct = {
   original_price: 0,
   image_url: "",
   external_url: "",
-  sync_url: "",
   store_name: "other",
   store_product_id: "",
-  sync_enabled: true,
 };
 
 function detectStore(url: string): { store: string; productId: string | null } {
@@ -63,16 +58,6 @@ function detectStore(url: string): { store: string; productId: string | null } {
   return { store: "other", productId: null };
 }
 
-function formatLastSync(dateStr: string | null | undefined, t: (key: string) => string): string {
-  if (!dateStr) return t("never");
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const hours = Math.floor(diff / 3600000);
-  if (hours < 1) return t("never");
-  if (hours < 24) return `${hours}h`;
-  const days = Math.floor(hours / 24);
-  return `${days}d`;
-}
-
 export default function AdminProductosExternos() {
   const t = useTranslations("admin.externalProducts");
   const { addToast } = useToast();
@@ -83,8 +68,12 @@ export default function AdminProductosExternos() {
   const [form, setForm] = useState(emptyProduct);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [loading, setLoading] = useState(false);
-  const [syncingIds, setSyncingIds] = useState<Set<number>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Bulk update state
+  const [bulkMode, setBulkMode] = useState(false);
+  const [bulkEdits, setBulkEdits] = useState<Record<number, { price: number; original_price: number }>>({});
+  const [bulkSaving, setBulkSaving] = useState(false);
 
   const fetchProducts = useCallback(async () => {
     const res = await fetch("/api/admin/external-products");
@@ -97,32 +86,6 @@ export default function AdminProductosExternos() {
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
-
-  const handleSync = async (productId: number) => {
-    setSyncingIds((prev) => new Set(prev).add(productId));
-    try {
-      const res = await fetch("/api/admin/external-products/sync", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: productId }),
-      });
-      if (res.ok) {
-        await fetchProducts();
-        addToast(t("syncSuccess"), "success");
-      } else {
-        const err = await res.json();
-        addToast(`${t("syncError")}: ${err.error || "Desconocido"}`, "error");
-      }
-    } catch {
-      addToast(t("syncError"), "error");
-    } finally {
-      setSyncingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(productId);
-        return next;
-      });
-    }
-  };
 
   const handleSave = async () => {
     setLoading(true);
@@ -181,6 +144,54 @@ export default function AdminProductosExternos() {
     }
   };
 
+  const handleBulkSave = async () => {
+    const entries = Object.entries(bulkEdits);
+    if (entries.length === 0) {
+      setBulkMode(false);
+      return;
+    }
+
+    setBulkSaving(true);
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (const [idStr, edits] of entries) {
+      const id = parseInt(idStr, 10);
+      try {
+        const res = await fetch("/api/admin/external-products", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id,
+            price: Number(edits.price),
+            original_price: edits.original_price ? Number(edits.original_price) : undefined,
+          }),
+        });
+
+        if (res.ok) {
+          successCount++;
+        } else {
+          errorCount++;
+        }
+      } catch {
+        errorCount++;
+      }
+    }
+
+    await fetchProducts();
+    setBulkSaving(false);
+    setBulkEdits({});
+    setBulkMode(false);
+
+    if (errorCount === 0) {
+      addToast(t("bulkSuccess"), "success");
+    } else if (successCount > 0) {
+      addToast(`${successCount} actualizados, ${errorCount} fallaron`, "warning");
+    } else {
+      addToast(t("bulkError"), "error");
+    }
+  };
+
   const openForm = (product?: Product) => {
     if (product) {
       setEditingProduct(product);
@@ -194,10 +205,8 @@ export default function AdminProductosExternos() {
         original_price: product.original_price || 0,
         image_url: product.image_url || "",
         external_url: product.external_url,
-        sync_url: product.sync_url || "",
         store_name: product.store_name || "other",
         store_product_id: product.store_product_id || "",
-        sync_enabled: product.sync_enabled ?? true,
       });
     } else {
       setEditingProduct(null);
@@ -226,16 +235,6 @@ export default function AdminProductosExternos() {
       return;
     }
 
-    if (name === "sync_url") {
-      const detected = detectStore(value);
-      setForm((prev) => ({
-        ...prev,
-        sync_url: value,
-        store_product_id: detected.productId || prev.store_product_id,
-      }));
-      return;
-    }
-
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -246,12 +245,42 @@ export default function AdminProductosExternos() {
     setForm((prev) => ({ ...prev, image_url: url }));
   };
 
+  const handleBulkPriceChange = (id: number, field: "price" | "original_price", value: string) => {
+    const numValue = value === "" ? 0 : parseFloat(value) || 0;
+    setBulkEdits((prev) => {
+      const current = prev[id] || {
+        price: products.find((p) => p.id === id)?.price ?? 0,
+        original_price: products.find((p) => p.id === id)?.original_price ?? 0,
+      };
+      return {
+        ...prev,
+        [id]: { ...current, [field]: numValue },
+      };
+    });
+  };
+
+  const enterBulkMode = () => {
+    setBulkEdits({});
+    setBulkMode(true);
+  };
+
+  const exitBulkMode = () => {
+    setBulkEdits({});
+    setBulkMode(false);
+  };
+
   const filteredProducts = products.filter(
     (product) =>
       product.name_es.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.slug.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const getBulkValue = (product: Product, field: "price" | "original_price"): number => {
+    const edit = bulkEdits[product.id];
+    if (edit) return edit[field];
+    return field === "price" ? product.price : (product.original_price ?? 0);
+  };
 
   return (
     <div className="space-y-6">
@@ -266,25 +295,41 @@ export default function AdminProductosExternos() {
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => openForm()} className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer text-sm">
-            <Plus size={18} />
-            {t("newProduct")}
-          </button>
+          {!bulkMode && (
+            <>
+              <button
+                onClick={enterBulkMode}
+                className="flex items-center gap-2 px-4 py-2 bg-accent-cyan text-bg-primary font-semibold rounded-xl hover:shadow-neon-cyan transition-all cursor-pointer text-sm"
+              >
+                <ListChecks size={18} />
+                {t("bulkUpdate")}
+              </button>
+              <button
+                onClick={() => openForm()}
+                className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer text-sm"
+              >
+                <Plus size={18} />
+                {t("newProduct")}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="relative">
-        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-text-secondary">
-          <Search size={18} />
-        </span>
-        <input
-          type="text"
-          placeholder={t("search")}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-bg-secondary border border-border-subtle rounded-xl text-text-primary text-sm focus:border-accent-mint focus:outline-none transition-all placeholder:text-text-secondary/50"
-        />
-      </div>
+      {!bulkMode && (
+        <div className="relative">
+          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-text-secondary">
+            <Search size={18} />
+          </span>
+          <input
+            type="text"
+            placeholder={t("search")}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-bg-secondary border border-border-subtle rounded-xl text-text-primary text-sm focus:border-accent-mint focus:outline-none transition-all placeholder:text-text-secondary/50"
+          />
+        </div>
+      )}
 
       <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden">
         <div className="overflow-x-auto">
@@ -294,16 +339,18 @@ export default function AdminProductosExternos() {
                 <th className="text-left p-3">{t("image")}</th>
                 <th className="text-left p-3">{t("name")}</th>
                 <th className="text-left p-3">{t("price")}</th>
+                {bulkMode && <th className="text-left p-3">{t("originalPrice")}</th>}
                 <th className="text-left p-3">{t("storeName")}</th>
-                <th className="text-left p-3">{t("lastSync")}</th>
-                <th className="text-left p-3">{t("status")}</th>
+                {!bulkMode && <th className="text-left p-3">{t("status")}</th>}
                 <th className="text-left p-3">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-text-secondary">{t("noResults")}</td>
+                  <td colSpan={bulkMode ? 6 : 5} className="p-8 text-center text-text-secondary">
+                    {t("noResults")}
+                  </td>
                 </tr>
               ) : (
                 filteredProducts.map((product) => (
@@ -324,47 +371,99 @@ export default function AdminProductosExternos() {
                       <div className="text-xs text-text-secondary/60">{product.name_en}</div>
                       <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
                     </td>
-                    <td className="p-3 text-text-primary font-bold">
-                      ${product.price}
-                      {product.external_url && (
-                        <a href={product.external_url} target="_blank" rel="noopener noreferrer" className="ml-2 text-accent-cyan inline-flex items-center gap-1 text-xs">
-                          <ExternalLink size={12} />
-                        </a>
-                      )}
-                    </td>
                     <td className="p-3">
-                      {product.store_name === "mercadolibre" ? (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-medium">{t("storeMercadolibre")}</span>
-                      ) : product.store_name === "amazon" ? (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-500 font-medium">{t("storeAmazon")}</span>
+                      {bulkMode ? (
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={getBulkValue(product, "price")}
+                          onChange={(e) => handleBulkPriceChange(product.id, "price", e.target.value)}
+                          className="w-32 px-2 py-1.5 bg-bg-primary border border-border-subtle rounded-lg text-text-primary text-sm focus:border-accent-cyan focus:outline-none transition-all"
+                        />
                       ) : (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-500/10 text-text-secondary font-medium">{t("storeOther")}</span>
+                        <span className="text-text-primary font-bold">
+                          ${product.price}
+                          {product.external_url && (
+                            <a
+                              href={product.external_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ml-2 text-accent-cyan inline-flex items-center gap-1 text-xs"
+                              title={t("openLink")}
+                            >
+                              <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </span>
                       )}
                     </td>
-                    <td className="p-3 text-xs text-text-secondary font-mono">
-                      {formatLastSync(product.last_synced_at, t)}
-                    </td>
-                    <td className="p-3"><StatusBadge active={product.active} /></td>
+                    {bulkMode && (
+                      <td className="p-3">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={getBulkValue(product, "original_price")}
+                          onChange={(e) => handleBulkPriceChange(product.id, "original_price", e.target.value)}
+                          className="w-32 px-2 py-1.5 bg-bg-primary border border-border-subtle rounded-lg text-text-primary text-sm focus:border-accent-cyan focus:outline-none transition-all"
+                          placeholder="0"
+                        />
+                      </td>
+                    )}
                     <td className="p-3">
-                      <div className="flex gap-2 items-center">
-                        <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
-                          <Edit size={16} className="text-accent-cyan" />
-                        </button>
-                        <ExternalProductExportCard product={product} />
-                        {product.store_name === "mercadolibre" && (
-                          <button
-                            onClick={() => handleSync(product.id)}
-                            disabled={syncingIds.has(product.id)}
-                            className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer disabled:opacity-40"
-                            title={t("syncNow")}
-                          >
-                            <RotateCcw size={16} className={`text-accent-mint ${syncingIds.has(product.id) ? "animate-spin" : ""}`} />
-                          </button>
-                        )}
-                        <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                      {bulkMode ? (
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-medium">
+                            {product.store_name === "mercadolibre"
+                              ? t("storeMercadolibre")
+                              : product.store_name === "amazon"
+                                ? t("storeAmazon")
+                                : t("storeOther")}
+                          </span>
+                          {product.external_url && (
+                            <a
+                              href={product.external_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
+                              title={t("openLink")}
+                            >
+                              <ExternalLink size={14} className="text-accent-cyan" />
+                            </a>
+                          )}
+                        </div>
+                      ) : (
+                        product.store_name === "mercadolibre" ? (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-medium">{t("storeMercadolibre")}</span>
+                        ) : product.store_name === "amazon" ? (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-500 font-medium">{t("storeAmazon")}</span>
+                        ) : (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-gray-500/10 text-text-secondary font-medium">{t("storeOther")}</span>
+                        )
+                      )}
+                    </td>
+                    {!bulkMode && (
+                      <td className="p-3"><StatusBadge active={product.active} /></td>
+                    )}
+                    <td className="p-3">
+                      {bulkMode ? (
+                        <button
+                          onClick={() => setDeleteTarget(product)}
+                          className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer"
+                          title={t("delete")}
+                        >
                           <Trash2 size={16} className="text-error" />
                         </button>
-                      </div>
+                      ) : (
+                        <div className="flex gap-2 items-center">
+                          <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                            <Edit size={16} className="text-accent-cyan" />
+                          </button>
+                          <ExternalProductExportCard product={product} />
+                          <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                            <Trash2 size={16} className="text-error" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -372,6 +471,30 @@ export default function AdminProductosExternos() {
             </tbody>
           </table>
         </div>
+
+        {bulkMode && (
+          <div className="flex justify-end gap-3 p-4 border-t border-border-subtle">
+            <button
+              onClick={exitBulkMode}
+              disabled={bulkSaving}
+              className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {t("bulkCancel")}
+            </button>
+            <button
+              onClick={handleBulkSave}
+              disabled={bulkSaving || Object.keys(bulkEdits).length === 0}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-cyan text-bg-primary font-semibold hover:shadow-neon-cyan transition-all disabled:opacity-50 text-sm cursor-pointer"
+            >
+              <Save size={16} />
+              {bulkSaving ? (
+                <span className="animate-pulse">{t("saving")}</span>
+              ) : (
+                t("bulkSave")
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       <Modal isOpen={showForm} onClose={closeForm} title={editingProduct ? t("editProduct") : t("newProductTitle")} size="lg">
@@ -408,36 +531,21 @@ export default function AdminProductosExternos() {
               placeholder={t("storeProductIdHelp")}
             />
             <div className="flex items-end pb-2.5">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="sync_enabled"
-                  checked={form.sync_enabled}
-                  onChange={handleChange}
-                  className="w-4 h-4 rounded border-border-subtle bg-bg-primary text-accent-mint focus:ring-accent-mint"
-                />
-                <span className="text-sm text-text-secondary">{t("syncEnabled")}</span>
-              </label>
+              <a
+                href={form.external_url || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-border-subtle bg-bg-primary text-text-secondary hover:text-accent-cyan hover:border-accent-cyan transition-all text-sm cursor-pointer"
+              >
+                <ExternalLink size={16} />
+                <span>{t("openLink")}</span>
+              </a>
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs text-text-secondary">
             <ExternalLink size={14} />
             <span>{t("externalUrlPlaceholder")}</span>
           </div>
-
-          {form.store_name === "mercadolibre" && (
-            <div className="space-y-2">
-              <FormField
-                label={t("syncUrlField")}
-                name="sync_url"
-                type="url"
-                value={form.sync_url}
-                onChange={handleChange}
-                placeholder="https://www.mercadolibre.com.mx/p/MLM..."
-              />
-              <p className="text-[10px] text-text-secondary/60">{t("syncUrlHelp")}</p>
-            </div>
-          )}
           <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label={t("descriptionEs")} name="description_es" value={form.description_es || ""} onChange={handleChange} type="textarea" placeholder={t("placeholderDescriptionEs")} />

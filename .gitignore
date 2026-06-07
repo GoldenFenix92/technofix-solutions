@@ -67,3 +67,6 @@ skills-lock.json
 opencode.json
 .opencode/
 .mcp.json
+
+# archivos temporales de sesión
+tmp/

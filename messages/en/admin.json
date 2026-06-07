@@ -242,16 +242,12 @@
     "storeOther": "Other",
     "storeProductId": "Store product ID",
     "storeProductIdHelp": "Auto-extracted from the URL",
-    "syncEnabled": "Auto sync",
-    "lastSync": "Last sync",
-    "never": "Never",
-    "syncNow": "Sync now",
-    "syncing": "Syncing...",
-    "syncSuccess": "Price updated successfully",
-    "syncError": "Error syncing price",
-    "syncNotAvailable": "Not available for this store",
-    "syncUrlField": "Sync URL",
-    "syncUrlHelp": "Real product URL on Mercado Libre. Used to scrape price automatically. Does not affect the affiliate link."
+    "bulkUpdate": "Bulk update",
+    "bulkSave": "Save all changes",
+    "bulkCancel": "Cancel",
+    "bulkSuccess": "Prices updated successfully",
+    "bulkError": "Error updating prices",
+    "openLink": "Open in new tab"
   },
   "coupons": {
     "title": "Coupons",

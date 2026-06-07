@@ -242,16 +242,12 @@
     "storeOther": "Otra",
     "storeProductId": "ID del producto en la tienda",
     "storeProductIdHelp": "Se extrae automáticamente de la URL",
-    "syncEnabled": "Sincronización automática",
-    "lastSync": "Última sincronización",
-    "never": "Nunca",
-    "syncNow": "Sincronizar",
-    "syncing": "Sincronizando...",
-    "syncSuccess": "Precio actualizado correctamente",
-    "syncError": "Error al sincronizar precio",
-    "syncNotAvailable": "No disponible para esta tienda",
-    "syncUrlField": "URL para sincronizar precio",
-    "syncUrlHelp": "URL real del producto en Mercado Libre. Se usa para raspar el precio automáticamente. No afecta el link de afiliado."
+    "bulkUpdate": "Actualización masiva",
+    "bulkSave": "Guardar todos los cambios",
+    "bulkCancel": "Cancelar",
+    "bulkSuccess": "Precios actualizados correctamente",
+    "bulkError": "Error al actualizar precios",
+    "openLink": "Abrir en nueva pestaña"
   },
   "coupons": {
     "title": "Cupones",
