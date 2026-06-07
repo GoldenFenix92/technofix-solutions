@@ -43,7 +43,7 @@ interface ReadOnlyQuery {
 export default function AdminBD() {
   const t = useTranslations("admin.database");
   const { addToast } = useToast();
-  const { role, authLoading } = useAuth();
+  const { role, loading: authLoading } = useAuth();
 
   // ----- Protección por clave maestra -----
   const [protectedMode, setProtectedMode] = useState(false);
