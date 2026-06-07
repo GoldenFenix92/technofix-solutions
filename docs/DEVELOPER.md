@@ -150,7 +150,7 @@ src/
 │   │       ├── page.tsx                    # Server component (valida sesión)
 │   │       └── PerfilClient.tsx            # Formulario de perfil + avatar
 │   │
-│   ├── api/                                # --- 37 ENDPOINTS API ---
+│   ├── api/                                # --- 35 ENDPOINTS API ---
 │   │   ├── admin/                          # Endpoints protegidos (admin)
 │   │   │   ├── appointments/route.ts       # CRUD slots de citas
 │   │   │   ├── appointments/delete/route.ts# Eliminación de slots
@@ -262,7 +262,8 @@ src/
 │   │   ├── server.ts                       # Server client (createServerClient + cookies)
 │   │   └── service.ts                      # Service client (bypass RLS, solo API routes)
 │   ├── api-auth.ts                         # verifyAdminAccess + CSRF + rate limit
-│   ├── api-error.ts                        # Error handler seguro (oculta detalles internos)
+│   ├── api-error.ts                        # Error handler seguro (oculta detalles internos, acepta errorKey)
+│   ├── toast-error.ts                      # toastApiError() — traduce errores API vía i18n
 │   ├── formatPrice.ts                      # formatPrice() y formatPriceValue()
 │   ├── notifications.ts                    # generateTicketText, WhatsApp/Email links
 │   └── rate-limit.ts                       # Rate limiter vía RPC Supabase
@@ -278,7 +279,7 @@ src/
 ### Archivos Raíz del Proyecto
 
 | Archivo | Propósito |
-|---|---|
+|---|---|---|
 | `supabase/schema.sql` | Esquema completo (tablas, RLS, RPC, triggers, vistas) |
 | `supabase/seed_data.sql` | Datos de demostración (12 productos, 3 cupones, 2 paquetes, 30 días de citas) |
 | `supabase/clean_db.sql` | Limpieza completa de datos con reset de secuencias |
@@ -286,6 +287,7 @@ src/
 | `scripts/reset-debug-db.cjs` | Script automatizado: vacía + repuebla vía REST API |
 | `.env.example` | Plantilla de variables de entorno |
 | `eslint.config.mjs` | Flat config de ESLint |
+| `vercel.json` | Configuración de GitHub integration (allowed branches, auto-cancel) |
 ```
 
 ---
@@ -870,7 +872,20 @@ interface CartState {
 
 ### 3. ToastContext (`ToastContext.tsx`)
 
-Sistema de notificaciones toast con tipos: `success`, `error`, `info`.
+Sistema de notificaciones toast con tipos: `success`, `error`, `warning`, `info`.
+
+**Bilingual Toast Pattern:**
+Las API routes devuelven un `errorKey` opcional junto al `error` en español:
+```json
+{ "error": "Error al guardar", "errorKey": "admin.errors.saveError" }
+```
+En el cliente se usa `toastApiError()` de `@/lib/toast-error`:
+```typescript
+import { toastApiError } from "@/lib/toast-error";
+toastApiError(t, addToast, err, "admin.errors.saveError", "error");
+// Muestra: "Error al guardar: [mensaje traducido]"
+```
+El helper prioriza `errorKey` con `t()`; si la key no existe en el locale activo, cae al `error` original. Compatible con clientes que no usan el patrón (ignoran el campo extra).
 
 ### 4. ThemeContext (`ThemeContext.tsx`)
 
@@ -1220,10 +1235,11 @@ formatPrice(1250)      // → "$1,250.00 MXN"
 formatPriceValue(1250) // → "$1,250.00"
 ```
 
-### 4. Enlaces i18n
+### 4. Enlaces y Navegación i18n
 ```typescript
-import { Link } from "@/i18n/routing";  // No de next/link
+import { Link, useRouter, usePathname } from "@/i18n/routing";  // No de next/link ni next/navigation
 <Link href="/terminos">Términos</Link>
+router.push("/admin/servicios", { locale: "en" }); // Usar opción locale, nunca prefijo en string
 ```
 
 ### 5. RLS en Base de Datos
@@ -1252,10 +1268,28 @@ Commits descriptivos en español.
 ### 10. Footer
 Solo copyright + términos + privacidad + contacto. Sin logo ni enlaces duplicados del navbar.
 
+### 11. Toast de Errores Bilingües
+Las API routes que devuelven errores deben incluir `errorKey` para que el cliente traduzca:
+```typescript
+// API route
+return NextResponse.json({ error: "Error al guardar", errorKey: "admin.errors.saveError" }, { status: 400 });
+
+// Cliente
+import { toastApiError } from "@/lib/toast-error";
+toastApiError(t, addToast, data, "admin.database.generatingError", "error");
+```
+- Las keys de error se definen en `messages/{es,en}/admin.json` bajo `errors.*`
+- El helper `toastApiError()` resuelve: `errorKey` → `t(key)` → fallback a `error` crudo
+
+### 12. Rama de Producción
+- `main` → deploys de preview en Vercel
+- `production` → despliegue a producción real
+- Configurado en `vercel.json` + Vercel Dashboard → Settings → Git → Production Branch
+
 ---
 
 <div align="center">
-  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong> • v2.0</sub>
+  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong> • v2.1</sub>
   <br/>
   <sub>Documentación generada a partir del análisis completo del código fuente.</sub>
 </div>

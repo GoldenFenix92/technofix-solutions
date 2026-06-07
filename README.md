@@ -56,7 +56,7 @@
 ### 🖼️ Diseño y UX
 - **Tema cyberpunk** con modo claro/oscuro, efectos neón (verde menta, cyan, magenta) y glassmorphism
 - **Completamente responsive** — móvil, tablet y escritorio
-- **Internacionalización (i18n)** — Español e inglés con 26 namespaces modulares
+- **Internacionalización (i18n)** — Español e inglés con 26 namespaces modulares. `Link`, `useRouter` y `usePathname` desde `@/i18n/routing`, nunca de `next/link` o `next/navigation`
 - **Bloqueador de orientación** PortraitGuard para móviles
 - **Soporte remoto TeamViewer** con banner condicional en checkout y PDF
 - **Footer minimalista** con solo copyright, términos, privacidad y contacto
@@ -175,12 +175,23 @@ WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
 ## 📜 Scripts Disponibles
 
 | Comando | Descripción |
-|---|---|
+|---|---|---|
 | `npm run dev` | Servidor de desarrollo con Turbopack |
 | `npm run build` | Compilación para producción |
 | `npm run start` | Servidor de producción (requiere `build` previo) |
 | `npm run lint` | ESLint (flat config) |
 | `npm run analyze` | `ANALYZE=true next build` (análisis de bundles) |
+
+## 🚢 Despliegue en Vercel
+
+El proyecto usa **Vercel** con el siguiente flujo:
+
+- **`main`** → deploys de **preview** con URL tipo `web-technofix-xxxxx.vercel.app`
+- **`production`** → **producción real** (`technofixsolutions.mx`)
+
+Configurado via:
+- `vercel.json` — GitHub integration (allowed branches, auto-cancel)
+- **Vercel Dashboard → Settings → Git → Production Branch** = `production`
 
 ---
 
@@ -205,14 +216,14 @@ src/
 │   │   │   └── reset-password/      # Nueva contraseña
 │   │   ├── admin/              # Panel de administración (13 rutas)
 │   │   └── perfil/             # Perfil de usuario
-│   ├── api/                    # 37 endpoints API
+│   ├── api/                    # 35 endpoints API
 │   └── auth/                   # Callback Google OAuth
 ├── components/                 # 32 componentes UI reutilizables
 │   └── admin/                  # 9 componentes administrativos
 ├── context/                    # AuthContext, ThemeContext, ToastContext
 ├── hooks/                      # useFavorites
 ├── i18n/                       # Configuración next-intl
-├── lib/                        # Utilidades y clientes Supabase
+├── lib/                        # Utilidades, clientes Supabase y helpers (api-error, toast-error, formatPrice)
 ├── messages/                   # 26 namespaces × 2 idiomas = 52 archivos
 ├── proxy.ts                    # Middleware (i18n + auth guard)
 └── store/                      # Zustand (carrito de compras)
