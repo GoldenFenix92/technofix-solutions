@@ -295,7 +295,6 @@ Estado: ${updatedOrder.status}
               </div>
               <AppointmentPicker
                 initialDate={selectedOrder.appointment_date}
-                initialTime={selectedOrder.appointment_time}
                 selectedSlotId={newSlotId}
                 onSelect={(slotId, date, time) => {
                   setNewSlotId(slotId);
