@@ -73,3 +73,4 @@ tmp/
 
 # Supabase temp files (generados por `supabase link`, `supabase db pull`, etc.)
 supabase/.temp/
+.env*
