@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { toPng } from "html-to-image";
+import { useTranslations } from "next-intl";
 import Modal from "./Modal";
 import { ImageDown, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
@@ -49,6 +50,7 @@ export default function ProductExportCard({ product }: { product: Product }) {
   const [qrDataUrl, setQrDataUrl] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const { addToast } = useToast();
+  const t = useTranslations("admin.errors");
 
   const locale = "es";
   const name = (product as any)[`name_${locale}`] || product.name_es;
@@ -82,9 +84,9 @@ export default function ProductExportCard({ product }: { product: Product }) {
       link.download = `${product.slug}-${format === "9:16" ? "vertical" : "horizontal"}.png`;
       link.href = dataUrl;
       link.click();
-      addToast("Imagen exportada con éxito", "success");
+      addToast(t("exportImageSuccess"), "success");
     } catch {
-      addToast("Error al exportar la imagen", "error");
+      addToast(t("exportImageError"), "error");
     } finally {
       setExporting(false);
     }

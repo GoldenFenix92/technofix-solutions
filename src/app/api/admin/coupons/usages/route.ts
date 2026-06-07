@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     .eq("coupon_id", couponId)
     .order("created_at", { ascending: false });
 
-  if (error) return apiError(error, "AdminCouponUsages GET");
+  if (error) return apiError(error, "AdminCouponUsages GET", 500, "admin.errors.internalServerError");
 
   if (!data || data.length === 0) return NextResponse.json([]);
 
@@ -62,7 +62,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   if (!usage_id && (!user_id || !coupon_id)) {
-    return NextResponse.json({ error: "usage_id o (user_id + coupon_id) requerido" }, { status: 400 });
+    return NextResponse.json({ error: "usage_id o (user_id + coupon_id) requerido", errorKey: "admin.errors.missingUsageParams" }, { status: 400 });
   }
 
   let query = supabase.from("coupon_usages").delete();
@@ -73,7 +73,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   const { error } = await query;
-  if (error) return apiError(error, "AdminCouponUsages DELETE");
+  if (error) return apiError(error, "AdminCouponUsages DELETE", 500, "admin.errors.internalServerError");
 
   if (targetCouponId) {
     const { count } = await supabase

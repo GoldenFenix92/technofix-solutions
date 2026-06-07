@@ -7,6 +7,7 @@ import FormField from "@/components/admin/FormField";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import { RefreshCw, User, Plus, Edit, Trash2, KeyRound } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { toastApiError } from "@/lib/toast-error";
 
 interface UserProfile {
   id: string;
@@ -35,6 +36,7 @@ function generateRandomPassword(length = 12): string {
 
 export default function AdminUsuarios() {
   const t = useTranslations("admin.users");
+  const tr = useTranslations();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -58,10 +60,10 @@ export default function AdminUsuarios() {
       const data = await res.json();
       setUsers(data);
     } else {
-      addToast("Error al cargar usuarios", "error");
+      addToast(tr("admin.errors.loadError"), "error");
     }
     setLoading(false);
-  }, [addToast]);
+  }, [addToast, tr]);
 
   useEffect(() => {
     fetchUsers();
@@ -82,12 +84,12 @@ export default function AdminUsuarios() {
     });
 
     if (res.ok) {
-      addToast(editingUser ? "Usuario actualizado" : "Usuario creado", "success");
+      addToast(editingUser ? tr("admin.errors.userUpdated") : tr("admin.errors.userCreated"), "success");
       fetchUsers();
       closeForm();
     } else {
       const err = await res.json();
-      addToast(err.error || "Error al guardar usuario", "error");
+      toastApiError(tr, addToast, err, "admin.errors.saveError", "error");
     }
     setSaving(false);
   };
@@ -100,23 +102,23 @@ export default function AdminUsuarios() {
       body: JSON.stringify({ id: deleteTarget.id }),
     });
     if (res.ok) {
-      addToast("Usuario eliminado", "info");
+      addToast(tr("admin.errors.userDeleted"), "info");
       fetchUsers();
       setDeleteTarget(null);
     } else {
       const err = await res.json();
-      addToast(err.error || "Error al eliminar", "error");
+      toastApiError(tr, addToast, err, "admin.errors.deleteError", "error");
     }
   };
 
   const handleResetPassword = async () => {
     if (!resetTarget || !newPassword) return;
     if (newPassword !== confirmPassword) {
-      addToast("Las contraseñas no coinciden", "error");
+      addToast(tr("admin.errors.passwordMismatch"), "error");
       return;
     }
     if (newPassword.length < 8) {
-      addToast("La contraseña debe tener al menos 8 caracteres", "error");
+      addToast(tr("admin.errors.passwordTooShort"), "error");
       return;
     }
 
@@ -128,14 +130,14 @@ export default function AdminUsuarios() {
     });
 
     if (res.ok) {
-      addToast("Contraseña actualizada correctamente", "success");
+      addToast(tr("admin.errors.passwordUpdated"), "success");
       setShowResetPwd(false);
       setResetTarget(null);
       setNewPassword("");
       setConfirmPassword("");
     } else {
       const err = await res.json();
-      addToast(err.error || "Error al actualizar contraseña", "error");
+      toastApiError(tr, addToast, err, "admin.errors.passwordUpdateError", "error");
     }
     setResetting(false);
   };

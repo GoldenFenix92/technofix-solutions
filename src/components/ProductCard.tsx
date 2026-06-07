@@ -27,6 +27,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const t = useTranslations("common");
   const pTrans = useTranslations("product");
+  const tr = useTranslations();
   const locale = useLocale();
   const router = useRouter();
   const { addItem } = useCartStore();
@@ -56,12 +57,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     e.stopPropagation();
 
     if (product.has_variations) {
-      addToast(
-        locale === "en"
-          ? "This product has multiple variations. Please select one below."
-          : "Este producto cuenta con múltiples variaciones. Por favor selecciona una a continuación.",
-        "info"
-      );
+      addToast(tr("admin.errors.multipleVariations"), "info");
       router.push(`/servicios/${product.slug}`);
       return;
     }
@@ -74,7 +70,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       quantity: 1,
       image_url: product.image_url || undefined,
     });
-    addToast(`"${productName}" ${t("addToCart")}`, "success");
+    addToast(tr("admin.errors.productAddedToCart"), "success");
   };
 
   return (

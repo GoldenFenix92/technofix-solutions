@@ -38,6 +38,7 @@ interface Bundle {
 
 export default function BundleCard({ bundle }: { bundle: Bundle }) {
   const tb = useTranslations("bundle");
+  const tr = useTranslations();
   const locale = useLocale();
   const { addToast } = useToast();
   const { addItem } = useCartStore();
@@ -62,12 +63,7 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
       image_url: bundle.image_url || undefined,
       isBundle: true,
     });
-    addToast(
-      locale === "en"
-        ? `Bundle "${bundleName}" added to cart!`
-        : `¡Paquete "${bundleName}" agregado al carrito!`,
-      "success"
-    );
+    addToast(tr("admin.errors.bundleAddedToCart"), "success");
   };
 
   return (

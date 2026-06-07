@@ -11,16 +11,16 @@ export async function POST(request: NextRequest) {
   const { tables, type } = await request.json();
 
   if (!tables || !Array.isArray(tables) || tables.length === 0 || !type) {
-    return NextResponse.json({ error: "Se requiere un array de tablas y tipo (ddl/dml)" }, { status: 400 });
+    return NextResponse.json({ error: "Se requiere un array de tablas y tipo (ddl/dml)", errorKey: "admin.errors.missingTables" }, { status: 400 });
   }
 
   if (type !== "ddl" && type !== "dml") {
-    return NextResponse.json({ error: "Tipo inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Tipo inválido", errorKey: "admin.errors.invalidExportType" }, { status: 400 });
   }
 
   // Validar nombres de tablas para prevenir inyección SQL
   if (!tables.every((table) => typeof table === "string" && /^[a-zA-Z0-9_]+$/.test(table))) {
-    return NextResponse.json({ error: "Nombres de tabla no permitidos" }, { status: 400 });
+    return NextResponse.json({ error: "Nombres de tabla no permitidos", errorKey: "admin.errors.invalidTableNames" }, { status: 400 });
   }
 
   let fullScript = "";
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       const { data: columns, error } = await supabase.rpc("execute_sql", { sql_query: ddlQuery });
 
       if (error) {
-        return apiError(error, "AdminDBExport DDL");
+        return apiError(error, "AdminDBExport DDL", 500, "admin.errors.internalServerError");
       }
 
       const cols = Array.isArray(columns) ? columns : [];
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       const { data: rows, error } = await supabase.rpc("execute_sql", { sql_query: dmlQuery });
 
       if (error) {
-        return apiError(error, "AdminDBExport DML");
+        return apiError(error, "AdminDBExport DML", 500, "admin.errors.internalServerError");
       }
 
       const records = Array.isArray(rows) ? rows : [];

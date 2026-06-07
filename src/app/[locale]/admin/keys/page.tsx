@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
+import { toastApiError } from "@/lib/toast-error";
 import { Key, Plus, Trash2, Eye, EyeOff, Copy, Check } from "lucide-react";
 
 const EXPIRATION_OPTIONS = [
@@ -16,6 +17,7 @@ const EXPIRATION_OPTIONS = [
 
 export default function AdminKeys() {
   const t = useTranslations("admin.keys");
+  const tr = useTranslations();
   const { addToast } = useToast();
   const [keys, setKeys] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -58,7 +60,7 @@ export default function AdminKeys() {
     if (data.valid) {
       setAuthenticated(true);
     } else {
-      addToast(t("wrongPassword") || "Contraseña incorrecta", "error");
+      addToast(t("wrongPassword"), "error");
     }
   };
 
@@ -81,7 +83,7 @@ export default function AdminKeys() {
       setRevealTarget(null);
       setRevealPassword("");
     } else {
-      addToast(t("wrongPassword") || "Contraseña incorrecta", "error");
+      addToast(t("wrongPassword"), "error");
     }
   };
 
@@ -109,7 +111,7 @@ export default function AdminKeys() {
       fetchKeys();
     } else {
       const err = await res.json();
-      addToast(err.error || t("errorGenerating"), "error");
+      toastApiError(tr, addToast, err, "admin.keys.errorGenerating", "error");
     }
     setLoading(false);
   };
@@ -118,10 +120,10 @@ export default function AdminKeys() {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKeyId(id);
-      addToast("Key copiada al portapapeles", "success");
+      addToast(tr("admin.errors.keyCopied"), "success");
       setTimeout(() => setCopiedKeyId(null), 2000);
     } catch {
-      addToast("Error al copiar", "error");
+      addToast(tr("admin.errors.copyError"), "error");
     }
   };
 

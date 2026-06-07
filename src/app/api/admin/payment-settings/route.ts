@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     .maybeSingle(); // no lanza error si no existe
 
   if (error) {
-    return apiError(error, "AdminPaymentSettings GET");
+    return apiError(error, "AdminPaymentSettings GET", 500, "admin.errors.internalServerError");
   }
 
   // Si no hay fila, devolvemos los valores por defecto
@@ -47,7 +47,7 @@ export async function PUT(request: NextRequest) {
     .upsert({ id: 1, ...fields }, { onConflict: "id" });
 
   if (error) {
-    return apiError(error, "AdminPaymentSettings PUT");
+    return apiError(error, "AdminPaymentSettings PUT", 500, "admin.errors.internalServerError");
   }
 
   return NextResponse.json({ success: true });

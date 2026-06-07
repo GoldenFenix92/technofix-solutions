@@ -15,6 +15,7 @@ interface Bundle {
 
 export default function AddBundleToCartButton({ bundle }: { bundle: Bundle }) {
   const t = useTranslations("bundle");
+  const tr = useTranslations();
   const { addItem } = useCartStore();
   const { addToast } = useToast();
 
@@ -28,7 +29,7 @@ export default function AddBundleToCartButton({ bundle }: { bundle: Bundle }) {
       image_url: bundle.image_url ?? undefined,
       isBundle: true,
     });
-    addToast(`¡Paquete "${bundle.name_es}" agregado al carrito!`, "success");
+    addToast(tr("admin.errors.bundleAddedToCart"), "success");
   };
 
   return (

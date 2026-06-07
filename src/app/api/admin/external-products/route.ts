@@ -14,10 +14,10 @@ export async function GET(request: NextRequest) {
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) return apiError(error, "AdminExternalProducts GET");
+    if (error) return apiError(error, "AdminExternalProducts GET", 500, "admin.errors.internalServerError");
     return NextResponse.json(data);
   } catch (err: any) {
-    return apiError(err, "AdminExternalProducts GET");
+    return apiError(err, "AdminExternalProducts GET", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -30,10 +30,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     const { data, error } = await supabase.from("external_products").insert(body).select().single();
-    if (error) return apiError(error, "AdminExternalProducts POST");
+    if (error) return apiError(error, "AdminExternalProducts POST", 500, "admin.errors.internalServerError");
     return NextResponse.json(data, { status: 201 });
   } catch (err: any) {
-    return apiError(err, "AdminExternalProducts POST");
+    return apiError(err, "AdminExternalProducts POST", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -54,10 +54,10 @@ export async function PUT(request: NextRequest) {
       .select()
       .single();
 
-    if (error) return apiError(error, "AdminExternalProducts PUT");
+    if (error) return apiError(error, "AdminExternalProducts PUT", 500, "admin.errors.internalServerError");
     return NextResponse.json(data);
   } catch (err: any) {
-    return apiError(err, "AdminExternalProducts PUT");
+    return apiError(err, "AdminExternalProducts PUT", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -69,9 +69,9 @@ export async function DELETE(request: NextRequest) {
     const { id } = await request.json();
     const supabase = createServiceClient();
     const { error } = await supabase.from("external_products").update({ active: false }).eq("id", id);
-    if (error) return apiError(error, "AdminExternalProducts DELETE");
+    if (error) return apiError(error, "AdminExternalProducts DELETE", 500, "admin.errors.internalServerError");
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    return apiError(err, "AdminExternalProducts DELETE");
+    return apiError(err, "AdminExternalProducts DELETE", 500, "admin.errors.internalServerError");
   }
 }

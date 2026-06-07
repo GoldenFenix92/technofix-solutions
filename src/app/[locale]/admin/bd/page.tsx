@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
+import { toastApiError } from "@/lib/toast-error";
 import {
   Database,
   Play,
@@ -42,6 +43,7 @@ interface ReadOnlyQuery {
 
 export default function AdminBD() {
   const t = useTranslations("admin.database");
+  const tr = useTranslations();
   const { addToast } = useToast();
   const { role, loading: authLoading } = useAuth();
 
@@ -279,7 +281,7 @@ export default function AdminBD() {
         body: JSON.stringify({ tables: [...selectedTables], type: exportType }),
       });
       const data = await res.json();
-      if (!res.ok) addToast(data.error || t("generatingError"), "error");
+      if (!res.ok) toastApiError(tr, addToast, data, "admin.database.generatingError", "error");
       else { setExportPreviewScript(data.script); setShowExportPreview(true); addToast(t("exportSuccess"), "success"); }
     } catch { addToast(t("connectionError"), "error"); }
     setExporting(false);
@@ -313,8 +315,8 @@ export default function AdminBD() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) addToast(data.error || t("generatingError"), "error");
-      else { setAdminPreviewScript(data.script); setShowAdminPreview(true); addToast("Script generado correctamente", "success"); }
+      if (!res.ok) toastApiError(tr, addToast, data, "admin.database.generatingError", "error");
+      else { setAdminPreviewScript(data.script); setShowAdminPreview(true); addToast(tr("admin.errors.scriptGenerated"), "success"); }
     } catch { addToast(t("connectionError"), "error"); }
     setGenerating(false);
   };
@@ -330,7 +332,7 @@ export default function AdminBD() {
     URL.revokeObjectURL(url);
   };
 
-  const copyAdminScript = () => { navigator.clipboard.writeText(adminPreviewScript); addToast("Copiado al portapapeles", "success"); };
+  const copyAdminScript = () => { navigator.clipboard.writeText(adminPreviewScript); addToast(tr("admin.errors.copiedToClipboard"), "success"); };
 
   const executeROQuery = async () => {
     const key = selectedROQuery;
@@ -658,7 +660,7 @@ export default function AdminBD() {
     {installSQL && (
       <div className="mt-2">
         <pre className="bg-bg-primary border border-border-subtle rounded-xl p-4 text-text-primary text-xs font-mono max-h-60 overflow-y-auto whitespace-pre-wrap select-all">{installSQL}</pre>
-        <button onClick={() => navigator.clipboard.writeText(installSQL).then(() => addToast("SQL copiado al portapapeles", "success"))}
+        <button onClick={() => navigator.clipboard.writeText(installSQL).then(() => addToast(tr("admin.errors.sqlCopied"), "success"))}
           className="mt-2 px-3 py-1.5 bg-bg-primary border border-border-subtle text-text-primary rounded-lg text-xs font-semibold hover:border-accent-mint transition-all flex items-center gap-1"><Copy size={14} /> Copiar SQL</button>
       </div>
     )}

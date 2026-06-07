@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
       .select("*, bundle_categories(category_id, categories(name_es, name_en))")
       .order("created_at", { ascending: false });
 
-    if (error) return apiError(error, "AdminBundles GET");
+    if (error) return apiError(error, "AdminBundles GET", 500, "admin.errors.internalServerError");
 
     // Obtener items de cada paquete
     const bundlesWithItems = await Promise.all(
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(bundlesWithItems);
   } catch (err: any) {
-    return apiError(err, "AdminBundles GET");
+    return apiError(err, "AdminBundles GET", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       .select()
       .single();
 
-    if (error) return apiError(error, "AdminBundles POST");
+    if (error) return apiError(error, "AdminBundles POST", 500, "admin.errors.internalServerError");
 
     // Guardar items del paquete
     if (items && items.length > 0) {
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
 
       const { error: itemsError } = await supabase.from("bundle_items").insert(bundleItems);
       if (itemsError) {
-        return apiError(itemsError, "AdminBundles POST items");
+        return apiError(itemsError, "AdminBundles POST items", 500, "admin.errors.internalServerError");
       }
     }
 
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(bundle, { status: 201 });
   } catch (err: any) {
-    return apiError(err, "AdminBundles POST");
+    return apiError(err, "AdminBundles POST", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -95,12 +95,12 @@ export async function PUT(request: NextRequest) {
       .update(bundleData)
       .eq("id", id);
 
-    if (error) return apiError(error, "AdminBundles PUT");
+    if (error) return apiError(error, "AdminBundles PUT", 500, "admin.errors.internalServerError");
 
     // Sincronizar items del paquete
     if (items) {
       const { error: deleteError } = await supabase.from("bundle_items").delete().eq("bundle_id", id);
-      if (deleteError) return apiError(deleteError, "AdminBundles PUT delete items");
+      if (deleteError) return apiError(deleteError, "AdminBundles PUT delete items", 500, "admin.errors.internalServerError");
 
       if (items.length > 0) {
         const bundleItems = items.map((item: any) => ({
@@ -109,7 +109,7 @@ export async function PUT(request: NextRequest) {
           quantity: item.quantity,
         }));
         const { error: insertError } = await supabase.from("bundle_items").insert(bundleItems);
-        if (insertError) return apiError(insertError, "AdminBundles PUT insert items");
+        if (insertError) return apiError(insertError, "AdminBundles PUT insert items", 500, "admin.errors.internalServerError");
       }
     }
 
@@ -128,7 +128,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    return apiError(err, "AdminBundles PUT");
+    return apiError(err, "AdminBundles PUT", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -140,9 +140,9 @@ export async function DELETE(request: NextRequest) {
     const { id } = await request.json();
     const supabase = createServiceClient();
     const { error } = await supabase.from("bundles").update({ active: false }).eq("id", id);
-    if (error) return apiError(error, "AdminBundles DELETE");
+    if (error) return apiError(error, "AdminBundles DELETE", 500, "admin.errors.internalServerError");
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    return apiError(err, "AdminBundles DELETE");
+    return apiError(err, "AdminBundles DELETE", 500, "admin.errors.internalServerError");
   }
 }

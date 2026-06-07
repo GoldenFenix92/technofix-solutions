@@ -14,10 +14,10 @@ export async function GET(request: NextRequest) {
       .select("*, product_categories(category_id, categories(name_es, name_en))")
       .order("created_at", { ascending: false });
 
-    if (error) return apiError(error, "AdminProducts GET");
+    if (error) return apiError(error, "AdminProducts GET", 500, "admin.errors.internalServerError");
     return NextResponse.json(data);
   } catch (err: any) {
-    return apiError(err, "AdminProducts GET");
+    return apiError(err, "AdminProducts GET", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     productData.category_id = fallbackCategoryId;
 
     const { data, error } = await supabase.from("products").insert(productData).select().single();
-    if (error) return apiError(error, "AdminProducts POST");
+    if (error) return apiError(error, "AdminProducts POST", 500, "admin.errors.internalServerError");
 
     // Sincronizar categorías en la tabla puente
     if (category_ids && Array.isArray(category_ids) && category_ids.length > 0) {
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(data, { status: 201 });
   } catch (err: any) {
-    return apiError(err, "AdminProducts POST");
+    return apiError(err, "AdminProducts POST", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -77,7 +77,7 @@ export async function PUT(request: NextRequest) {
       .select()
       .single();
 
-    if (error) return apiError(error, "AdminProducts PUT");
+    if (error) return apiError(error, "AdminProducts PUT", 500, "admin.errors.internalServerError");
 
     // Sincronizar categorías en la tabla puente
     if (category_ids && Array.isArray(category_ids)) {
@@ -94,7 +94,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (err: any) {
-    return apiError(err, "AdminProducts PUT");
+    return apiError(err, "AdminProducts PUT", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -106,9 +106,9 @@ export async function DELETE(request: NextRequest) {
     const { id } = await request.json();
     const supabase = createServiceClient();
     const { error } = await supabase.from("products").update({ active: false }).eq("id", id);
-    if (error) return apiError(error, "AdminProducts DELETE");
+    if (error) return apiError(error, "AdminProducts DELETE", 500, "admin.errors.internalServerError");
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    return apiError(err, "AdminProducts DELETE");
+    return apiError(err, "AdminProducts DELETE", 500, "admin.errors.internalServerError");
   }
 }

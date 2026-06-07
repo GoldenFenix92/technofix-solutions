@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     .eq("is_active", true)
     .order("created_at", { ascending: false });
 
-  if (error) return apiError(error, "AdminKeys GET");
+  if (error) return apiError(error, "AdminKeys GET", 500, "admin.errors.internalServerError");
   return NextResponse.json(data);
 }
 
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     .select()
     .single();
 
-  if (error) return apiError(error, "AdminKeys POST");
+  if (error) return apiError(error, "AdminKeys POST", 500, "admin.errors.internalServerError");
 
   return NextResponse.json({ id: data.id, key: plainKey, key_value: plainKey, expires_at: expiresAt }, { status: 201 });
 }
@@ -60,13 +60,13 @@ export async function DELETE(request: NextRequest) {
 
   const supabase = createServiceClient();
   const { id } = await request.json();
-  if (!id) return NextResponse.json({ error: "ID requerido" }, { status: 400 });
+  if (!id) return NextResponse.json({ error: "ID requerido", errorKey: "admin.errors.missingId" }, { status: 400 });
 
   const { error } = await supabase
     .from("admin_keys")
     .update({ is_active: false })
     .eq("id", id);
 
-  if (error) return apiError(error, "AdminKeys DELETE");
+  if (error) return apiError(error, "AdminKeys DELETE", 500, "admin.errors.internalServerError");
   return NextResponse.json({ success: true });
 }

@@ -14,7 +14,7 @@ export async function PUT(
     60000
   );
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+    return NextResponse.json({ error: "Demasiadas peticiones", errorKey: "admin.errors.tooManyRequests" }, { status: 429 });
   }
 
   const { id } = await params;
@@ -25,7 +25,7 @@ export async function PUT(
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    return NextResponse.json({ error: "No autorizado", errorKey: "admin.errors.unauthorized" }, { status: 401 });
   }
 
   const orderId = parseInt(id);
@@ -39,13 +39,13 @@ export async function PUT(
     .single();
 
   if (orderError || !order || order.user_id !== user.id) {
-    return NextResponse.json({ error: "Orden no encontrada" }, { status: 404 });
+    return NextResponse.json({ error: "Orden no encontrada", errorKey: "admin.errors.orderNotFound" }, { status: 404 });
   }
 
   // Solo permitir cambios en estados activos
   if (!["pending", "processing", "shipped"].includes(order.status)) {
     return NextResponse.json(
-      { error: "No se puede modificar una cita finalizada" },
+      { error: "No se puede modificar una cita finalizada", errorKey: "admin.errors.cannotModifyFinalized" },
       { status: 400 }
     );
   }
@@ -75,7 +75,7 @@ export async function PUT(
     .eq("id", orderId);
 
   if (updateError) {
-    return apiError(updateError, "Reschedule PUT");
+    return apiError(updateError, "Reschedule PUT", 500, "admin.errors.internalServerError");
   }
 
   return NextResponse.json({ success: true });

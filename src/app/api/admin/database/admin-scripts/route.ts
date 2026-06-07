@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
   const { action, tables } = await request.json();
 
   if (!action) {
-    return NextResponse.json({ error: "Se requiere una acción" }, { status: 400 });
+    return NextResponse.json({ error: "Se requiere una acción", errorKey: "admin.errors.actionRequired" }, { status: 400 });
   }
 
   let script = "";
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
 
     case "truncate-selected":
       if (!tables || !Array.isArray(tables) || tables.length === 0) {
-        return NextResponse.json({ error: "Selecciona al menos una tabla" }, { status: 400 });
+        return NextResponse.json({ error: "Selecciona al menos una tabla", errorKey: "admin.errors.selectAtLeastOneTable" }, { status: 400 });
       }
       const validTables = tables.filter((t: string) => ALL_TABLES.includes(t));
       if (validTables.length === 0) {
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
         ? SEQUENCE_TABLES.filter((st) => tables.includes(st.table))
         : SEQUENCE_TABLES;
       if (targetTables.length === 0) {
-        return NextResponse.json({ error: "Ninguna tabla válida seleccionada" }, { status: 400 });
+        return NextResponse.json({ error: "Ninguna tabla válida seleccionada", errorKey: "admin.errors.noValidTables" }, { status: 400 });
       }
       script = targetTables.map((st) =>
         `SELECT setval('${st.seq}', COALESCE((SELECT MAX(${st.column}) FROM public.${st.table}), 0));`
@@ -141,13 +141,13 @@ export async function POST(request: NextRequest) {
     case "readonly-query":
       const queryKey = tables as unknown as string;
       if (!queryKey || !READ_ONLY_QUERIES[queryKey]) {
-        return NextResponse.json({ error: "Query no encontrada" }, { status: 400 });
+        return NextResponse.json({ error: "Query no encontrada", errorKey: "admin.errors.queryNotFound" }, { status: 400 });
       }
       script = READ_ONLY_QUERIES[queryKey];
       break;
 
     default:
-      return NextResponse.json({ error: "Acción no válida" }, { status: 400 });
+      return NextResponse.json({ error: "Acción no válida", errorKey: "admin.errors.invalidAction" }, { status: 400 });
   }
 
   return NextResponse.json({ script });

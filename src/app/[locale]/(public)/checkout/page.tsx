@@ -47,6 +47,7 @@ const countryCodes = [
 
 export default function CheckoutPage() {
   const t = useTranslations("checkout");
+  const tr = useTranslations();
   const locale = useLocale();
   const { user, loading: authLoading } = useAuth();
   const { items, getTotal, discount, couponCode, couponId, clearCart } = useCartStore();
@@ -613,7 +614,7 @@ export default function CheckoutPage() {
                 type="button"
                 onClick={() => {
                   clearCart();
-                  addToast("Pedido cancelado", "info");
+                  addToast(tr("admin.errors.orderCancelled"), "info");
                   router.push("/servicios");
                 }}
                 className="w-full mt-6 py-3 border border-error text-error font-medium rounded-xl hover:bg-error/10 transition-all cursor-pointer"

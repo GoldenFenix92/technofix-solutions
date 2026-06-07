@@ -28,6 +28,7 @@ export default function AddToCartSection({ product, selectedVariation }: AddToCa
   const { addItem } = useCartStore();
   const { addToast } = useToast();
   const t = useTranslations("product");
+  const tr = useTranslations();
 
   const handleIncrement = () => {
     if (quantity < product.stock) {
@@ -58,8 +59,8 @@ export default function AddToCartSection({ product, selectedVariation }: AddToCa
       : product.name_es;
     addToast(
       quantity > 1
-        ? `Se agregaron ${quantity} unidades de "${displayName}" al carrito`
-        : `"${displayName}" agregado al carrito`,
+        ? `Se agregaron ${quantity} unidades de "${displayName}" ${tr("admin.errors.productAddedToCart")}`
+        : `"${displayName}" ${tr("admin.errors.productAddedToCart")}`,
       "success"
     );
   };

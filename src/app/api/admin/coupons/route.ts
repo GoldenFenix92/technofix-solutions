@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     .select("*")
     .order("created_at", { ascending: false });
 
-  if (error) return apiError(error, "AdminCoupons GET");
+  if (error) return apiError(error, "AdminCoupons GET", 500, "admin.errors.internalServerError");
   return NextResponse.json(data);
 }
 
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   const supabase = createServiceClient();
   const body = await request.json();
   const { data, error } = await supabase.from("coupons").insert(body).select().single();
-  if (error) return apiError(error, "AdminCoupons POST");
+  if (error) return apiError(error, "AdminCoupons POST", 500, "admin.errors.internalServerError");
   return NextResponse.json(data, { status: 201 });
 }
 
@@ -41,7 +41,7 @@ export async function PUT(request: NextRequest) {
     .eq("id", id)
     .select()
     .single();
-  if (error) return apiError(error, "AdminCoupons PUT");
+  if (error) return apiError(error, "AdminCoupons PUT", 500, "admin.errors.internalServerError");
   return NextResponse.json(data);
 }
 
@@ -52,6 +52,6 @@ export async function DELETE(request: NextRequest) {
   const { id } = await request.json();
   const supabase = createServiceClient();
   const { error } = await supabase.from("coupons").update({ active: false }).eq("id", id);
-  if (error) return apiError(error, "AdminCoupons DELETE");
+  if (error) return apiError(error, "AdminCoupons DELETE", 500, "admin.errors.internalServerError");
   return NextResponse.json({ success: true });
 }

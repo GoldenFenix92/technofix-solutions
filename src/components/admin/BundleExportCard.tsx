@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { toPng } from "html-to-image";
+import { useTranslations } from "next-intl";
 import Modal from "./Modal";
 import { ImageDown, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
@@ -44,6 +45,7 @@ export default function BundleExportCard({ bundle }: { bundle: Bundle }) {
   const [qrDataUrl, setQrDataUrl] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const { addToast } = useToast();
+  const t = useTranslations("admin.errors");
 
   const locale = "es";
   const name = (bundle as any)[`name_${locale}`] || bundle.name_es;
@@ -80,9 +82,9 @@ export default function BundleExportCard({ bundle }: { bundle: Bundle }) {
       link.download = `${bundle.slug}-${format === "9:16" ? "vertical" : "horizontal"}.png`;
       link.href = dataUrl;
       link.click();
-      addToast("Imagen exportada con éxito", "success");
+      addToast(t("exportImageSuccess"), "success");
     } catch {
-      addToast("Error al exportar la imagen", "error");
+      addToast(t("exportImageError"), "error");
     } finally {
       setExporting(false);
     }

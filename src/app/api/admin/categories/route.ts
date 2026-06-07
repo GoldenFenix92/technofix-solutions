@@ -14,10 +14,10 @@ export async function GET(request: NextRequest) {
       .select("*")
       .order("id", { ascending: true });
 
-    if (error) return apiError(error, "AdminCategories GET");
+    if (error) return apiError(error, "AdminCategories GET", 500, "admin.errors.internalServerError");
     return NextResponse.json(data);
   } catch (err: any) {
-    return apiError(err, "AdminCategories GET");
+    return apiError(err, "AdminCategories GET", 500, "admin.errors.internalServerError");
   }
 }
 
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const { name_es, name_en, slug } = body;
 
     if (!name_es || !name_en || !slug) {
-      return NextResponse.json({ error: "Faltan campos" }, { status: 400 });
+      return NextResponse.json({ error: "Faltan campos", errorKey: "admin.errors.missingFields" }, { status: 400 });
     }
 
     const { data, error } = await supabase
@@ -40,9 +40,9 @@ export async function POST(request: NextRequest) {
       .select()
       .single();
 
-    if (error) return apiError(error, "AdminCategories POST");
+    if (error) return apiError(error, "AdminCategories POST", 500, "admin.errors.internalServerError");
     return NextResponse.json(data, { status: 201 });
   } catch (err: any) {
-    return apiError(err, "AdminCategories POST");
+    return apiError(err, "AdminCategories POST", 500, "admin.errors.internalServerError");
   }
 }

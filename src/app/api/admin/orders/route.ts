@@ -7,7 +7,7 @@ import { apiError } from "@/lib/api-error";
 export async function GET(request: NextRequest) {
   const rateLimit = await checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 30, 60000);
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+    return NextResponse.json({ error: "Demasiadas peticiones", errorKey: "admin.errors.tooManyRequests" }, { status: 429 });
   }
 
   const authError = await verifyAdminAccess(request);
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
   const { data: orders, error } = await query;
 
-  if (error) return apiError(error, "AdminOrders GET");
+  if (error) return apiError(error, "AdminOrders GET", 500, "admin.errors.internalServerError");
 
   const enrichedOrders = await Promise.all(
     orders.map(async (order) => {
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const rateLimit = await checkRateLimit(request.headers.get("x-forwarded-for") || "unknown", 20, 60000);
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+    return NextResponse.json({ error: "Demasiadas peticiones", errorKey: "admin.errors.tooManyRequests" }, { status: 429 });
   }
 
   const authError = await verifyAdminAccess(request);
@@ -62,14 +62,14 @@ export async function PUT(request: NextRequest) {
   const { id, status, appointment_date, appointment_time, shipping_address, hidden_by_admin } = body;
 
   if (!id) {
-    return NextResponse.json({ error: "ID de orden requerido" }, { status: 400 });
+    return NextResponse.json({ error: "ID de orden requerido", errorKey: "admin.errors.missingId" }, { status: 400 });
   }
 
   // Solo validar estado si se envió
   if (status) {
     const validStatuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
     if (!validStatuses.includes(status)) {
-      return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
+      return NextResponse.json({ error: "Estado no válido", errorKey: "admin.errors.invalidStatus" }, { status: 400 });
     }
   }
 
@@ -83,7 +83,7 @@ export async function PUT(request: NextRequest) {
   if (hidden_by_admin !== undefined) updateData.hidden_by_admin = hidden_by_admin;
 
   if (Object.keys(updateData).length === 0) {
-    return NextResponse.json({ error: "No hay campos para actualizar" }, { status: 400 });
+    return NextResponse.json({ error: "No hay campos para actualizar", errorKey: "admin.errors.noFieldsToUpdate" }, { status: 400 });
   }
 
   const { error } = await supabase
@@ -91,6 +91,6 @@ export async function PUT(request: NextRequest) {
     .update(updateData)
     .eq("id", id);
 
-  if (error) return apiError(error, "AdminOrders PUT");
+  if (error) return apiError(error, "AdminOrders PUT", 500, "admin.errors.internalServerError");
   return NextResponse.json({ success: true });
 }
