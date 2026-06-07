@@ -6,7 +6,7 @@ import Modal from "./Modal";
 import { ImageDown, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import QRCode from "qrcode";
-import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceValue } from "@/lib/formatPrice";
 
 interface ExternalProduct {
   id: number;
@@ -50,7 +50,7 @@ export default function ExternalProductExportCard({ product }: { product: Extern
     setExporting(true);
     try {
       const dataUrl = await toPng(cardRef.current, {
-        pixelRatio: 2,
+        pixelRatio: 3,
         cacheBust: true,
         skipFonts: true,
       });
@@ -80,7 +80,7 @@ export default function ExternalProductExportCard({ product }: { product: Extern
       </button>
 
       <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Exportar imagen" size="xl" headerExtra={
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
           {(["9:16", "16:9"] as ExportFormat[]).map((f) => (
             <button
               key={f}
@@ -105,7 +105,7 @@ export default function ExternalProductExportCard({ product }: { product: Extern
           </button>
         </div>
       }>
-        <div className="flex justify-center">
+        <div className="flex justify-center overflow-auto max-h-[65vh] w-full">
           <div
             ref={cardRef}
             style={{
@@ -115,6 +115,7 @@ export default function ExternalProductExportCard({ product }: { product: Extern
               backgroundSize: "cover",
               backgroundPosition: "center",
               backgroundRepeat: "no-repeat",
+              flexShrink: 0,
             }}
             className="relative overflow-hidden text-white select-none"
           >
@@ -139,13 +140,14 @@ export default function ExternalProductExportCard({ product }: { product: Extern
                       {name}
                     </h2>
 
-                    <div className="flex items-baseline justify-center gap-2" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+                    <div className="flex items-baseline justify-center gap-2 whitespace-nowrap" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                       <span className="text-[32px] font-black tracking-tight">
-                        {formatPrice(product.price)}
+                        {formatPriceValue(product.price)}
                       </span>
+                      <span className="text-sm font-semibold">MXN</span>
                       {discount > 0 && (
                         <span className="text-sm line-through text-white/40 font-medium">
-                          {formatPrice(product.original_price!)}
+                          {formatPriceValue(product.original_price!)} MXN
                         </span>
                       )}
                     </div>
@@ -191,14 +193,15 @@ export default function ExternalProductExportCard({ product }: { product: Extern
                       {name}
                     </h2>
 
-                    <div className="flex items-center justify-center gap-2 flex-wrap" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+                    <div className="flex items-center justify-center gap-2 flex-wrap whitespace-nowrap" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                       <span className="text-[26px] font-black tracking-tight">
-                        {formatPrice(product.price)}
+                        {formatPriceValue(product.price)}
                       </span>
+                      <span className="text-xs font-semibold">MXN</span>
                       {discount > 0 && (
                         <>
                           <span className="text-sm line-through text-white/40 font-medium">
-                            {formatPrice(product.original_price!)}
+                            {formatPriceValue(product.original_price!)} MXN
                           </span>
                           <span className="px-2.5 py-0.5 rounded-full bg-red-500/30 text-white text-[10px] font-bold border border-white/20 backdrop-blur-sm">
                             -{discount}%

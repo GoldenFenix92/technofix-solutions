@@ -1,7 +1,7 @@
 {
   "title": "Confirm deletion",
   "message": "This action is destructive. Are you sure you want to delete {item}?",
-  "instruction": "To confirm, please type {code} below:",
+  "instruction": "To confirm, please type <code>DELETE</code> below:",
   "label": "Type DELETE to continue",
   "cancel": "Cancel",
   "delete": "Delete"

@@ -36,8 +36,8 @@ export default function DeleteConfirmModal({ isOpen, onClose, onConfirm, itemNam
         </p>
         <p className="text-xs text-error font-semibold uppercase tracking-wider">
           {t.rich("instruction", {
-            code: () => (
-              <span className="font-mono text-xs bg-error/10 px-1.5 py-0.5 rounded border border-error/20 font-bold">DELETE</span>
+            code: (children) => (
+              <span className="font-mono text-xs bg-error/10 px-1.5 py-0.5 rounded border border-error/20 font-bold">{children}</span>
             )
           })}
         </p>

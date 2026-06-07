@@ -1,297 +1,244 @@
 <div align="center">
-  <img src="public/images/logo-dark.svg" alt="TechnoFix Solutions" width="400" />
-  <p><em>Tu tienda cyberpunk de tecnología</em></p>
+  <img src="public/images/logo-dark.svg" alt="TechnoFix Solutions" width="420" />
+  <br/><br/>
+  <p><em>Plataforma de comercio electrónico con estética cyberpunk — servicios técnicos, paquetes promocionales y productos de tiendas externas</em></p>
 
-![Next.js](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![Tailwind](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss)
-![Supabase](https://img.shields.io/badge/Supabase-green?logo=supabase)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)
-
+  <!-- Badges -->
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16.2.6-black?logo=next.js&style=flat" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&style=flat" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?logo=tailwindcss&style=flat" alt="Tailwind CSS v4" />
+    <img src="https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&style=flat" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Zustand-5.0-443E38?logo=react&style=flat" alt="Zustand" />
+    <img src="https://img.shields.io/badge/next--intl-4.12-007BFF?logo=icloud&style=flat" alt="next-intl" />
+    <img src="https://img.shields.io/badge/PDF-@react--pdf-EC1C24?style=flat" alt="PDF Generation" />
+    <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="MIT License" />
+  </p>
 </div>
 
 ---
 
-## 🚀 Características
+## ✨ Características
 
-- 🎨 Diseño cyberpunk con modo claro/oscuro
-- 🌐 Internacionalización completa (español/inglés) con namespaces modulares
-- 🔄 **Productos → Servicios**: El catálogo original de productos fue renombrado a "Servicios" con nuevos componentes `ServiceCard`/`ServiceDetailClient` y rutas `/servicios`
-- 🏪 **Productos Externos**: Nueva sección de productos con enlace a tiendas externas, tabla `external_products`, vista pública en `/productos` y admin CRUD en `/admin/productos-externos`. Cuenta con **sincronización automática de precios** desde Mercado Libre (web scraping con respaldo de API oficial) y separación de URL de afiliado (`external_url`) vs URL de sincronización (`sync_url`).
-- ⭐ **Favoritos**: Sistema de favoritos por usuario autenticado (tabla `favorites` con RLS) integrado en tarjetas de productos externos
-- 📦 **Variaciones de Productos**: Múltiples variaciones bilingües con asignación de precios absolutos independientes y opción de precio base estándar.
-- 🏷️ **Tags de Detalle Administrables**: Etiquetas inferiores de envío, garantía y devolución personalizables individualmente por producto y paquete desde el administrador.
-- 📂 **Multi-Categorías**: Cada producto y paquete puede pertenecer a múltiples categorías simultáneamente mediante tablas puente (`product_categories`, `bundle_categories`), resolviendo conflictos de relaciones múltiples de base de datos de manera robusta.
-- ⏳ **Resiliencia en Carga**: Animaciones de carga fluidas y optimizadas para evitar bucles infinitos en producción (Vercel) ante demoras o errores de conexión de base de datos.
-- 🖼️ **Exportación de Imágenes con QR**: Generación de tarjetas promocionales PNG (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos mediante `html-to-image` + `qrcode`. Las imágenes se optimizan automáticamente a WebP calidad 0.85 con `imageSmoothingQuality: high` y máximo 800px manteniendo la relación de aspecto.
-- 👤 **Perfil del Usuario con Avatar**: Autenticación segura (email + Google) con visualización de avatar en el Navbar. Incluye una interfaz de recorte circular mediante canvas HTML5 y conversión automática a formato **WebP** antes de la subida para ahorrar espacio y mejorar el rendimiento de la base de datos.
-- 🔑 **Reset de Contraseña desde Admin**: Los administradores pueden resetear la contraseña de cualquier usuario desde el panel de usuarios. Genera contraseñas aleatorias seguras (12 caracteres, `crypto.getRandomValues`) o permite ingresar una personalizada. La actualización se realiza mediante `supabase.auth.admin.updateUserById()`.
-- 🖼️ **Imágenes Optimizadas Automáticamente**: Al subir imágenes para productos, paquetes y servicios (componente `ImageUpload`), se redimensionan a máximo 800px manteniendo la relación de aspecto original (sin recortar), con `imageSmoothingQuality: high` para evitar pixelado, y se convierten a WebP calidad 0.85.
-- 🔐 **Campos de Contraseña con Visibilidad**: Todos los campos de contraseña del proyecto incluyen botón ojo 👁️ para mostrar/ocultar, implementado mediante el componente `PasswordInput`
-- 🚫 **Validación de Duplicados**: Verificación automática en tiempo real de números de teléfono y direcciones de correo electrónico duplicadas utilizando una función RPC de base de datos (`check_user_exists`) e índices parciales únicos, protegiendo tanto el registro como la actualización de perfiles.
-- ⚡ **Optimización Supabase Free tier**: Índices específicos en claves foráneas en la base de datos para evitar escaneos de tabla completos, manteniendo un consumo óptimo de CPU en la capa gratuita de Supabase.
-- 🧹 **Consola SQL con Limpieza**: Botones rápidos de "Limpiar" integrados en la consola SQL, previsualización de exportaciones y scripts del panel de base de datos del administrador.
-- 📄 **Generación de Tickets en PDF**: Plantilla premium limpia de alta fidelidad generada en el servidor mediante `@react-pdf/renderer` con tipografía JetBrains Mono y descarga directa. Disponible tanto en la vista del ticket del cliente (`/mis-citas/[id]/ticket`) como en el listado de citas activas del cliente y en el panel de órdenes del administrador. Muestra logo, datos del cliente, detalles del servicio, artículos y totales. Indica automáticamente **"SERVICIO REMOTO"** si el servicio es en línea, o la dirección física completa si es a domicilio. El mismo formato condicional aplica a la notificación de WhatsApp.
-- 🛒 Carrito de compras con soporte para múltiples variantes del mismo producto y cupones de descuento
-- 🏷️ **Página de Promociones con Filtros**: La página `/promociones` muestra todos los productos con descuento (servicios, paquetes y productos externos) con pestañas de filtro: **Todos**, **Servicios**, **Paquetes** y **Productos** (externos).
-- ✅ **Validación Inteligente de Checkout**: El botón de confirmar pedido se habilita solo cuando los campos requeridos están completos: teléfono + fecha/hora (remoto) o dirección completa (domicilio, excepto No. Interior).
-- 📜 **Términos y Condiciones (LFPDPPP)**: Página bilingüe de Aviso de Privacidad conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares de México. Los textos de "Términos y Condiciones" y "Política de Privacidad" son enlaces clicables a `/terminos` en todas las páginas del sitio donde aparecen (login, footer). Se eliminó la mención de facturación al no ser un servicio activo.
-- 🦶 **Footer Minimalista**: Footer global simplificado que muestra únicamente copyright, enlace a Términos de Uso, enlace a Política de Privacidad y correo de contacto. Sin logo redundante ni duplicar enlaces del Navbar. Totalmente bilingüe.
-- 🖥️ **Soporte Remoto TeamViewer**: Banner condicional en checkout con enlace oficial de descarga, visible solo para servicios remotos.
-- 📧 **Verificación de Email Obligatoria**: Bloqueo de inicio de sesión si el correo no ha sido verificado, con invalidación automática de sesión y aviso de confirmación tras el registro.
-- 🔑 **Recuperación de Contraseña**: Flujo completo (`/recuperar-password` → `/reset-password`) con indicador interactivo de fortaleza de contraseña (`PasswordStrength`).
-- 💳 **Métodos de Pago Públicos**: Endpoint público `/api/payment-settings` que carga la configuración de pago sin requerir autenticación administrativa.
-- 💳 **PayPal y Mercado Pago**: Integración de interfaz lista para PayPal y Mercado Pago, editable dinámicamente desde el panel del administrador y disponible en checkout.
-- 🇲🇽 **Moneda Principal MXN**: Estandarización de toda la plataforma a Pesos Mexicanos (MXN) para precios, cupones y cobros. Todos los precios se formatean globalmente con separador de miles (comas) y 2 decimales mediante la utilidad `formatPrice()` en `src/lib/formatPrice.ts`, asegurando consistencia en tarjetas, carrito, checkout, PDFs y panel admin.
-- 📅 Citas con calendario interactivo y persistencia de notificaciones (marcado explícito).
-- 📱 Totalmente responsive (móvil, tablet, escritorio)
-- 🔔 Notificaciones en tiempo real para usuarios con panel CRUD admin (listar, crear, editar, desactivar)
-- 👥 Panel de administración completo con:
-  - 🗄️ **Consola SQL**: Ejecuta consultas SELECT sobre Supabase (requiere función `execute_sql`)
-  - 📋 **Navegador de Tablas**: Explora datos de cualquier tabla con búsqueda por columna y paginación
-  - 📤 **Exportación DDL/DML**: Genera scripts SQL de estructura o datos de tablas seleccionadas
-  - 🔄 **Scripts de Administración**: Genera scripts para truncar, resetear IDs, y poblar datos de prueba
-  - 📊 **Queries de Solo Lectura**: Consultas predefinidas (conteos, órdenes recientes, productos top, etc.) sin necesidad de funciones custom
-  - 🔐 **Protección por Claves Dinámicas**: Acceso al panel de BD protegido por llaves temporales hasheadas
-  - 🖼️ **Auditoría de Almacenamiento**: Escanea los buckets `product-images` y `avatars`, detecta archivos huérfanos y permite eliminarlos de forma segura agrupando por bucket
-- 🔒 Autenticación segura (email + Google)
+### 🛍️ Catálogo y Ventas
+- **Servicios Técnicos** — Catálogo completo de servicios con descripciones detalladas, precios y variaciones (ej: 5GB, 10GB, Ilimitado)
+- **Paquetes Promocionales** — Bundles con múltiples productos, descuento acumulado y etiquetas personalizables
+- **Productos Externos** — Catálogo de productos con enlaces a tiendas externas (Mercado Libre, Amazon). Incluye sincronización automática de precios vía web scraping
+- **Página de Promociones** — Vista unificada de todos los productos con descuento (servicios, paquetes y externos) con filtros por categoría
+- **Multi-Categorías** — Productos y paquetes pueden pertenecer a múltiples categorías simultáneamente mediante tablas puente
+- **Favoritos** — Sistema de favoritos para productos externos con gestión optimista desde la UI
 
+### 🛒 Carrito y Checkout
+- **Carrito persistente** con Zustand + localStorage — soporta múltiples variantes del mismo producto
+- **Cupones de descuento** convalidación por usuario, límites globales, uso máximo por persona y exclusividad
+- **Selección de cita** con calendario interactivo y slots de disponibilidad
+- **Checkout inteligente**: validación condicional de campos según tipo de servicio (remoto vs presencial)
+- **Múltiples métodos de pago**: Transferencia, Efectivo, PayPal y Mercado Pago (configurables desde admin)
 
----
+### 👤 Usuarios y Autenticación
+- **Autenticación segura** con Supabase Auth (email + contraseña y Google OAuth)
+- **Verificación de email obligatoria** con bloqueo de sesión si no está confirmado
+- **Perfil de usuario** con avatar recortable (círculo, WebP automático)
+- **Recuperación de contraseña** con flujo completo y medidor de fortaleza
+- **Notificaciones en tiempo real** con polling cada 30 segundos y campana de notificaciones
 
-## ⚡ Tecnologías
+### 🔧 Panel de Administración
+- **Dashboard** con métricas resumen (productos, órdenes, usuarios, cupones, paquetes, citas)
+- **CRUD completo** de servicios, paquetes, productos externos, cupones, notificaciones y categorías
+- **Gestión de usuarios** con reseteo de contraseña desde el panel
+- **Gestión de órdenes** con cambio de estado, edición, PDF descargable y ocultación
+- **Gestión de citas** con asignación masiva de slots (rango, días laborables, fin de semana)
+- **Panel de Base de Datos** — Consola SQL, navegador de tablas, exportación DDL/DML, scripts de administración y queries predefinidas
+- **Protección por llaves dinámicas** + contraseña maestra opcional (MFA)
+- **Auditoría de almacenamiento** con detección de archivos huérfanos
+- **Exportación de imágenes PNG** promocionales (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos
 
-| Capa         | Stack                                   |
-| ------------ | --------------------------------------- |
-| **Frontend** | Next.js 16, TypeScript, Tailwind CSS v4 |
-| **Backend**  | Supabase (PostgreSQL, Auth, Storage)    |
-| **Estado**   | Zustand                                 |
-| **I18n**     | next-intl                               |
-| **Iconos**   | Lucide React                            |
-| **PDF Gen**  | @react-pdf/renderer                     |
+### 🖼️ Diseño y UX
+- **Tema cyberpunk** con modo claro/oscuro, efectos neón (verde menta, cyan, magenta) y glassmorphism
+- **Completamente responsive** — móvil, tablet y escritorio
+- **Internacionalización (i18n)** — Español e inglés con 26 namespaces modulares
+- **Bloqueador de orientación** PortraitGuard para móviles
+- **Soporte remoto TeamViewer** con banner condicional en checkout y PDF
+- **Footer minimalista** con solo copyright, términos, privacidad y contacto
+
+### 📄 Documentos y PDF
+- **Generación de tickets PDF** con `@react-pdf/renderer`, tipografía JetBrains Mono y detección de servicio remoto
+- **Página de términos y condiciones (LFPDPPP)** conforme a la ley mexicana de protección de datos
+
+### 🔒 Seguridad
+- **Row Level Security (RLS)** en todas las tablas transaccionales
+- **Middleware unificado** con protección de rutas (perfil, checkout, admin)
+- **CSRF** — Validación Origin/Referer en endpoints administrativos
+- **Rate limiting** persistente vía RPC de Supabase (fail-closed en producción, best-effort en desarrollo)
+- **Validación MIME** y límite de tamaño en subida de imágenes
+- **Timing-safe** comparación de contraseña maestra (`crypto.timingSafeEqual`)
+- **Error handling seguro** — `apiError()` oculta detalles internos al cliente
 
 ---
 
-## 📦 Instalación rápida
+## ⚡ Stack Tecnológico
 
-### Requisitos previos
+| Capa | Tecnología |
+|---|---|
+| **Framework** | Next.js 16.2.6 (App Router, Turbopack) |
+| **Lenguaje** | TypeScript 5 |
+| **Estilos** | Tailwind CSS v4.3 + PostCSS |
+| **Base de Datos** | Supabase (PostgreSQL + Auth + Storage) |
+| **Estado** | Zustand 5.0.13 con persistencia localStorage |
+| **i18n** | next-intl 4.12 (26 namespaces, ES/EN) |
+| **Iconos** | Lucide React 16 |
+| **PDF** | @react-pdf/renderer 4.5 |
+| **QR** | qrcode 1.5 + html-to-image 1.11 |
 
+---
+
+## 🚀 Instalación Rápida
+
+### Requisitos
 - [Node.js ≥ 20](https://nodejs.org)
 - Cuenta gratuita en [Supabase](https://supabase.com)
 
-### 1. Clonar el repositorio
-
+### 1. Clonar e instalar
 ```bash
 git clone https://github.com/GoldenFenix92/web-technofix-solutions.git
 cd web-technofix-solutions
-```
-
-### 2. Instalar dependencias
-
-```bash
 npm install
 ```
 
-> [!IMPORTANT]
-> **Error de directiva de ejecución en Windows (PowerShell):**
-> Si al ejecutar `npm` obtienes el error _"cannot be loaded because running scripts is disabled on this system"_, ejecuta este comando en tu terminal de PowerShell para habilitar la ejecución de scripts locales:
->
-> ```powershell
-> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-> ```
->
-> O bien, puedes correr los comandos de npm delegándolos al Símbolo del Sistema (CMD) desde PowerShell:
->
-> ```bash
-> cmd /c npm install
-> ```
-
-### 3. Configurar variables de entorno
-
-Copia el archivo de plantilla y completa tus credenciales de Supabase:
-
+### 2. Configurar variables de entorno
 ```bash
 copy .env.example .env.local
 ```
 
-Abre `.env.local` y completa los siguientes valores:
+Edita `.env.local` con las credenciales de **tu** proyecto Supabase:
 
-| Variable                        | Descripción                                                          |
-| ------------------------------- | -------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | URL de tu proyecto Supabase (ej: `https://your-project.supabase.co`) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anónima de la sección API                              |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Clave secreta administrativa (Service Role)                          |
-| `MASTER_ADMIN_PASSWORD`         | Contraseña maestra para proteger la creación de claves dinámicas     |
+| Variable | Descripción |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL de tu proyecto (Project Settings → API → Project URL) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anónima (Project Settings → API → Anon Key) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave administrativa (⚠️ mantener secreta) |
+| `MASTER_ADMIN_PASSWORD` | Opcional — contraseña maestra para panel admin |
+| `NEXT_PUBLIC_SITE_URL` | URL del sitio (para sitemap/robots, default: `http://localhost:3000`) |
 
-### 4. Crear tu propio proyecto Supabase
-
-Este proyecto necesita una base de datos PostgreSQL. **No uses la base de datos de producción ni de debug del repositorio original**. Crea tu propia instancia:
-
+### 3. Crear tu proyecto Supabase
 1. Ve a [Supabase Dashboard](https://supabase.com/dashboard) → **New Project**
-2. Ponle un nombre único (ej: `technofix-dev-tunombre`)
-3. Elige una región cercana y una contraseña de base de datos segura
-4. Espera a que termine el aprovisionamiento (~2 min)
+2. Nómbralo (ej: `technofix-dev-tunombre`) y elige una región cercana
+3. Espera el aprovisionamiento (~2 min)
+4. Copia las credenciales a `.env.local`
 
-### 5. Configurar variables de entorno
+### 4. Crear las tablas
+Ejecuta el contenido de `supabase/schema.sql` en el **SQL Editor** de tu proyecto Supabase. Esto crea:
+- 17 tablas públicas con RLS, políticas e índices
+- Funciones RPC (`execute_sql`, `check_user_exists`, `increment_rate_limit`, `preserve_role_on_update`)
+- Triggers automáticos (perfil al registrarse, preservación de roles)
+- Vista `table_columns` para el navegador de tablas
 
-Copia el archivo .env.local de ejemplo y complétalo con los datos de **tu** proyecto:
-
+### 5. Poblar datos de prueba
 ```bash
-copy .env.example .env.local
-```
-
-Abre `.env.local` y reemplaza los valores:
-
-| Variable                        | Dónde obtenerla                                                |
-| ------------------------------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Project Settings → API → Project URL                           |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → Anon / Public Key                     |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Project Settings → API → Service Role Key (⚠️ mantener secreta) |
-| `MASTER_ADMIN_PASSWORD`         | Opcional: contraseña maestra para el panel admin                |
-
-> [!IMPORTANT]
-> **Nunca subas `.env.local` al repositorio.** El `.gitignore` ya lo excluye automáticamente. Tampoco compartas tu `SUPABASE_SERVICE_ROLE_KEY` — da acceso administrativo total a tu base de datos.
-
-### 6. Crear las tablas
-
-En tu proyecto de Supabase, ve al **SQL Editor** y ejecuta el contenido de:
-
-```
-supabase/schema.sql
-```
-
-Este script crea todas las tablas, índices, políticas RLS y funciones necesarias.
-
-Para limpiar los datos sin borrar las tablas, usa:
-
-```
-supabase/clean_db.sql
-```
-
-### 7. Poblar datos de prueba (opcional)
-
-Si deseas precargar datos de demostración (categorías, productos, cupones, etc.):
-
-1. Ejecuta el contenido de `supabase/seed_data.sql` en el **SQL Editor**
-2. Crea los usuarios de prueba desde la aplicación (ver sección [Usuarios de prueba](#-usuarios-de-prueba))
-
-También puedes usar el script automatizado:
-
-```bash
-# Requiere .env.local configurado con NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY
+# Opción 1: Script automatizado (requiere .env.local configurado)
 node scripts/reset-debug-db.cjs
+
+# Opción 2: SQL Editor — ejecuta el contenido de supabase/seed_data.sql
 ```
 
-> [!TIP]
-> El script `reset-debug-db.cjs` vacía y repuebla todas las tablas públicas automáticamente usando la API REST de Supabase. Los usuarios deben crearse manualmente desde la app.
-
-### 8. Iniciar el servidor de desarrollo
-
+### 6. Iniciar el servidor
 ```bash
 npm run dev
+# Abre http://localhost:3000 🎉
 ```
-
-Abrir [http://localhost:3000](http://localhost:3000) 🎉
-
-### 9. Crear usuarios de prueba
-
-Sigue las instrucciones en la sección [Usuarios de prueba](#-usuarios-de-prueba) más abajo.
 
 ---
 
-## 🧪 Usuarios de prueba
+## 🧪 Usuarios de Prueba
 
-| Rol              | Email                   | Contraseña      |
-| ---------------- | ----------------------- | --------------- |
-| 🛡️ Administrador | `admin@technofix.com`   | `TechnoFix2024!` |
-| 👤 Cliente       | `cliente@technofix.com` | `TechnoFix2024!` |
+Los usuarios deben **registrarse desde la aplicación** (no se insertan directamente en `auth.users`):
 
-### Crear usuarios manualmente
+1. Ve a `http://localhost:3000` → **Iniciar Sesión** → **Registrarse**
+2. Crea el administrador y el cliente con estas credenciales:
 
-Los usuarios deben registrarse desde la propia aplicación (no se insertan directamente en la BD):
+| Rol | Email | Contraseña |
+|---|---|---|
+| 🛡️ **Administrador** | `admin@technofix.com` | `TechnoFix2024!` |
+| 👤 **Cliente** | `cliente@technofix.com` | `TechnoFix2024!` |
 
-1. Inicia el servidor: `npm run dev`
-2. Abre [http://localhost:3000](http://localhost:3000)
-3. Haz clic en **Iniciar Sesión** → **Registrarse**
-4. Crea el **administrador** con email `admin@technofix.com` y contraseña `TechnoFix2024!`
-5. Crea el **cliente** con email `cliente@technofix.com` y contraseña `TechnoFix2024!`
-
-Después de registrar cada uno, ejecuta estos comandos en el **SQL Editor** de Supabase:
-
+3. Ejecuta en el SQL Editor para confirmar emails y asignar rol admin:
 ```sql
--- Confirmar email (si no se autoconfirmó)
-UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'admin@technofix.com';
-UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'cliente@technofix.com';
+UPDATE auth.users SET email_confirmed_at = now()
+WHERE email IN ('admin@technofix.com', 'cliente@technofix.com');
 
--- Asignar rol administrador
-UPDATE public.profiles SET role = 'admin' WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
+UPDATE public.profiles SET role = 'admin'
+WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
 ```
 
-> [!TIP]
-> Una vez creados los usuarios, puedes repoblar las tablas públicas con `supabase/seed_data.sql` sin perder las cuentas de autenticación. El seed actualiza los perfiles automáticamente.
+---
+
+## 📜 Scripts Disponibles
+
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Servidor de desarrollo con Turbopack |
+| `npm run build` | Compilación para producción |
+| `npm run start` | Servidor de producción (requiere `build` previo) |
+| `npm run lint` | ESLint (flat config) |
+| `npm run analyze` | `ANALYZE=true next build` (análisis de bundles) |
 
 ---
 
-## 📜 Scripts disponibles
-
-| Comando         | Descripción                                                          |
-| --------------- | -------------------------------------------------------------------- |
-| `npm run dev`   | Inicia el servidor de desarrollo local con soporte Turbopack         |
-| `npm run build` | Compila la aplicación y genera la versión optimizada para producción |
-| `npm run start` | Inicia el servidor de producción (requiere `build` previo)           |
-| `npm run lint`  | Ejecuta el análisis de linter y validación de sintaxis/TypeScript    |
-
----
-
-## 📂 Estructura del proyecto
+## 📂 Estructura del Proyecto (Resumen)
 
 ```
 src/
 ├── app/
-│   ├── [locale]/(public)/          # Páginas públicas localizadas
-│   │   ├── terminos/               # Aviso de Privacidad (LFPDPPP)
-│   │   ├── recuperar-password/     # Solicitud de restablecimiento
-│   │   └── reset-password/         # Formulario de nueva contraseña
-│   ├── api/
-│   │   ├── payment-settings/       # Configuración pública de métodos de pago
-│   │   ├── coupons/
-│   │   │   ├── validate/           # Validación de cupones con control de uso
-│   │   │   └── usages/             # Historial de usos del usuario autenticado
-│   │   ├── orders/                 # Creación de pedidos con tracking de cupones
-│   │   └── notifications/          # Consulta y estado de notificaciones de usuario
-│   └── admin/                      # Panel de administración
-├── components/
-│   ├── BundleCard.tsx              # Tarjeta reutilizable de paquetes
-│   ├── PasswordStrength.tsx        # Indicador de fortaleza de contraseña
-│   └── TicketPDF.tsx               # Plantilla PDF con logo vectorizado
-├── context/                        # AuthContext, ThemeContext, ToastContext
-├── lib/supabase/                   # Clientes (Client, Server, Service)
-└── store/                          # Zustand (carrito, cupones)
+│   ├── [locale]/
+│   │   ├── (public)/           # Páginas públicas
+│   │   │   ├── checkout/       # Proceso de compra
+│   │   │   ├── cupones/        # Catálogo de cupones
+│   │   │   ├── login/          # Inicio de sesión / registro
+│   │   │   ├── mis-citas/      # Historial de órdenes del usuario
+│   │   │   │   └── [orderId]/ticket/  # Detalle de ticket
+│   │   │   ├── paquetes/       # Paquetes promocionales
+│   │   │   ├── productos/      # Productos externos
+│   │   │   ├── promociones/    # Productos con descuento
+│   │   │   ├── servicios/      # Catálogo de servicios
+│   │   │   ├── terminos/       # Aviso de privacidad (LFPDPPP)
+│   │   │   ├── recuperar-password/  # Solicitud de reset
+│   │   │   └── reset-password/      # Nueva contraseña
+│   │   ├── admin/              # Panel de administración (13 rutas)
+│   │   └── perfil/             # Perfil de usuario
+│   ├── api/                    # 37 endpoints API
+│   └── auth/                   # Callback Google OAuth
+├── components/                 # 32 componentes UI reutilizables
+│   └── admin/                  # 9 componentes administrativos
+├── context/                    # AuthContext, ThemeContext, ToastContext
+├── hooks/                      # useFavorites
+├── i18n/                       # Configuración next-intl
+├── lib/                        # Utilidades y clientes Supabase
+├── messages/                   # 26 namespaces × 2 idiomas = 52 archivos
+├── proxy.ts                    # Middleware (i18n + auth guard)
+└── store/                      # Zustand (carrito de compras)
 ```
+
+Para una referencia **completa y detallada** de cada archivo, ruta, API, componente y configuración, consulta la **[Guía de Desarrollo](docs/DEVELOPER.md)**.
 
 ---
 
 ## 🤝 Contribuir
 
-¿Quieres mejorar TechnoFix? **¡Las contribuciones son bienvenidas!**
-
-1. Haz un **fork** del repositorio.
+1. Haz un **fork** del repositorio
 2. Crea tu rama: `git checkout -b feature/mi-mejora`
-3. Realiza tus cambios y haz commit: `git commit -m "Agrega mi mejora"`
+3. Realiza tus cambios y haz commit
 4. Envía un **Pull Request** 🚀
 
 ---
 
 ## 📄 Licencia
 
-Este proyecto es de código abierto bajo la licencia **MIT**.
-
----
-
-> 📖 **¿Eres desarrollador?** Consulta la [Guía de Desarrollo](docs/DEVELOPER.md) para detalles técnicos completos.
+MIT © TechnoFix Solutions
 
 ---
 
 <div align="center">
-  <sub>Hecho 😎 por <strong>TechnoFix Solutions</strong></sub>
+  <sub>Hecho con 😎 por <strong>TechnoFix Solutions</strong></sub>
+  <br/>
+  <a href="docs/DEVELOPER.md">📖 Guía de Desarrollo</a>
 </div>
