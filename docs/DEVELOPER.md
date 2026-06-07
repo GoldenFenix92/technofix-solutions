@@ -287,7 +287,9 @@ src/
 | `scripts/reset-debug-db.cjs` | Script automatizado: vacía + repuebla vía REST API |
 | `.env.example` | Plantilla de variables de entorno |
 | `eslint.config.mjs` | Flat config de ESLint |
-| `vercel.json` | Configuración de GitHub integration (allowed branches, auto-cancel) |
+| `.github/workflows/preview.yml` | GitHub Action — push a main → preview deploy |
+| `.github/workflows/production.yml` | GitHub Action — push a production → production deploy |
+| `vercel.json` | Desactiva git auto-deployment (`deploymentEnabled: false`) — solo GitHub Actions despliega |
 ```
 
 ---
@@ -1281,10 +1283,12 @@ toastApiError(t, addToast, data, "admin.database.generatingError", "error");
 - Las keys de error se definen en `messages/{es,en}/admin.json` bajo `errors.*`
 - El helper `toastApiError()` resuelve: `errorKey` → `t(key)` → fallback a `error` crudo
 
-### 12. Rama de Producción
-- `main` → deploys de preview en Vercel
-- `production` → despliegue a producción real
-- Configurado en `vercel.json` + Vercel Dashboard → Settings → Git → Production Branch
+### 12. GitHub Actions + Vercel CLI
+- `.github/workflows/preview.yml` — push a `main` → preview deploy
+- `.github/workflows/production.yml` — push a `production` → production deploy
+- `vercel.json` tiene `deploymentEnabled: false` para que Vercel no auto-despliegue
+- El build corre en GitHub Actions, no en Vercel
+- Setup inicial: `vercel login`, `vercel link`, crear token, agregar secrets a GitHub
 
 ---
 

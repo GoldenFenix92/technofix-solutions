@@ -184,14 +184,24 @@ WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
 
 ## 🚢 Despliegue en Vercel
 
-El proyecto usa **Vercel** con el siguiente flujo:
+El proyecto usa **GitHub Actions + Vercel CLI** con el siguiente flujo:
 
-- **`main`** → deploys de **preview** con URL tipo `web-technofix-xxxxx.vercel.app`
-- **`production`** → **producción real** (`technofixsolutions.mx`)
+- **Push a `main`** → GitHub Actions ejecuta **preview deploy** (URL tipo `web-technofix-xxxxx.vercel.app`)
+- **Push a `production`** → GitHub Actions ejecuta **production deploy** (`technofixsolutions.mx`)
 
 Configurado via:
-- `vercel.json` — GitHub integration (allowed branches, auto-cancel)
-- **Vercel Dashboard → Settings → Git → Production Branch** = `production`
+- `.github/workflows/preview.yml` — build + deploy a preview
+- `.github/workflows/production.yml` — build + deploy a producción
+- `vercel.json` — git deployment deshabilitado (solo GitHub Actions despliega)
+
+**Setup inicial (una sola vez):**
+1. `npm install -g vercel` && `vercel login`
+2. `vercel link` — genera `.vercel/project.json`
+3. Crear token en [vercel.com/account/tokens](https://vercel.com/account/tokens)
+4. En GitHub → Settings → Secrets and variables → Actions, agregar:
+   - `VERCEL_TOKEN`
+   - `VERCEL_ORG_ID` (del `.vercel/project.json`)
+   - `VERCEL_PROJECT_ID` (del `.vercel/project.json`)
 
 ---
 
