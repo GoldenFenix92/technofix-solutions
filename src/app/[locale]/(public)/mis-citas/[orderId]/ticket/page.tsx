@@ -35,8 +35,6 @@ export default async function TicketPage({ params }: PageProps) {
         initialOrder={null}
         initialItems={[]}
         initialProfile={null}
-        user={user}
-        orderId={orderId}
       />
     );
   }
@@ -65,8 +63,6 @@ export default async function TicketPage({ params }: PageProps) {
       initialOrder={orderData}
       initialItems={itemsData || []}
       initialProfile={clientProfile}
-      user={user}
-      orderId={orderId}
     />
   );
 }
