@@ -211,11 +211,11 @@ export default function AdminUsuarios() {
             <thead>
               <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
                 <th className="text-left p-3">{t("name")}</th>
-                <th className="text-left p-3">{t("email")}</th>
-                <th className="text-left p-3">{t("phone")}</th>
+                <th className="text-left p-3 hidden sm:table-cell">{t("email")}</th>
+                <th className="text-left p-3 hidden md:table-cell">{t("phone")}</th>
                 <th className="text-left p-3">{t("role")}</th>
-                <th className="text-left p-3">{t("registered")}</th>
-                <th className="text-left p-3">{t("lastAccess")}</th>
+                <th className="text-left p-3 hidden md:table-cell">{t("registered")}</th>
+                <th className="text-left p-3 hidden lg:table-cell">{t("lastAccess")}</th>
                 <th className="text-left p-3">{t("actions")}</th>
               </tr>
             </thead>
@@ -239,8 +239,8 @@ export default function AdminUsuarios() {
                       <User size={16} className="text-text-secondary" />
                       <span className="text-text-primary">{user.full_name || "—"}</span>
                     </td>
-                    <td className="p-3 text-text-primary">{user.email}</td>
-                    <td className="p-3 text-text-secondary">{user.phone || "—"}</td>
+                    <td className="p-3 text-text-primary hidden sm:table-cell">{user.email}</td>
+                    <td className="p-3 text-text-secondary hidden md:table-cell">{user.phone || "—"}</td>
                     <td className="p-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                         user.role === "admin" ? "bg-accent-magenta/20 text-accent-magenta" : "bg-accent-cyan/20 text-accent-cyan"
@@ -248,8 +248,8 @@ export default function AdminUsuarios() {
                         {user.role === "admin" ? t("admin") : t("customer")}
                       </span>
                     </td>
-                    <td className="p-3 text-text-secondary text-xs">{formatDate(user.created_at)}</td>
-                    <td className="p-3 text-text-secondary text-xs">{formatDate(user.last_sign_in || null)}</td>
+                    <td className="p-3 text-text-secondary text-xs hidden md:table-cell">{formatDate(user.created_at)}</td>
+                    <td className="p-3 text-text-secondary text-xs hidden lg:table-cell">{formatDate(user.last_sign_in || null)}</td>
                     <td className="p-3">
                       <div className="flex gap-2">
                         <button onClick={() => openForm(user)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title={t("editUser")}>

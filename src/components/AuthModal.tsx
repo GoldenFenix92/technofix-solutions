@@ -7,7 +7,7 @@ import { Mail, Lock, Eye, EyeOff, X, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import PasswordStrength from "./PasswordStrength";
 
 interface AuthModalProps {

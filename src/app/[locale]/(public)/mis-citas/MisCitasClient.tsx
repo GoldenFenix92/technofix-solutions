@@ -7,8 +7,8 @@ import { useToast } from "@/context/ToastContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Printer, Download } from "lucide-react";
-import Link from "next/link";
+import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Download } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { getWhatsAppLink } from "@/lib/notifications";
 
 interface MisCitasClientProps {
@@ -67,7 +67,7 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
     } finally {
       setFetching(false);
     }
-  }, [user, supabase]);
+  }, [user, supabase, t]);
 
   const handleHide = async (orderId: number) => {
     const res = await supabase

@@ -41,11 +41,11 @@ export default function Modal({ isOpen, onClose, title, children, size = "md", h
       <div className={`w-full ${sizeClasses[size]} bg-bg-elevated border border-border-subtle rounded-2xl shadow-2xl overflow-hidden transform scale-100 transition-all duration-300`}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
           <h3 className="text-lg font-bold font-mono text-text-primary">{title}</h3>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 flex-wrap justify-end max-w-[70%] sm:max-w-none">
             {headerExtra}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-all cursor-pointer"
+              className="p-1.5 rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-all cursor-pointer shrink-0"
             >
               <X size={18} />
             </button>

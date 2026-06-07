@@ -15,14 +15,12 @@ interface AppointmentPickerProps {
   onSelect: (slotId: number | null, date: string, time: string) => void;
   selectedSlotId?: number | null;
   initialDate?: string;
-  initialTime?: string;
 }
 
 export default function AppointmentPicker({
   onSelect,
   selectedSlotId,
   initialDate,
-  initialTime,
 }: AppointmentPickerProps) {
   const t = useTranslations("appointmentPicker");
   const [selectedDate, setSelectedDate] = useState(initialDate || "");

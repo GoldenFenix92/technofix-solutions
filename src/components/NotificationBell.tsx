@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Bell, X, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 
 interface Notification {
   id: number;

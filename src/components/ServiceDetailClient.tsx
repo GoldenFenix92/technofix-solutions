@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useTheme } from "@/context/ThemeContext";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X } from "lucide-react";
 import AddToCartSection from "@/components/AddToCartSection";
@@ -125,13 +125,14 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
 
           {/* Image */}
           <div className="flex flex-col gap-4">
-            <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
+            <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 src={imageSrc}
                 alt={locale === "en" ? product.name_en || product.name_es : product.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
+                className=""
+                style={{ objectFit: 'cover' }}
                 priority
               />
               {hasDiscount && (

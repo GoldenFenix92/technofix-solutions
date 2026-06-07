@@ -282,7 +282,7 @@ export default function AdminPaquetes() {
               <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
                 <th className="text-left p-3">{t("image")}</th>
                 <th className="text-left p-3">{t("name")}</th>
-                <th className="text-left p-3">{t("productsIncluded")}</th>
+                <th className="text-left p-3 hidden sm:table-cell">{t("productsIncluded")}</th>
                 <th className="text-left p-3">{t("price")}</th>
                 <th className="text-left p-3">{t("status")}</th>
                 <th className="text-left p-3">{t("actions")}</th>
@@ -320,7 +320,7 @@ export default function AdminPaquetes() {
                         ))}
                       </div>
                     </td>
-                    <td className="p-3 text-text-secondary">
+                    <td className="p-3 text-text-secondary hidden sm:table-cell">
                       <ul className="list-disc pl-4 space-y-0.5 text-xs">
                         {bundle.items?.map((item, idx) => (
                           <li key={idx}>

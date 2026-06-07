@@ -70,3 +70,6 @@ opencode.json
 
 # archivos temporales de sesión
 tmp/
+
+# Supabase temp files (generados por `supabase link`, `supabase db pull`, etc.)
+supabase/.temp/

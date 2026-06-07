@@ -2,7 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { useTheme } from "@/context/ThemeContext";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import { ArrowLeft, Layers, Star, X } from "lucide-react";
 import AddBundleToCartButton from "@/components/AddBundleToCartButton";
@@ -98,13 +98,14 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
           </Link>
 
           <div className="flex flex-col gap-4">
-            <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
+            <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 src={imageSrc}
                 alt={locale === "en" ? bundle.name_en : bundle.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
+                className=""
+                style={{ objectFit: 'cover' }}
                 priority
               />
               {hasDiscount && (

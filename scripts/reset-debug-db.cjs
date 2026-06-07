@@ -9,6 +9,7 @@
 //   NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto-debug.supabase.co
 //   SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key
 // ============================================================
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { createClient } = require('@supabase/supabase-js');
 const { readFileSync, existsSync } = require('fs');
 const { resolve } = require('path');
@@ -70,9 +71,6 @@ async function deleteAll(table) {
 
   // Tables with UUID 'id' PK
   const uuidIdTables = ['coupon_usages'];
-
-  // Tables with composite PK
-  const compositeTables = ['product_categories', 'bundle_categories', 'notification_reads'];
 
   let url;
   if (intIdTables.includes(table)) {
@@ -384,21 +382,6 @@ async function getProductMap() {
 // ============================================================
 async function insertProductCategories(prodMap, catMap) {
   console.log('\n🔗 Insertando relaciones producto-categoría...');
-  const relations = [
-    ['activacion-office-2024', ['activacion-digital']],
-    ['activacion-office-2024', ['servicio-remoto', 'servicio-presencial']],
-    ['activacion-office-2021', ['activacion-digital', 'servicio-remoto', 'servicio-presencial']],
-    ['activacion-windows-11', ['activacion-digital', 'servicio-remoto', 'servicio-presencial']],
-    ['activacion-windows-10', ['activacion-digital', 'servicio-remoto', 'servicio-presencial']],
-    ['respaldo-archivos-5gb', ['respaldos', 'servicio-remoto', 'servicio-presencial']],
-    ['ensamble-cpu-laptop', ['servicio-presencial']],
-    ['mantenimiento-digital', ['servicio-remoto', 'servicio-presencial']],
-    ['mantenimiento-hardware', ['servicio-presencial']],
-    ['actualizacion-controladores', ['servicio-remoto', 'servicio-presencial']],
-    ['instalacion-antivirus', ['servicio-remoto', 'servicio-presencial']],
-    ['formateo-windows', ['servicio-remoto']],
-    ['diagnostico-equipo', ['servicio-remoto', 'servicio-presencial']],
-  ];
 
   // First relation is the main one, then additional ones from the seed
   // Main relation

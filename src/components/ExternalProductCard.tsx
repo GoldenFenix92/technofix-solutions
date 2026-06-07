@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import Image from "next/image";
-import { Heart, ExternalLink, AlertTriangle, X } from "lucide-react";
+import { Heart, ExternalLink, AlertTriangle, X, Eye } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useTranslations, useLocale } from "next-intl";
@@ -79,7 +79,7 @@ export default function ExternalProductCard({ product }: ExternalProductCardProp
             className={isFavorite(product.id) ? "fill-accent-magenta text-accent-magenta" : "text-text-secondary"}
           />
         </button>
-        <Link href={`/productos/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
+        <Link href={`/productos/${product.slug}`} className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
           <Image
             src={
               !product.image_url || product.image_url === "/images/placeholder-product.webp"
@@ -89,8 +89,14 @@ export default function ExternalProductCard({ product }: ExternalProductCardProp
             alt={productName}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className="group-hover:scale-105 transition-transform duration-500"
+            style={{ objectFit: 'cover' }}
           />
+          <div className="absolute inset-0 bg-linear-to-t from-bg-secondary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
+            <span className="flex items-center gap-2 px-4 py-2 bg-accent-mint/90 backdrop-blur-xs text-bg-primary font-bold rounded-xl shadow-neon-mint text-xs uppercase tracking-wider">
+              <Eye size={14} /> {t("viewDetails")}
+            </span>
+          </div>
         </Link>
         <div className="p-4 flex flex-col grow">
           <h3 className="font-semibold text-text-primary group-hover:text-accent-mint transition-colors line-clamp-1 mb-2">

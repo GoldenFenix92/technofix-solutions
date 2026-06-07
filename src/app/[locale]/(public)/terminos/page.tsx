@@ -1,8 +1,8 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Lock, FileText, HelpCircle } from "lucide-react";
+import { Link } from "@/i18n/routing";
+import { ArrowLeft, ShieldCheck, Lock, FileText } from "lucide-react";
 
 export default function TerminosPage() {
   const locale = useLocale();

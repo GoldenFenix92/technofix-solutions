@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useTheme } from "@/context/ThemeContext";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import { ArrowLeft, Heart, ExternalLink, Star, Tag, AlertTriangle, X } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
@@ -87,13 +87,14 @@ export default function ExternalProductDetailClient({ product }: { product: Prod
           </Link>
 
           <div className="flex flex-col gap-4">
-            <div className="relative aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
+            <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 src={imageSrc}
                 alt={productName}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
+                className=""
+                style={{ objectFit: 'cover' }}
                 priority
               />
               {hasDiscount && (

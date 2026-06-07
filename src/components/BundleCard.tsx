@@ -6,7 +6,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Image from "next/image";
 import { ShoppingCart, Eye, Tag, Layers } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { formatPrice } from "@/lib/formatPrice";
 
 interface BundleItem {
@@ -37,7 +37,6 @@ interface Bundle {
 }
 
 export default function BundleCard({ bundle }: { bundle: Bundle }) {
-  const t = useTranslations("common");
   const tb = useTranslations("bundle");
   const locale = useLocale();
   const { addToast } = useToast();
@@ -75,7 +74,7 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
     <div className="group relative flex flex-col bg-bg-secondary/40 backdrop-blur-md rounded-2xl border border-border-subtle overflow-hidden hover:border-border-neon hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all duration-300">
       <Link
         href={`/paquetes/${bundle.slug}`}
-        className="relative aspect-square overflow-hidden bg-bg-primary border-b border-border-subtle cursor-pointer"
+        className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border-b border-border-subtle cursor-pointer"
       >
         <Image
           src={
@@ -88,16 +87,19 @@ export default function BundleCard({ bundle }: { bundle: Bundle }) {
           alt={locale === "en" ? bundle.name_en : bundle.name_es}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="group-hover:scale-105 transition-transform duration-500"
+          style={{ objectFit: 'cover' }}
         />
-        {hasDiscount && (
-          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
-            -{discountPercent}% OFF
+        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+          {hasDiscount && (
+            <span className="self-start px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-accent-magenta text-white rounded-full shadow-neon-magenta">
+              -{discountPercent}% OFF
+            </span>
+          )}
+          <span className="self-start px-2 py-1 text-[10px] font-bold uppercase tracking-widest bg-accent-cyan/15 text-accent-cyan rounded-md border border-accent-cyan/35 flex items-center gap-1 backdrop-blur-sm">
+            <Layers size={10} /> {tb("bundleTag")}
           </span>
-        )}
-        <span className="absolute top-3 right-3 z-10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest bg-accent-cyan/15 text-accent-cyan rounded-md border border-accent-cyan/35 flex items-center gap-1 backdrop-blur-sm">
-          <Layers size={10} /> {tb("bundleTag")}
-        </span>
+        </div>
         <div className="absolute inset-0 bg-linear-to-t from-bg-secondary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
           <span className="flex items-center gap-2 px-4 py-2 bg-accent-mint/90 backdrop-blur-xs text-bg-primary font-bold rounded-xl shadow-neon-mint text-xs uppercase tracking-wider">
             <Eye size={14} />

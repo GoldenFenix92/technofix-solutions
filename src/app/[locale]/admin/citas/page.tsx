@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { RefreshCw, Calendar, Clock, Eye, EyeOff, XCircle, Loader2 } from "lucide-react";
+import { RefreshCw, Calendar, Eye, EyeOff, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 const TIME_SLOTS = [

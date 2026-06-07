@@ -18,7 +18,7 @@ export default function AdminAuditoria() {
   const t = useTranslations("admin.auditoria");
   const { addToast } = useToast();
   const [files, setFiles] = useState<FileInfo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const fetchAudit = useCallback(async () => {
@@ -121,7 +121,7 @@ export default function AdminAuditoria() {
               </th>
               <th className="text-left p-3">{t("image")}</th>
               <th className="text-left p-3">{t("name")}</th>
-              <th className="text-left p-3">{t("size")}</th>
+              <th className="text-left p-3 hidden sm:table-cell">{t("size")}</th>
               <th className="text-left p-3">{t("status")}</th>
             </tr>
           </thead>
@@ -141,7 +141,7 @@ export default function AdminAuditoria() {
                   <img src={file.url} alt={file.name} className="w-10 h-10 object-cover rounded-lg" />
                 </td>
                 <td className="p-3 text-text-primary text-xs font-mono">{file.name}</td>
-                <td className="p-3 text-text-secondary text-xs">{file.size_mb} MB</td>
+                <td className="p-3 text-text-secondary text-xs hidden sm:table-cell">{file.size_mb} MB</td>
                 <td className="p-3">
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs font-medium ${

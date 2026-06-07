@@ -33,7 +33,7 @@ export default async function RootLayout({
   let messages;
   try {
     messages = await getMessages();
-  } catch (error) {
+  } catch {
     // Proporcionamos mensajes vacíos como fallback para que no reviente
     messages = {};
   }

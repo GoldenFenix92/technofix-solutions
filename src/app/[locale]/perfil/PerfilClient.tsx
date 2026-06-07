@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useToast } from "@/context/ToastContext";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import { User as UserIcon, Mail, Phone, Lock, Camera, Edit3, ArrowLeft, ZoomIn, Check, X } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 
 interface Profile {
   full_name: string;
@@ -204,15 +204,6 @@ export default function PerfilClient({ initialProfile, user }: PerfilClientProps
           renderWidth = containerSize;
           renderHeight = containerSize / imgRatio;
         }
-
-        // Aplicar zoom y offset
-        const scaleX = renderWidth * zoom;
-        const scaleY = renderHeight * zoom;
-
-        // Calcular la posición central del recorte con base en el offset del contenedor visual
-        // El centro del contenedor está en (containerSize/2, containerSize/2)
-        const dx = (256 - 256 * zoom) / 2 + (offset.x * 256) / containerSize;
-        const dy = (256 - 256 * zoom) / 2 + (offset.y * 256) / containerSize;
 
         // Ajuste fino para dibujar la imagen escalada y posicionada en el canvas de 256x256
         // Centrar imagen base primero

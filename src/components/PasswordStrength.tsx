@@ -24,20 +24,16 @@ export default function PasswordStrength({ password }: { password: string; local
 
   const score = metCriteria.length;
   let strengthLabelKey = "veryWeak";
-  let barColor = "bg-error";
   let progressWidth = "w-1/4";
 
   if (score === 2) {
     strengthLabelKey = "weak";
-    barColor = "bg-accent-magenta";
     progressWidth = "w-2/4";
   } else if (score === 3) {
     strengthLabelKey = "medium";
-    barColor = "bg-accent-cyan";
     progressWidth = "w-3/4";
   } else if (score === 4) {
     strengthLabelKey = "strong";
-    barColor = "bg-accent-mint";
     progressWidth = "w-full";
   }
 

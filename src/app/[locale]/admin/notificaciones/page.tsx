@@ -8,7 +8,7 @@ import FormField from "@/components/admin/FormField";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import {
-  Bell, Send, Plus, Edit, Trash2, RefreshCw,
+  Bell, Plus, Edit, Trash2, RefreshCw,
 } from "lucide-react";
 
 interface Notification {
@@ -171,9 +171,9 @@ export default function AdminNotificaciones() {
             <thead>
               <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
                 <th className="text-left p-3">{t("titleField")}</th>
-                <th className="text-left p-3">{t("typeField")}</th>
-                <th className="text-left p-3">{t("scopeField")}</th>
-                <th className="text-left p-3">{t("dateField")}</th>
+                <th className="text-left p-3 hidden md:table-cell">{t("typeField")}</th>
+                <th className="text-left p-3 hidden md:table-cell">{t("scopeField")}</th>
+                <th className="text-left p-3 hidden sm:table-cell">{t("dateField")}</th>
                 <th className="text-left p-3">{t("status")}</th>
                 <th className="text-left p-3">{t("actions")}</th>
               </tr>
@@ -185,15 +185,15 @@ export default function AdminNotificaciones() {
                     <div className="font-semibold text-text-primary">{n.title_es}</div>
                     <div className="text-xs text-text-secondary truncate max-w-[250px]">{n.body_es || "—"}</div>
                   </td>
-                  <td className="p-3">
+                  <td className="p-3 hidden md:table-cell">
                     <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-bg-primary border border-border-subtle text-text-secondary">
                       {n.type}
                     </span>
                   </td>
-                  <td className="p-3 text-text-secondary text-xs">
+                  <td className="p-3 text-text-secondary text-xs hidden md:table-cell">
                     {n.user_id ? t("personal") : t("general")}
                   </td>
-                  <td className="p-3 text-text-secondary text-xs">{formatDate(n.created_at)}</td>
+                  <td className="p-3 text-text-secondary text-xs hidden sm:table-cell">{formatDate(n.created_at)}</td>
                   <td className="p-3"><StatusBadge active={n.active} /></td>
                   <td className="p-3">
                     <div className="flex gap-2">

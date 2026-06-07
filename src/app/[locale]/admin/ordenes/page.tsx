@@ -6,7 +6,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
-import { Eye, RefreshCw, Edit3, Trash2, X, Printer, Download } from "lucide-react";
+import { Eye, RefreshCw, Edit3, Trash2, X, Download } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
 
 interface OrderItem {
@@ -225,9 +225,9 @@ export default function AdminOrdenes() {
                 <th className="text-left p-3">{t("id")}</th>
                 <th className="text-left p-3">{t("client")}</th>
                 <th className="text-left p-3">{t("total")}</th>
-                <th className="text-left p-3">{t("coupon")}</th>
+                <th className="text-left p-3 hidden md:table-cell">{t("coupon")}</th>
                 <th className="text-left p-3">{t("status")}</th>
-                <th className="text-left p-3">{t("date")}</th>
+                <th className="text-left p-3 hidden sm:table-cell">{t("date")}</th>
                 <th className="text-left p-3">{t("actions")}</th>
               </tr>
             </thead>
@@ -247,7 +247,7 @@ export default function AdminOrdenes() {
                       </div>
                     </td>
                     <td className="p-3 text-text-primary font-medium">{formatPrice(order.total)}</td>
-                    <td className="p-3">
+                    <td className="p-3 hidden md:table-cell">
                       {order.coupons ? <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span> : <span className="text-text-secondary">—</span>}
                     </td>
                     <td className="p-3">
@@ -260,7 +260,7 @@ export default function AdminOrdenes() {
                         <option value="cancelled">{t("cancelled")}</option>
                       </select>
                     </td>
-                    <td className="p-3 text-text-secondary text-xs">{formatDate(order.created_at)}</td>
+                    <td className="p-3 text-text-secondary text-xs hidden sm:table-cell">{formatDate(order.created_at)}</td>
                     <td className="p-3 flex gap-2">
                       <button onClick={() => openViewModal(order)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                         <Eye size={16} className="text-accent-mint" />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Mail, ArrowLeft, Send } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { useToast } from "@/context/ToastContext";
 
 export default function RecuperarPasswordPage() {

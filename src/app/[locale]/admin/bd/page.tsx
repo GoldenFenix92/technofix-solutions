@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/context/ToastContext";
@@ -19,9 +18,7 @@ import {
   Trash2,
   Table2,
   Search,
-  List,
   BookOpen,
-  RefreshCw,
 } from "lucide-react";
 
 interface TableMeta {
@@ -46,14 +43,7 @@ interface ReadOnlyQuery {
 export default function AdminBD() {
   const t = useTranslations("admin.database");
   const { addToast } = useToast();
-  const { role, loading: authLoading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!authLoading && role !== "admin") {
-      router.push("/");
-    }
-  }, [authLoading, role, router]);
+  const { role, authLoading } = useAuth();
 
   // ----- Protección por clave maestra -----
   const [protectedMode, setProtectedMode] = useState(false);
@@ -243,26 +233,38 @@ export default function AdminBD() {
 
   const toggleTable = (tableName: string) => {
     const next = new Set(selectedTables);
-    next.has(tableName) ? next.delete(tableName) : next.add(tableName);
+    if (next.has(tableName)) {
+      next.delete(tableName);
+    } else {
+      next.add(tableName);
+    }
     setSelectedTables(next);
   };
 
   const selectAll = () => {
-    selectedTables.size === tables.length
-      ? setSelectedTables(new Set())
-      : setSelectedTables(new Set(tables.map((tbl) => tbl.name)));
+    if (selectedTables.size === tables.length) {
+      setSelectedTables(new Set());
+    } else {
+      setSelectedTables(new Set(tables.map((tbl) => tbl.name)));
+    }
   };
 
   const toggleSeqTable = (tableName: string) => {
     const next = new Set(selectedSeqTables);
-    next.has(tableName) ? next.delete(tableName) : next.add(tableName);
+    if (next.has(tableName)) {
+      next.delete(tableName);
+    } else {
+      next.add(tableName);
+    }
     setSelectedSeqTables(next);
   };
 
   const selectAllSeq = () => {
-    selectedSeqTables.size === seqTables.length
-      ? setSelectedSeqTables(new Set())
-      : setSelectedSeqTables(new Set(seqTables.map((st) => st.table)));
+    if (selectedSeqTables.size === seqTables.length) {
+      setSelectedSeqTables(new Set());
+    } else {
+      setSelectedSeqTables(new Set(seqTables.map((st) => st.table)));
+    }
   };
 
   const handleExport = async () => {

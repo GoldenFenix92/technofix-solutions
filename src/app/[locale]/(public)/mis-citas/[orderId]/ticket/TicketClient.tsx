@@ -8,24 +8,20 @@ import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Printer, Download, Globe } from "lucide-react";
-import Link from "next/link";
+import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Download, Globe } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { getWhatsAppLink } from "@/lib/notifications";
 
 interface TicketClientProps {
   initialOrder: any;
   initialItems: any[];
   initialProfile: any;
-  user: any;
-  orderId: string;
 }
 
 export default function TicketClient({
   initialOrder,
   initialItems,
   initialProfile,
-  user,
-  orderId,
 }: TicketClientProps) {
   const t = useTranslations("appointments");
   const supabase = createClient();
@@ -34,7 +30,7 @@ export default function TicketClient({
 
   const [order, setOrder] = useState<any>(initialOrder);
   const [items] = useState<any[]>(initialItems);
-  const [clientProfile, setClientProfile] = useState<any>(initialProfile);
+  const [clientProfile] = useState<any>(initialProfile);
 
   const [showReschedule, setShowReschedule] = useState(false);
 

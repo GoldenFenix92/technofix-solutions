@@ -3,9 +3,8 @@
 import { useState, useEffect } from "react";
 import { useCartStore } from "@/store/cartStore";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
-import Link from "next/link";
+import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { formatPrice, formatPriceValue } from "@/lib/formatPrice";

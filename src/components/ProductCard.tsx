@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useRouter } from "@/i18n/routing";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Eye, Tag, ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
@@ -88,7 +87,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <Link href={`/servicios/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
           src={
-            !product.image_url || product.image_url === "/images/placeholder-product.webp" || product.image_url === "/images/placeholder-product.webp"
+            !product.image_url || product.image_url === "/images/placeholder-product.webp"
               ? theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp"
               : product.image_url
           }

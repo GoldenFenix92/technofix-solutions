@@ -316,9 +316,9 @@ export default function AdminServicios() {
               <tr className="border-b border-border-subtle text-text-secondary text-xs uppercase tracking-wider">
                 <th className="text-left p-3">{t("image")}</th>
                 <th className="text-left p-3">{t("name")}</th>
-                <th className="text-left p-3">{t("category")}</th>
+                <th className="text-left p-3 hidden md:table-cell">{t("category")}</th>
                 <th className="text-left p-3">{t("price")}</th>
-                <th className="text-left p-3">{t("stock")}</th>
+                <th className="text-left p-3 hidden sm:table-cell">{t("stock")}</th>
                 <th className="text-left p-3">{t("status")}</th>
                 <th className="text-left p-3">{t("actions")}</th>
               </tr>
@@ -346,7 +346,7 @@ export default function AdminServicios() {
                       <div className="font-semibold text-text-primary">{product.name_es}</div>
                       <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
                     </td>
-                    <td className="p-3 text-text-secondary font-medium">
+                    <td className="p-3 text-text-secondary font-medium hidden md:table-cell">
                       <div className="flex flex-wrap gap-1 max-w-[150px]">
                         {product.product_categories && product.product_categories.length > 0 ? (
                           product.product_categories.map((pc) => (
@@ -360,7 +360,7 @@ export default function AdminServicios() {
                       </div>
                     </td>
                     <td className="p-3 text-text-primary font-bold">{formatPrice(product.price)}</td>
-                    <td className="p-3 text-text-primary font-semibold">{product.stock} u.</td>
+                    <td className="p-3 text-text-primary font-semibold hidden sm:table-cell">{product.stock} u.</td>
                     <td className="p-3"><StatusBadge active={product.active} /></td>
                     <td className="p-3">
                       <div className="flex gap-2">

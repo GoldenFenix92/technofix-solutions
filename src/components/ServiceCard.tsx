@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useRouter } from "@/i18n/routing";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Eye, Tag, ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
@@ -86,17 +85,18 @@ export default function ServiceCard({ product }: ServiceCardProps) {
           -{discountPercent}% OFF
         </span>
       )}
-      <Link href={`/servicios/${product.slug}`} className="relative aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
+      <Link href={`/servicios/${product.slug}`} className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
           src={
-            !product.image_url || product.image_url === "/images/placeholder-product.webp" || product.image_url === "/images/placeholder-product.webp"
+            !product.image_url || product.image_url === "/images/placeholder-product.webp"
               ? theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp"
               : product.image_url
           }
           alt={productName}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="group-hover:scale-105 transition-transform duration-500"
+          style={{ objectFit: 'cover' }}
         />
         <div className="absolute inset-0 bg-linear-to-t from-bg-secondary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
           <span className="flex items-center gap-2 px-4 py-2 bg-accent-mint/90 backdrop-blur-xs text-bg-primary font-bold rounded-xl shadow-neon-mint text-xs uppercase tracking-wider">

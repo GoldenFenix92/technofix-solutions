@@ -11,8 +11,6 @@ const NAMESPACES = [
   'mobileDebug',
 ] as const;
 
-type Namespace = (typeof NAMESPACES)[number];
-
 // Mapeo estático de locales a funciones que importan y mergean los namespaces
 const messageModules: Record<string, () => Promise<Record<string, unknown>>> = {
   en: () => loadNamespaces('en'),

@@ -249,10 +249,10 @@ export default function AdminCupones() {
               <th className="text-left p-3">{t("code")}</th>
               <th className="text-left p-3">{t("type")}</th>
               <th className="text-left p-3">{t("value")}</th>
-              <th className="text-left p-3">{t("validFrom")}</th>
-              <th className="text-left p-3">{t("validUntil")}</th>
+              <th className="text-left p-3 hidden md:table-cell">{t("validFrom")}</th>
+              <th className="text-left p-3 hidden md:table-cell">{t("validUntil")}</th>
               <th className="text-left p-3">{t("uses")}</th>
-              <th className="text-left p-3">{t("clientLimit")}</th>
+              <th className="text-left p-3 hidden lg:table-cell">{t("clientLimit")}</th>
               <th className="text-left p-3">{t("status")}</th>
               <th className="text-left p-3">{t("actions")}</th>
             </tr>
@@ -274,13 +274,13 @@ export default function AdminCupones() {
                   <td className="p-3 text-text-primary font-semibold">
                     {coupon.discount_type === "percentage" ? `${coupon.discount_value}%` : `$${coupon.discount_value}`}
                   </td>
-                  <td className="p-3 text-text-secondary">{formatDate(coupon.valid_from)}</td>
-                  <td className="p-3 text-text-secondary">{formatDate(coupon.valid_until)}</td>
+                  <td className="p-3 text-text-secondary hidden md:table-cell">{formatDate(coupon.valid_from)}</td>
+                  <td className="p-3 text-text-secondary hidden md:table-cell">{formatDate(coupon.valid_until)}</td>
                   <td className="p-3 text-text-primary">
                     {coupon.used_count}
                     {coupon.usage_limit ? ` / ${coupon.usage_limit}` : ""}
                   </td>
-                  <td className="p-3 text-text-primary">
+                  <td className="p-3 text-text-primary hidden lg:table-cell">
                     {coupon.max_uses_per_user ? t("usesMax", { count: coupon.max_uses_per_user }) : t("noLimitLabel")}
                   </td>
                   <td className="p-3"><StatusBadge active={coupon.active} /></td>

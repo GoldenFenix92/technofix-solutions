@@ -6,7 +6,6 @@ import { useAuth } from "@/context/AuthContext";
 import { Sun, Moon, Globe, ShoppingCart, User, Menu, X } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import AuthModal from "./AuthModal";
 import NotificationBell from "./NotificationBell";
 import { useCartStore } from "@/store/cartStore";
@@ -69,18 +68,16 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-1 md:gap-2">
           {/* Logo */}
           <Link href="/" className="flex items-center shrink-0">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt={t("brand")}
-              width={110}
-              height={30}
               className="h-7 w-auto md:h-8"
-              style={{ width: "auto" }}
             />
           </Link>
 
-          {/* Navegación (tablet y escritorio) */}
-          <nav className="hidden md:flex gap-3 lg:gap-6 text-sm font-medium items-center">
+          {/* Navegación (solo escritorio grande ≥1024px) */}
+          <nav className="hidden lg:flex gap-6 text-sm font-medium items-center">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -92,8 +89,8 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Iconos (tablet y escritorio) */}
-          <div className="hidden md:flex items-center gap-0.5 lg:gap-2">
+          {/* Iconos (solo escritorio grande ≥1024px) */}
+          <div className="hidden lg:flex items-center gap-0.5 lg:gap-2">
             <button onClick={switchLanguage} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors flex items-center gap-1">
               <Globe size={20} className="text-text-secondary" />
               <span className="text-[10px] font-bold uppercase text-text-secondary hidden lg:inline">
@@ -103,7 +100,6 @@ export default function Navbar() {
             <button onClick={toggleTheme} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
               {theme === "dark" ? <Sun size={20} className="text-text-secondary" /> : <Moon size={20} className="text-text-secondary" />}
             </button>
-            <NotificationBell />
             <button onClick={() => setShowCart(true)} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
               {mounted && totalItems > 0 && (
@@ -175,9 +171,11 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Móvil: hamburguesa + carrito */}
-          <div className="flex md:hidden items-center gap-1">
-            <NotificationBell />
+          {/* Notificaciones (ambos viewports) */}
+          <NotificationBell />
+
+          {/* Móvil: hamburguesa + carrito (visible <1024px) */}
+          <div className="flex lg:hidden items-center gap-1">
             <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
               {mounted && totalItems > 0 && (
@@ -196,9 +194,9 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Menú móvil */}
+        {/* Menú móvil (<1024px) */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border-subtle bg-bg-secondary/95 backdrop-blur-lg">
+          <div className="lg:hidden border-t border-border-subtle bg-bg-secondary/95 backdrop-blur-lg">
             <div className="px-4 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
               <nav className="flex flex-col gap-1">
                 {navLinks.map((link) => (
