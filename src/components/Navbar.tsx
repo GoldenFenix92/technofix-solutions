@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
-import { Sun, Moon, Globe, ShoppingCart, User, Menu, X } from "lucide-react";
+import { Sun, Moon, Globe, ShoppingCart, User, Menu, X, LogOut } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import AuthModal from "./AuthModal";
@@ -181,7 +181,7 @@ export default function Navbar() {
             )}
             </div>
 
-          {/* Móvil: hamburguesa + carrito (visible <1024px) */}
+          {/* Móvil: hamburguesa + carrito + notificaciones (visible <1024px) */}
           <div className="flex lg:hidden items-center gap-1">
             <button onClick={() => setShowCart(true)} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
@@ -191,6 +191,9 @@ export default function Navbar() {
                 </span>
               )}
             </button>
+            {user && (
+              <NotificationBell />
+            )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg hover:bg-bg-elevated transition-colors"
@@ -253,8 +256,38 @@ export default function Navbar() {
                   <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-bg-elevated transition-colors">
                     {theme === "dark" ? <Sun size={18} className="text-text-secondary" /> : <Moon size={18} className="text-text-secondary" />}
                   </button>
+                  {user && (
+                    <NotificationBell />
+                  )}
                 </div>
-                {!user && (
+                {user ? (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/perfil"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="p-2 rounded-lg hover:bg-bg-elevated transition-colors"
+                      aria-label={t("profile")}
+                    >
+                      {avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={t("avatarAlt")}
+                          className="w-6 h-6 rounded-full object-cover border border-accent-mint shadow-[0_0_8px_var(--accent-mint-glow)]"
+                        />
+                      ) : (
+                        <User size={20} className="text-text-secondary" />
+                      )}
+                    </Link>
+                    <button
+                      onClick={async () => { await signOut(); setMobileMenuOpen(false); router.push("/"); }}
+                      disabled={signingOut}
+                      className="p-2 rounded-lg hover:bg-bg-elevated transition-colors text-error"
+                      aria-label={t("signOut")}
+                    >
+                      <LogOut size={20} className="text-error" />
+                    </button>
+                  </div>
+                ) : (
                   <button onClick={() => { setShowAuthModal(true); setMobileMenuOpen(false); }} className="text-sm text-accent-mint font-medium">
                     {t("loginPrompt")}
                   </button>
