@@ -24,8 +24,6 @@ const nextConfig: NextConfig = {
     "@supabase/ssr",
   ],
   async headers() {
-    const scriptSrc = "'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live";
-
     return [
       {
         source: "/(.*)",
