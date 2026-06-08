@@ -12,6 +12,7 @@ import AppointmentPicker from "@/components/AppointmentPicker";
 import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/formatPrice";
+import Image from "next/image";
 
 const countryCodes = [
   { code: "+52", country: "México", maxDigits: 10 },
@@ -560,7 +561,7 @@ export default function CheckoutPage() {
               <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2 scrollbar-thin">
                 {items.map((item) => (
                   <div key={`${item.product_id}-${item.selectedVariation?.id || "none"}`} className="flex items-center gap-3">
-                    <img
+                    <Image
                       src={
                         !item.image_url || item.image_url === "/images/placeholder-product.webp"
                           ? theme === "dark"
@@ -569,6 +570,8 @@ export default function CheckoutPage() {
                           : item.image_url
                       }
                       alt={item.name}
+                      width={48}
+                      height={48}
                       className="w-12 h-12 object-cover rounded-lg border border-border-subtle"
                     />
                     <div className="flex-1">

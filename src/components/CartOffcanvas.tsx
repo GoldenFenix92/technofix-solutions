@@ -9,6 +9,7 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { formatPrice, formatPriceValue } from "@/lib/formatPrice";
 import { useTranslations, useLocale } from "next-intl";
+import Image from "next/image";
 
 interface CartOffcanvasProps {
   isOpen: boolean;
@@ -178,7 +179,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                 className="flex gap-3 bg-bg-secondary/40 backdrop-blur-md p-3 rounded-xl border border-border-subtle hover:border-border-neon/20 transition-all duration-300"
               >
                 <div className="relative w-16 h-16 shrink-0 bg-bg-primary rounded-lg overflow-hidden border border-border-subtle">
-                  <img
+                  <Image
                     src={
                       !item.image_url || item.image_url === "/images/placeholder-product.webp"
                         ? theme === "dark"
@@ -187,6 +188,8 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                         : item.image_url
                     }
                     alt={item.name}
+                    width={64}
+                    height={64}
                     className="w-full h-full object-cover"
                   />
                 </div>
