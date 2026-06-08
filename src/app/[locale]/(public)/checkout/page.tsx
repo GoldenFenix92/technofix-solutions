@@ -562,12 +562,10 @@ export default function CheckoutPage() {
                   <div key={`${item.product_id}-${item.selectedVariation?.id || "none"}`} className="flex items-center gap-3">
                     <img
                       src={
-                        !item.image_url ||
-                        item.image_url === "/images/placeholder-product.png" ||
-                        item.image_url === "/images/placeholder-product.svg"
+                        !item.image_url || item.image_url === "/images/placeholder-product.webp"
                           ? theme === "dark"
-                            ? "/images/placeholder-product-dark.jpg"
-                            : "/images/placeholder-product-light.png"
+                            ? "/images/placeholder-product-dark.webp"
+                            : "/images/placeholder-product-light.webp"
                           : item.image_url
                       }
                       alt={item.name}

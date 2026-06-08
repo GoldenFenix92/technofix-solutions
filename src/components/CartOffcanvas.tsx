@@ -180,9 +180,7 @@ export default function CartOffcanvas({ isOpen, onClose }: CartOffcanvasProps) {
                 <div className="relative w-16 h-16 shrink-0 bg-bg-primary rounded-lg overflow-hidden border border-border-subtle">
                   <img
                     src={
-                      !item.image_url ||
-                      item.image_url === "/images/placeholder-product.webp" ||
-                      item.image_url === "/images/placeholder-product.webp"
+                      !item.image_url || item.image_url === "/images/placeholder-product.webp"
                         ? theme === "dark"
                           ? "/images/placeholder-product-dark.webp"
                           : "/images/placeholder-product-light.webp"
