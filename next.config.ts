@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
               "form-action 'self'; " +
               "object-src 'none'; " +
               "frame-ancestors 'none'; " +
+              "frame-src 'self' https://vercel.live; " +
               "upgrade-insecure-requests;",
           },
         ],

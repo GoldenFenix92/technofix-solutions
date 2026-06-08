@@ -76,7 +76,7 @@ export default function NotificationBell() {
           setOpen(false);
         }}
       />
-      <div className="fixed right-4 md:right-4 left-auto mt-2 w-72 md:w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
+      <div className="fixed right-4 md:right-4 left-auto top-14 w-72 md:w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
         <div className="p-3 border-b border-border-subtle flex items-center justify-between">
           <h3 className="font-semibold text-text-primary text-sm">{t("title")}</h3>
           {unreadCount > 0 && (
