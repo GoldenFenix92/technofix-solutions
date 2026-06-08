@@ -4,12 +4,12 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { apiError } from "@/lib/api-error";
 
 export async function GET(request: NextRequest) {
-  // Rate limiting: 20 peticiones por minuto
-  const rateLimit = await checkRateLimit(
-    request.headers.get("x-forwarded-for") || "unknown",
-    20,
-    60000
-  );
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // Rate limiting: 60 peticiones por minuto por usuario (o IP si no autenticado)
+  const rateLimitKey = user ? `user:${user.id}` : request.headers.get("x-forwarded-for") || "unknown";
+  const rateLimit = await checkRateLimit(rateLimitKey, 60, 60000);
   if (!rateLimit.allowed) {
     return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
   }

@@ -3,8 +3,6 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-const isDevelopment = process.env.NODE_ENV === "development";
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -26,9 +24,7 @@ const nextConfig: NextConfig = {
     "@supabase/ssr",
   ],
   async headers() {
-    const scriptSrc = isDevelopment
-      ? "'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live"
-      : "'self' 'unsafe-inline'";
+    const scriptSrc = "'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live";
 
     return [
       {
@@ -44,13 +40,13 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(), geolocation=()",
           },
           {
             key: "Content-Security-Policy",
             value:
               "default-src 'self'; " +
-              `script-src ${scriptSrc}; ` +
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live; " +
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
               "font-src 'self' https://fonts.gstatic.com; " +
               "img-src 'self' data: blob: https://*.supabase.co; " +
