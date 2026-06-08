@@ -97,9 +97,6 @@ export default function Navbar() {
                 {locale === "es" ? t("languageEn") : t("languageEs")}
               </span>
             </button>
-            <button onClick={toggleTheme} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
-              {theme === "dark" ? <Sun size={20} className="text-text-secondary" /> : <Moon size={20} className="text-text-secondary" />}
-            </button>
             <button onClick={() => setShowCart(true)} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors relative">
               <ShoppingCart size={20} className="text-text-secondary" />
               {mounted && totalItems > 0 && (
@@ -107,6 +104,13 @@ export default function Navbar() {
                   {totalItems}
                 </span>
               )}
+            </button>
+
+            {/* Notificaciones (entre carrito y tema) */}
+            <NotificationBell />
+
+            <button onClick={toggleTheme} className="p-1 lg:p-2 rounded-lg hover:bg-bg-elevated transition-colors">
+              {theme === "dark" ? <Sun size={20} className="text-text-secondary" /> : <Moon size={20} className="text-text-secondary" />}
             </button>
 
             {/* Menú de usuario */}
@@ -169,10 +173,7 @@ export default function Navbar() {
                 <User size={16} className="text-text-secondary" />
               </button>
             )}
-          </div>
-
-          {/* Notificaciones (ambos viewports) */}
-          <NotificationBell />
+            </div>
 
           {/* Móvil: hamburguesa + carrito (visible <1024px) */}
           <div className="flex lg:hidden items-center gap-1">
