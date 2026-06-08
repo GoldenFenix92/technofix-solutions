@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { Bell, X, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslations } from "next-intl";
@@ -67,98 +68,99 @@ export default function NotificationBell() {
 
   if (!user) return null;
 
-  return (
-    <div className="relative">
-      <button
-        onClick={() => setOpen(!open)}
-        className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative"
-      >
-        <Bell size={20} className="text-text-secondary" />
-        {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono">
-            {unreadCount}
-          </span>
-        )}
-      </button>
-
-      {open && (
-        <>
-          {/* Overlay invisible solo para cerrar (sin bloquear otros toques) */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => {
-              setOpen(false);
-            }}
-          />
-          <div className="absolute right-0 md:right-0 left-auto md:left-auto mt-2 w-72 md:w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in"
-               style={{ right: 0, left: "auto" }}>
-            <div className="p-3 border-b border-border-subtle flex items-center justify-between">
-              <h3 className="font-semibold text-text-primary text-sm">{t("title")}</h3>
-              {unreadCount > 0 && (
-                <button onClick={markAllAsRead} className="text-xs text-accent-mint hover:underline">
-                  {t("markAllRead")}
-                </button>
-              )}
-            </div>
-            <div className="max-h-64 md:max-h-80 overflow-y-auto">
-              {notifications.length === 0 ? (
-                <p className="text-text-secondary text-sm text-center py-4">{t("noNotifications")}</p>
-              ) : (
-                notifications.map((n) => {
-                  const isExpanded = expandedId === n.id;
-                  return (
-                    <div key={n.id} className="border-b border-border-subtle/50">
-                      <div
-                        onClick={() => toggleExpand(n.id)}
-                        className="flex items-start justify-between p-3 cursor-pointer hover:bg-bg-secondary/50 transition-colors"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-text-primary font-medium text-sm truncate">
-                            {locale === "en" ? n.title_en : n.title_es}
-                          </p>
-                          {!isExpanded && (
-                            <p className="text-text-secondary text-xs line-clamp-2 mt-0.5">
-                              {locale === "en" ? n.body_en : n.body_es}
-                            </p>
-                          )}
-                        </div>
-                        <button className="ml-2 p-1 text-text-secondary hover:text-text-primary transition-colors">
-                          {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                      </div>
-                      {isExpanded && (
-                        <div className="px-3 pb-3">
-                          <p className="text-text-secondary text-sm whitespace-pre-wrap">
-                            {locale === "en" ? n.body_en : n.body_es}
-                          </p>
-                          <div className="flex items-center justify-between mt-3">
-                            {n.link && (
-                              <Link
-                                href={n.link}
-                                onClick={() => markAsRead(n.id)}
-                                className="text-accent-mint text-xs hover:underline font-medium"
-                              >
-                                {t("goToLink")}
-                              </Link>
-                            )}
-                            <button
-                              onClick={() => markAsRead(n.id)}
-                              className="ml-auto flex items-center gap-1 text-xs text-error hover:underline"
-                            >
-                              <X size={14} />
-                              {t("markRead")}
-                            </button>
-                          </div>
-                        </div>
+  const dropdown = open ? (
+    <>
+      <div
+        className="fixed inset-0 z-40"
+        onClick={() => {
+          setOpen(false);
+        }}
+      />
+      <div className="fixed right-4 md:right-4 left-auto mt-2 w-72 md:w-80 bg-bg-elevated border border-border-subtle rounded-xl shadow-neon-mint z-50 animate-slide-in">
+        <div className="p-3 border-b border-border-subtle flex items-center justify-between">
+          <h3 className="font-semibold text-text-primary text-sm">{t("title")}</h3>
+          {unreadCount > 0 && (
+            <button onClick={markAllAsRead} className="text-xs text-accent-mint hover:underline">
+              {t("markAllRead")}
+            </button>
+          )}
+        </div>
+        <div className="max-h-64 md:max-h-80 overflow-y-auto">
+          {notifications.length === 0 ? (
+            <p className="text-text-secondary text-sm text-center py-4">{t("noNotifications")}</p>
+          ) : (
+            notifications.map((n) => {
+              const isExpanded = expandedId === n.id;
+              return (
+                <div key={n.id} className="border-b border-border-subtle/50">
+                  <div
+                    onClick={() => toggleExpand(n.id)}
+                    className="flex items-start justify-between p-3 cursor-pointer hover:bg-bg-secondary/50 transition-colors"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="text-text-primary font-medium text-sm truncate">
+                        {locale === "en" ? n.title_en : n.title_es}
+                      </p>
+                      {!isExpanded && (
+                        <p className="text-text-secondary text-xs line-clamp-2 mt-0.5">
+                          {locale === "en" ? n.body_en : n.body_es}
+                        </p>
                       )}
                     </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+                    <button className="ml-2 p-1 text-text-secondary hover:text-text-primary transition-colors">
+                      {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    </button>
+                  </div>
+                  {isExpanded && (
+                    <div className="px-3 pb-3">
+                      <p className="text-text-secondary text-sm whitespace-pre-wrap">
+                        {locale === "en" ? n.body_en : n.body_es}
+                      </p>
+                      <div className="flex items-center justify-between mt-3">
+                        {n.link && (
+                          <Link
+                            href={n.link}
+                            onClick={() => markAsRead(n.id)}
+                            className="text-accent-mint text-xs hover:underline font-medium"
+                          >
+                            {t("goToLink")}
+                          </Link>
+                        )}
+                        <button
+                          onClick={() => markAsRead(n.id)}
+                          className="ml-auto flex items-center gap-1 text-xs text-error hover:underline"
+                        >
+                          <X size={14} />
+                          {t("markRead")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </>
+  ) : null;
+
+  return (
+    <>
+      <div className="relative">
+        <button
+          onClick={() => setOpen(!open)}
+          className="p-2 rounded-lg hover:bg-bg-elevated transition-colors relative"
+        >
+          <Bell size={20} className="text-text-secondary" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-accent-magenta text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold font-mono">
+              {unreadCount}
+            </span>
+          )}
+        </button>
+      </div>
+      {dropdown && createPortal(dropdown, document.body)}
+    </>
   );
 }

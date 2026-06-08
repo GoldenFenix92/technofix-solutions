@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   ],
   async headers() {
     const scriptSrc = isDevelopment
-      ? "'self' 'unsafe-inline' 'unsafe-eval'"
+      ? "'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live"
       : "'self' 'unsafe-inline'";
 
     return [

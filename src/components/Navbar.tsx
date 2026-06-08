@@ -222,13 +222,6 @@ export default function Navbar() {
               </nav>
               {user && (
                 <div className="border-t border-border-subtle pt-3 space-y-1">
-                  <Link
-                    href="/perfil"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm text-text-primary hover:bg-bg-elevated transition-colors"
-                  >
-                    {t("profile")}
-                  </Link>
                   {role === "admin" && (
                     <Link
                       href="/admin"
