@@ -51,14 +51,20 @@ export default function Navbar() {
     router.replace(pathname, { locale: newLocale });
   };
 
-  const navLinks = [
+  const publicNavLinks = [
     { href: "/servicios", label: t("services") },
     { href: "/productos", label: t("products") },
     { href: "/cupones", label: t("coupons") },
     { href: "/promociones", label: t("promos") },
     { href: "/paquetes", label: t("bundles") },
+  ];
+
+  const protectedNavLinks = [
+    ...publicNavLinks,
     { href: "/mis-citas", label: t("misCitas") },
   ];
+
+  const navLinks = user ? protectedNavLinks : publicNavLinks;
 
   const displayName = fullName || (locale === "es" ? t("usuario") : t("user"));
 

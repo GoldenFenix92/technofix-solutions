@@ -39,7 +39,7 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
-  const protectedPaths = ["/perfil", "/checkout", "/admin"];
+  const protectedPaths = ["/perfil", "/checkout", "/admin", "/mis-citas"];
   const isProtected = protectedPaths.some(
     (p) => pathname === p || pathname === "/en" + p || pathname === "/es" + p
   );
