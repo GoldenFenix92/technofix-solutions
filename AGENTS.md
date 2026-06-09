@@ -57,6 +57,29 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Password fields: `PasswordInput` component with eye toggle.
 - Currency: MXN only, 2 decimals, comma thousands separator.
 
+## Skills recomendados
+Antes de iniciar cualquier implementación, invocar los siguientes skills según aplique:
+- `vercel:nextjs` — siempre antes de escribir o modificar componentes/rutas de Next.js (App Router, Server Components, Server Actions)
+- `vercel:react-best-practices` — después de editar múltiples componentes TSX
+- `code-review` — antes del reporte final para revisar el diff completo
+- `security-review` — si el cambio toca autenticación, autorización, o datos sensibles
+- `verify` — para verificar cambios visuales/funcionales en el navegador
+
+## Pre-Flight Checklist (obligatorio antes de cada reporte final)
+
+Antes de entregar cualquier reporte; commit; o dar una tarea por terminada, ejecutar esta checklist en orden:
+
+1. [ ] **Regla #1** — ¿Delegué tareas complejas en subagentes apropiados? ¿Los skills usados fueron los correctos para el tipo de trabajo?
+2. [ ] **Regla #2** — ¿Ejecuté algún comando de deploy? (debe ser NO)
+3. [ ] **Regla #3** — ¿El usuario pidió explícitamente un commit? Si no, no commitear.
+4. [ ] **Regla #4** — ¿Hay archivos temporales fuera de `tmp/`? Revisar raíz del proyecto.
+5. [ ] **Regla #5** — ¿Los cambios están documentados en `README.md` y `docs/DEVELOPER.md`?
+6. [ ] **Calidad de código** — ¿Corre `npm run lint` sin errores?
+7. [ ] **Build** — ¿Corre `npm run build` sin errores? (si aplica)
+8. [ ] **Regresiones** — ¿Los cambios pueden romper algo existente? ¿Se verificó con `code-review` o `verify`?
+9. [ ] **Supabase** — Si se tocaron queries o schema, ¿es compatible con los tres clientes (client, server, service)? ¿RLS considerado?
+10. [ ] **Next.js docs** — ¿Se consultó `node_modules/next/dist/docs/` antes de escribir código si había dudas de API?
+
 ## Key file locations
 - `src/proxy.ts` — middleware (i18n + auth guard)
 - `src/i18n/routing.ts` — next-intl config
@@ -66,3 +89,22 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `src/components/admin/ImageUpload.tsx` — image upload with optimization
 - `supabase/schema.sql` — full schema + RLS
 - `supabase/seed-functions.sql` — admin DB panel functions
+
+## Reglas de Verificación (Pre-Reporte)
+
+> Reglas obligatorias que el agente debe revisar y cumplir antes de entregar cualquier reporte final o ejecutar una acción. Incumplirlas cuenta como error.
+
+### Regla #1 — Delegación con subagentes
+Antes de ejecutar cualquier trabajo, analizar los subagentes/herramientas disponibles y delegar tareas complejas en ellos. Evaluar si los roles actuales cubren las necesidades del proyecto; si no, proponer agregar, eliminar o modificar agents según el tipo de implementación para maximizar calidad.
+
+### Regla #2 — No hacer deploy en Vercel
+Prohibido ejecutar `vercel deploy` o cualquier comando que despliegue a producción o preview. El despliegue lo maneja el usuario manualmente.
+
+### Regla #3 — Commits solo bajo instrucción directa
+No realizar commits a menos que el usuario lo indique explícitamente. Los commits van únicamente a la rama `main`. El usuario se encarga de mergear a `production` cuando lo considere oportuno.
+
+### Regla #4 — Archivos temporales en `tmp/`
+Cualquier archivo temporal, de prueba, volcado de datos o generado durante el desarrollo debe ir dentro de `tmp/`. No se permite dejar archivos sueltos en la raíz del proyecto.
+
+### Regla #5 — Actualizar README y DEVELOPER antes del commit
+Antes de cada commit, actualizar `README.md` y `docs/DEVELOPER.md` reflejando los cambios realizados (nuevas rutas, variables de entorno, funcionalidades, configuraciones).

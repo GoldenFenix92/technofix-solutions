@@ -73,4 +73,10 @@ tmp/
 
 # Supabase temp files (generados por `supabase link`, `supabase db pull`, etc.)
 supabase/.temp/
-.env*
+
+# Claude Code / agente local (settings, worktrees, sesiones)
+.claude/
+auth.json
+config.json
+telemetry-device.json
+telemetry-session.json
