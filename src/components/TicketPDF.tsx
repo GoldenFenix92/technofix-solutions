@@ -147,6 +147,11 @@ interface OrderData {
     email: string;
     phone: string;
   };
+  coupons?: {
+    code: string;
+    discount_type: string;
+    discount_value: number;
+  } | null;
 }
 
 export default function TicketPDF({ order }: { order: OrderData }) {
@@ -249,7 +254,14 @@ export default function TicketPDF({ order }: { order: OrderData }) {
           <Text style={styles.paymentMethod}>
             Método de Pago: {order.payment_method === "cash" ? "Efectivo" : "Transferencia"}
           </Text>
-          <Text style={styles.total}>Total: ${(Number(order.total) || 0).toFixed(2)}</Text>
+          <View style={{ alignItems: "flex-end" }}>
+            {order.coupons && (
+              <Text style={{ fontSize: 10, color: "#0e7490", marginBottom: 2 }}>
+                Cupón: {order.coupons.code} ({order.coupons.discount_type === "percentage" ? `${order.coupons.discount_value}%` : `-$${Number(order.coupons.discount_value).toFixed(2)}`})
+              </Text>
+            )}
+            <Text style={styles.total}>Total: ${(Number(order.total) || 0).toFixed(2)}</Text>
+          </View>
         </View>
 
         <Text style={styles.footer}>TechnoFix Solutions – ¡Gracias por tu confianza!</Text>

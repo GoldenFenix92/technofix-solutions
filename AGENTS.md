@@ -108,3 +108,12 @@ Cualquier archivo temporal, de prueba, volcado de datos o generado durante el de
 
 ### Regla #5 — Actualizar README y DEVELOPER antes del commit
 Antes de cada commit, actualizar `README.md` y `docs/DEVELOPER.md` reflejando los cambios realizados (nuevas rutas, variables de entorno, funcionalidades, configuraciones).
+
+### Regla #6 — Archivo de seguimiento `tmp/tareas.md`
+Al inicio de cada sesión de trabajo, crear o actualizar el archivo `tmp/tareas.md` con un checklist de las tareas pendientes. Marcar como completada (✅) cada tarea al finalizarla. Si la sesión se interrumpe, al reanudar se lee primero `tmp/tareas.md` para retomar exactamente donde quedó. El formato debe ser:
+```
+# Tareas — YYYY-MM-DD
+## Nombre del trabajo
+- [x] Tarea completada
+- [ ] Tarea pendiente
+```

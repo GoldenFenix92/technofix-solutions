@@ -7,7 +7,7 @@ import { useToast } from "@/context/ToastContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Download } from "lucide-react";
+import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Download, CheckCircle, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -36,6 +36,8 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
   const [editState, setEditState] = useState("");
   const [editZip, setEditZip] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
+  const [rescheduleWhatsAppLink, setRescheduleWhatsAppLink] = useState("");
 
   const fetchCitas = useCallback(async () => {
     if (!user) return;
@@ -120,7 +122,7 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
 
       const { data: updatedOrder } = await supabase
         .from("orders")
-        .select("*, order_items(products(name_es))")
+        .select("*, coupons!coupon_id(code, discount_type, discount_value), order_items(products(name_es))")
         .eq("id", selectedOrder.id)
         .single();
 
@@ -131,6 +133,9 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
           quantity: i.quantity,
           price: i.price_at_time,
         }));
+        const couponLine = updatedOrder.coupons
+          ? `Cupón: ${updatedOrder.coupons.code}`
+          : "";
         const msg = `
 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
 Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0]}
@@ -139,9 +144,11 @@ Dirección: ${updatedAddress.service_type === "remote" ? "SERVICIO REMOTO" : `${
 Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
 Productos: ${items.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)}
+${couponLine}
 Estado: ${updatedOrder.status}
         `.trim();
-        window.open(getWhatsAppLink("529935180334", msg), "_blank");
+        setRescheduleWhatsAppLink(getWhatsAppLink("529935180334", msg));
+        setShowWhatsAppModal(true);
       }
 
       fetchCitas();
@@ -349,6 +356,43 @@ Estado: ${updatedOrder.status}
               className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm"
             >
               {saving ? t("loading") : t("saveChanges")}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal de WhatsApp post-reagendamiento */}
+      <Modal
+        isOpen={showWhatsAppModal}
+        onClose={() => setShowWhatsAppModal(false)}
+        title="Cita modificada con éxito"
+        size="md"
+      >
+        <div className="space-y-6 text-center">
+          <CheckCircle size={56} className="mx-auto text-accent-mint" />
+          <p className="text-text-primary font-semibold text-lg">
+            Tu cita ha sido actualizada correctamente
+          </p>
+          <p className="text-text-secondary text-sm">
+            Presiona el botón de WhatsApp para notificar al técnico sobre el cambio de horario.
+          </p>
+          {rescheduleWhatsAppLink && (
+            <a
+              href={rescheduleWhatsAppLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#25D366] text-white font-bold rounded-xl hover:bg-[#1da851] transition-all"
+            >
+              <MessageCircle size={20} />
+              Enviar modificación por WhatsApp
+            </a>
+          )}
+          <div>
+            <button
+              onClick={() => setShowWhatsAppModal(false)}
+              className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold"
+            >
+              Cerrar
             </button>
           </div>
         </div>

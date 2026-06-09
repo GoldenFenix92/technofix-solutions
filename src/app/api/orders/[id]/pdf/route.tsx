@@ -57,7 +57,18 @@ export async function GET(
     return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
   }
 
-  // 4. Obtener perfil del cliente (nombre, teléfono)
+  // 4. Obtener datos del cupón si aplica
+  let couponData = null;
+  if (order.coupon_id) {
+    const { data: cp } = await serviceClient
+      .from("coupons")
+      .select("code, discount_type, discount_value")
+      .eq("id", order.coupon_id)
+      .single();
+    couponData = cp;
+  }
+
+  // 5. Obtener perfil del cliente (nombre, teléfono)
   const { data: profile } = await serviceClient
     .from("profiles")
     .select("full_name, phone")
@@ -83,6 +94,7 @@ export async function GET(
   const pdfOrderData = {
     ...order,
     client: clientData,
+    coupons: couponData,
   };
 
   try {

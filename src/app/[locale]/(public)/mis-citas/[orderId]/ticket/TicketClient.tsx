@@ -8,7 +8,7 @@ import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
-import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Download, Globe } from "lucide-react";
+import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Download, Globe, CheckCircle, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getWhatsAppLink } from "@/lib/notifications";
 
@@ -16,12 +16,14 @@ interface TicketClientProps {
   initialOrder: any;
   initialItems: any[];
   initialProfile: any;
+  initialCoupon: any;
 }
 
 export default function TicketClient({
   initialOrder,
   initialItems,
   initialProfile,
+  initialCoupon,
 }: TicketClientProps) {
   const t = useTranslations("appointments");
   const supabase = createClient();
@@ -31,8 +33,11 @@ export default function TicketClient({
   const [order, setOrder] = useState<any>(initialOrder);
   const [items] = useState<any[]>(initialItems);
   const [clientProfile] = useState<any>(initialProfile);
+  const [coupon, setCoupon] = useState<any>(initialCoupon);
 
   const [showReschedule, setShowReschedule] = useState(false);
+  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
+  const [rescheduleWhatsAppLink, setRescheduleWhatsAppLink] = useState("");
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -98,18 +103,23 @@ export default function TicketClient({
 
       const { data: updatedOrder } = await supabase
         .from("orders")
-        .select("*, order_items(products(name_es))")
+        .select("*, coupons!coupon_id(code, discount_type, discount_value), order_items(products(name_es))")
         .eq("id", order.id)
         .single();
 
       if (updatedOrder) {
         setOrder(updatedOrder);
+        if (updatedOrder.coupons) setCoupon(updatedOrder.coupons);
+
         const addr = updatedOrder.shipping_address as Record<string, any>;
         const itemsList = (updatedOrder.order_items || []).map((i: any) => ({
           name: i.products?.name_es || "Producto",
           quantity: i.quantity,
           price: i.price_at_time,
         }));
+        const couponLine = updatedOrder.coupons
+          ? `Cupón: ${updatedOrder.coupons.code}`
+          : "";
         const msg = `
 🔔 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
 Cliente: ${clientProfile?.full_name || clientProfile?.email || "Cliente"}
@@ -118,9 +128,11 @@ Dirección: ${addr.service_type === "remote" ? "SERVICIO REMOTO" : `${addr.addre
 Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
 Productos: ${itemsList.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)} MXN
+${couponLine}
 Estado: ${updatedOrder.status}
         `.trim();
-        window.open(getWhatsAppLink("529935180334", msg), "_blank");
+        setRescheduleWhatsAppLink(getWhatsAppLink("529935180334", msg));
+        setShowWhatsAppModal(true);
       }
     } else {
       const err = await res.json();
@@ -352,8 +364,14 @@ Estado: ${updatedOrder.status}
                   </div>
                   {order.coupon_id && (
                     <div className="flex justify-between text-accent-cyan">
-                      <span>{t("couponApplied")}</span>
-                      <span>—</span>
+                      <span>{t("couponApplied")}{coupon?.code ? ` (${coupon.code})` : ""}</span>
+                      <span>
+                        {coupon?.discount_type === "percentage"
+                          ? `${coupon.discount_value}%`
+                          : coupon?.discount_value
+                            ? `-$${Number(coupon.discount_value).toFixed(2)} MXN`
+                            : "—"}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle">
@@ -447,6 +465,43 @@ Estado: ${updatedOrder.status}
                 className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm"
               >
                 {saving ? t("loading") : t("saveChanges")}
+              </button>
+            </div>
+          </div>
+        </Modal>
+
+        {/* Modal de WhatsApp post-reagendamiento */}
+        <Modal
+          isOpen={showWhatsAppModal}
+          onClose={() => setShowWhatsAppModal(false)}
+          title="Cita modificada con éxito"
+          size="md"
+        >
+          <div className="space-y-6 text-center">
+            <CheckCircle size={56} className="mx-auto text-accent-mint" />
+            <p className="text-text-primary font-semibold text-lg">
+              Tu cita ha sido actualizada correctamente
+            </p>
+            <p className="text-text-secondary text-sm">
+              Presiona el botón de WhatsApp para notificar al técnico sobre el cambio de horario.
+            </p>
+            {rescheduleWhatsAppLink && (
+              <a
+                href={rescheduleWhatsAppLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#25D366] text-white font-bold rounded-xl hover:bg-[#1da851] transition-all"
+              >
+                <MessageCircle size={20} />
+                Enviar modificación por WhatsApp
+              </a>
+            )}
+            <div>
+              <button
+                onClick={() => setShowWhatsAppModal(false)}
+                className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold"
+              >
+                Cerrar
               </button>
             </div>
           </div>
@@ -590,8 +645,14 @@ Estado: ${updatedOrder.status}
             </div>
             {order.coupon_id && (
               <div className="flex justify-between text-gray-500">
-                <span>Descuento Cupón:</span>
-                <span className="text-black">—</span>
+                <span>Descuento Cupón{coupon?.code ? ` (${coupon.code})` : ""}:</span>
+                <span className="text-black">
+                  {coupon?.discount_type === "percentage"
+                    ? `${coupon.discount_value}%`
+                    : coupon?.discount_value
+                      ? `-$${Number(coupon.discount_value).toFixed(2)} MXN`
+                      : "—"}
+                </span>
               </div>
             )}
             <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">

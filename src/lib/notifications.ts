@@ -1,4 +1,11 @@
-export function generateTicketText(order: any, items: any[], shippingAddress: any, appointmentDate?: string, appointmentTime?: string) {
+export function generateTicketText(
+  order: any,
+  items: any[],
+  shippingAddress: any,
+  appointmentDate?: string,
+  appointmentTime?: string,
+  coupon?: { code: string; discount: number } | null
+) {
   const itemsText = items.map((item: any) => {
     const varText = item.selectedVariation ? ` [Var: ${item.selectedVariation.name_es}]` : "";
     return `${item.quantity}x ${item.name}${varText} - $${(item.quantity * item.price).toFixed(2)} MXN`;
@@ -7,6 +14,12 @@ export function generateTicketText(order: any, items: any[], shippingAddress: an
   const addressToShow = (shippingAddress?.serviceType === "remote" || shippingAddress?.service_type === "remote")
     ? "SERVICIO REMOTO"
     : (shippingAddress?.address || "N/A");
+
+  const couponLine = coupon
+    ? `Cupón: ${coupon.code} (-$${coupon.discount.toFixed(2)} MXN)`
+    : order.coupon_id
+      ? "Cupón aplicado"
+      : "";
 
   return `
 TECHNOFIX SOLUTIONS - NUEVO PEDIDO
@@ -20,7 +33,7 @@ Cita: ${appointmentDate ? new Date(appointmentDate + "T00:00:00").toLocaleDateSt
 ${itemsText}
 -----------------------------------------------
 Total: $${order.total?.toFixed(2) || "N/A"} MXN
-${order.coupon_id ? "Cupón aplicado" : ""}
+${couponLine}
 Estado: pendiente
 Gracias por tu compra. TechnoFix Solutions.
   `.trim();
@@ -38,6 +51,16 @@ export function generateTicketTextFromOrder(order: any, items: any[], shippingAd
     ? "SERVICIO REMOTO"
     : (shippingAddress?.address || "N/A");
 
+  const couponLine = order.coupons
+    ? `Cupón: ${order.coupons.code} (-$${
+        order.coupons.discount_type === "percentage"
+          ? (order.total / (1 - order.coupons.discount_value / 100) * order.coupons.discount_value / 100).toFixed(2)
+          : order.coupons.discount_value.toFixed(2)
+      } MXN)`
+    : order.coupon_id
+      ? "Cupón aplicado"
+      : "";
+
   return `
 🧾 TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
 Pedido #${order.id}
@@ -51,7 +74,7 @@ Método de pago: ${order.payment_method || "Transferencia"}
 ${itemsText}
 -----------------------------------------------
 Total: $${order.total.toFixed(2)} MXN
-${order.coupons ? `Cupón aplicado: ${order.coupons.code}` : ""}
+${couponLine}
 Estado: ${order.status}
 Gracias por tu compra. TechnoFix Solutions.
   `.trim();

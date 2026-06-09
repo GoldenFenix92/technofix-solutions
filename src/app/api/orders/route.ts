@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
   if (!body.items || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ error: "El carrito no puede estar vacío" }, { status: 400 });
   }
-  if (!body.total || isNaN(body.total)) {
+  if (body.total === undefined || body.total === null || isNaN(body.total)) {
     return NextResponse.json({ error: "Total inválido" }, { status: 400 });
   }
 

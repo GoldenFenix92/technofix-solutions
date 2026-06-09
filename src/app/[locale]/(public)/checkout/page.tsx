@@ -206,7 +206,8 @@ export default function CheckoutPage() {
           serviceType: serviceType,
         },
         appointmentDate,
-        appointmentTime
+        appointmentTime,
+        couponId && couponCode ? { code: couponCode, discount } : null
       );
       const adminWhatsApp = getWhatsAppLink("529935180334", ticketText);
       setLastOrderId(createdOrder.id);

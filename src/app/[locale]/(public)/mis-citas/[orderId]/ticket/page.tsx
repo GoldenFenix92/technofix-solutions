@@ -35,6 +35,7 @@ export default async function TicketPage({ params }: PageProps) {
         initialOrder={null}
         initialItems={[]}
         initialProfile={null}
+        initialCoupon={null}
       />
     );
   }
@@ -58,11 +59,23 @@ export default async function TicketPage({ params }: PageProps) {
     phone: profileData?.phone || orderData.shipping_address?.phone || "N/A",
   };
 
+  // Obtener datos del cupón si aplica
+  let couponData = null;
+  if (orderData.coupon_id) {
+    const { data: cp } = await supabase
+      .from("coupons")
+      .select("code, discount_type, discount_value")
+      .eq("id", orderData.coupon_id)
+      .single();
+    couponData = cp;
+  }
+
   return (
     <TicketClient
       initialOrder={orderData}
       initialItems={itemsData || []}
       initialProfile={clientProfile}
+      initialCoupon={couponData}
     />
   );
 }

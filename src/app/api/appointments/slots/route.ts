@@ -16,9 +16,12 @@ export async function GET(request: NextRequest) {
     .order("start_time");
 
   if (year && month) {
+    const yearNum = parseInt(year, 10);
+    const monthNum = parseInt(month, 10);
+    const lastDay = new Date(yearNum, monthNum, 0).getDate(); // monthNum (1-12) → day 0 = último día del mes
     query = query
       .gte("date", `${year}-${month.padStart(2, "0")}-01`)
-      .lte("date", `${year}-${month.padStart(2, "0")}-31`);
+      .lte("date", `${year}-${month.padStart(2, "0")}-${lastDay}`);
   }
 
   const { data, error } = await query;
