@@ -128,11 +128,12 @@ export default function CheckoutPage() {
   }, [user, authLoading, router]);
 
   // Redirigir si el carrito está vacío (después de hidratación)
+  // No redirigir si la orden se acaba de completar (modal de éxito visible)
   useEffect(() => {
-    if (mounted && items.length === 0 && user) {
+    if (mounted && items.length === 0 && user && !showSuccess) {
       router.push("/servicios");
     }
-  }, [mounted, items, user, router]);
+  }, [mounted, items, user, router, showSuccess]);
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, "");
