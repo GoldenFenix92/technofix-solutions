@@ -6,6 +6,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # TechnoFix Solutions — Developer Guide for Agents
 
+> ⚡ **Session Start — Supabase Connection Check**
+> 
+> Al iniciar sesión, leer la memoria `supabase-access-token` (en `.claude/memory/`) y exportar `SUPABASE_ACCESS_TOKEN` al entorno antes de cualquier operación con Supabase que requiera Management API o `supabase` CLI. Si el token no está disponible, recordar al usuario que lo proporcione.
+> 
+> **Management API endpoint**: `POST https://api.supabase.com/v1/projects/{ref}/database/query`
+> **Auth**: `Authorization: Bearer {token}`, `Content-Type: application/json`
+> **Body**: `{ "query": "SQL statement" }`
+> 
+> El token es sensible — **NO** incluirlo en archivos trackeados por git (AGENTS.md, CLAUDE.md, README.md, etc.).
+
 ## Commands
 - `npm run dev` — Turbopack dev server on :3000
 - `npm run build` — production build

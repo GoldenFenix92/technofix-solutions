@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
-import { Shield, Globe, Home, CreditCard, Banknote, MessageSquare } from "lucide-react";
+import { Shield, Globe, Home, CreditCard, Banknote, MessageSquare, Tag, X } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
@@ -51,7 +51,7 @@ export default function CheckoutPage() {
   const tr = useTranslations();
   const locale = useLocale();
   const { user, loading: authLoading } = useAuth();
-  const { items, getTotal, discount, couponCode, couponId, clearCart } = useCartStore();
+  const { items, getTotal, discount, couponCode, couponId, clearCart, applyCoupon, removeCoupon } = useCartStore();
   const { addToast } = useToast();
   const { theme } = useTheme();
   const router = useRouter();
@@ -73,6 +73,10 @@ export default function CheckoutPage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [lastOrderId, setLastOrderId] = useState<number | null>(null);
   const [lastWhatsAppLink, setLastWhatsAppLink] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [couponSuccess, setCouponSuccess] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -143,6 +147,52 @@ export default function CheckoutPage() {
   const handleZipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, "");
     setZip(value);
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponInput.trim()) return;
+    setCouponError("");
+    setCouponSuccess("");
+    setCouponLoading(true);
+
+    try {
+      const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput.trim(), cartTotal: subtotal }),
+      });
+      const data = await res.json();
+
+      if (!data.valid) {
+        const errorMsg = data.error || t("couponInvalid");
+        setCouponError(errorMsg);
+        addToast(errorMsg, "error");
+      } else {
+        applyCoupon(
+          couponInput.trim().toUpperCase(),
+          data.discount,
+          data.discountType,
+          data.couponId
+        );
+        const successMsg = t("couponAppliedSuccess", { code: couponInput.trim().toUpperCase() });
+        setCouponSuccess(successMsg);
+        setCouponInput("");
+        addToast(successMsg, "success");
+      }
+    } catch {
+      setCouponError(t("couponError"));
+      addToast(t("couponConnectionError"), "error");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    removeCoupon();
+    setCouponSuccess("");
+    setCouponError("");
+    addToast(t("couponRemoved"), "info");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -601,9 +651,73 @@ export default function CheckoutPage() {
                     {formatPrice(items.reduce((sum, i) => sum + i.quantity * i.price, 0))}
                   </span>
                 </div>
+
+                {/* Cupón */}
+                {couponCode ? (
+                  <div className="flex items-center justify-between bg-accent-cyan/10 border border-accent-cyan/20 rounded-lg px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Tag size={14} className="text-accent-cyan" />
+                      <span className="text-accent-cyan font-bold text-xs uppercase tracking-wider font-mono">
+                        {couponCode}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-accent-cyan font-mono text-xs font-bold">
+                        -{formatPrice(discount)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="text-error hover:bg-error/10 rounded p-0.5 transition-colors cursor-pointer"
+                        title={t("removeCoupon")}
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => {
+                        setCouponInput(e.target.value);
+                        setCouponError("");
+                        setCouponSuccess("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleApplyCoupon();
+                        }
+                      }}
+                      placeholder={t("couponPlaceholder")}
+                      className="flex-1 bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-xs uppercase focus:outline-none focus:border-accent-mint/50 focus:bg-bg-secondary transition-all font-mono text-text-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      disabled={couponLoading || !couponInput.trim()}
+                      className="bg-accent-cyan text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider hover:shadow-neon-cyan hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                    >
+                      {couponLoading ? "..." : t("applyCoupon")}
+                    </button>
+                  </div>
+                )}
+
+                {couponError && (
+                  <div className="flex items-center gap-2 mt-2 bg-error/10 border border-error/30 rounded-lg px-3 py-2">
+                    <X size={12} className="text-error shrink-0" />
+                    <p className="text-error text-[11px] font-semibold">{couponError}</p>
+                  </div>
+                )}
+                {couponSuccess && (
+                  <p className="text-accent-mint text-[11px] mt-1.5 font-semibold">{couponSuccess}</p>
+                )}
+
                 {discount > 0 && (
                   <div className="flex justify-between text-sm text-accent-cyan font-mono font-bold">
-                    <span>{t("discount")} {couponCode && `(${couponCode})`}</span>
+                    <span>{t("discount")}</span>
                     <span>-{formatPrice(discount)}</span>
                   </div>
                 )}

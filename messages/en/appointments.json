@@ -73,5 +73,21 @@
   "downloadTeamViewer": "Download Official TeamViewer →",
   "varLabel": "Var:",
   "errorLoading": "We could not load your appointments. Please try again.",
-  "unexpectedError": "An unexpected error occurred."
+  "unexpectedError": "An unexpected error occurred.",
+  "whatsappModalTitle": "Appointment modified successfully",
+  "whatsappModalSuccess": "Your appointment has been updated successfully",
+  "whatsappModalPrompt": "Press the WhatsApp button to notify the technician about the schedule change.",
+  "whatsappSendChange": "Send change via WhatsApp",
+  "whatsappClose": "Close",
+  "whatsappHeader": "APPOINTMENT MODIFICATION",
+  "whatsappClient": "Client",
+  "whatsappPhone": "Phone",
+  "whatsappAddress": "Address",
+  "whatsappRemoteService": "REMOTE SERVICE",
+  "whatsappPreviousDate": "Previous date",
+  "whatsappNewDate": "New date",
+  "whatsappProducts": "Products",
+  "whatsappTotal": "Total",
+  "whatsappStatus": "Status",
+  "whatsappCoupon": "Coupon"
 }

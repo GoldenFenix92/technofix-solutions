@@ -98,6 +98,7 @@ export default function TicketClient({
     });
 
     if (res.ok) {
+      const resData = await res.json();
       addToast(t("rescheduleSuccess"), "success");
       setShowReschedule(false);
 
@@ -121,11 +122,14 @@ export default function TicketClient({
           ? `Cupón: ${updatedOrder.coupons.code}`
           : "";
         const msg = `
-🔔 MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
+🔔 MODIFICACIÓN DE CITA #${updatedOrder.id}
 Cliente: ${clientProfile?.full_name || clientProfile?.email || "Cliente"}
 Teléfono: ${addr.phone}
 Dirección: ${addr.service_type === "remote" ? "SERVICIO REMOTO" : `${addr.address}, ${addr.city}, ${addr.state}, CP ${addr.zip}`}
-Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
+───────────────────
+📅 Fecha anterior: ${resData.previousDate} ${resData.previousTime}
+📅 Nueva fecha: ${resData.newDate} ${resData.newTime}
+───────────────────
 Productos: ${itemsList.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)} MXN
 ${couponLine}
@@ -182,7 +186,7 @@ Estado: ${updatedOrder.status}
                 >
                   <Download size={16} /> {t("downloadPDF") || "Descargar PDF"}
                 </a>
-                {!isFinal(order.status) && (
+                {!isFinal(order.status) && !order.rescheduled && (
                   <button
                     onClick={openReschedule}
                     className="px-4 py-2 bg-accent-cyan/10 text-accent-cyan rounded-xl hover:bg-accent-cyan hover:text-white transition-all text-sm font-semibold flex items-center gap-2 cursor-pointer"
@@ -408,6 +412,8 @@ Estado: ${updatedOrder.status}
                 <AppointmentPicker
                   initialDate={order.appointment_date}
                   selectedSlotId={newSlotId}
+                  currentSlotId={order.appointment_slot_id}
+                  excludeOrderId={order.id}
                   onSelect={(slotId, date, time) => {
                     setNewSlotId(slotId);
                     setNewDate(date);
@@ -474,16 +480,16 @@ Estado: ${updatedOrder.status}
         <Modal
           isOpen={showWhatsAppModal}
           onClose={() => setShowWhatsAppModal(false)}
-          title="Cita modificada con éxito"
+          title={t("whatsappModalTitle")}
           size="md"
         >
           <div className="space-y-6 text-center">
             <CheckCircle size={56} className="mx-auto text-accent-mint" />
             <p className="text-text-primary font-semibold text-lg">
-              Tu cita ha sido actualizada correctamente
+              {t("whatsappModalSuccess")}
             </p>
             <p className="text-text-secondary text-sm">
-              Presiona el botón de WhatsApp para notificar al técnico sobre el cambio de horario.
+              {t("whatsappModalPrompt")}
             </p>
             {rescheduleWhatsAppLink && (
               <a
@@ -493,7 +499,7 @@ Estado: ${updatedOrder.status}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#25D366] text-white font-bold rounded-xl hover:bg-[#1da851] transition-all"
               >
                 <MessageCircle size={20} />
-                Enviar modificación por WhatsApp
+                {t("whatsappSendChange")}
               </a>
             )}
             <div>
@@ -501,7 +507,7 @@ Estado: ${updatedOrder.status}
                 onClick={() => setShowWhatsAppModal(false)}
                 className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold"
               >
-                Cerrar
+                {t("whatsappClose")}
               </button>
             </div>
           </div>

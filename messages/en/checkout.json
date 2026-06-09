@@ -51,5 +51,15 @@
   "downloadTeamViewer": "Download Official TeamViewer →",
   "cancelled": "Order cancelled",
   "varLabel": "Var:",
-  "mxn": "MXN"
+  "mxn": "MXN",
+  "couponPlaceholder": "Coupon code",
+  "applyCoupon": "Apply",
+  "couponApplied": "Coupon applied",
+  "couponAppliedSuccess": "Coupon \"{code}\" applied!",
+  "couponInvalid": "Invalid or already used coupon",
+  "couponError": "Error validating coupon",
+  "couponConnectionError": "Connection error validating coupon",
+  "couponRemoved": "Coupon removed",
+  "removeCoupon": "Remove",
+  "couponAlreadyUsed": "This coupon has already been used in a previous order"
 }

@@ -31,15 +31,23 @@ export async function PUT(
   const orderId = parseInt(id);
   const { date, time, slot_id, phone, address, city, state, zip } = await request.json();
 
-  // Verificar propiedad de la orden
+  // Verificar propiedad de la orden + bandera de reagendamiento
   const { data: order, error: orderError } = await supabase
     .from("orders")
-    .select("user_id, status, shipping_address")
+    .select("user_id, status, shipping_address, rescheduled, appointment_date, appointment_time")
     .eq("id", orderId)
     .single();
 
   if (orderError || !order || order.user_id !== user.id) {
     return NextResponse.json({ error: "Orden no encontrada", errorKey: "admin.errors.orderNotFound" }, { status: 404 });
+  }
+
+  // Verificar que no haya sido reagendada previamente
+  if (order.rescheduled) {
+    return NextResponse.json(
+      { error: "Esta cita ya fue reagendada anteriormente. No se permiten más cambios.", errorKey: "admin.errors.alreadyRescheduled" },
+      { status: 400 }
+    );
   }
 
   // Solo permitir cambios en estados activos
@@ -49,6 +57,10 @@ export async function PUT(
       { status: 400 }
     );
   }
+
+  // Guardar fecha/hora anterior para el response
+  const previousDate = order.appointment_date;
+  const previousTime = order.appointment_time;
 
   // Construir nuevo shipping_address
   const currentShipping = (order.shipping_address as Record<string, any>) || {};
@@ -64,6 +76,7 @@ export async function PUT(
   // Actualizar campos
   const updateData: Record<string, any> = {
     shipping_address: updatedShipping,
+    rescheduled: true, // Marcar como reagendada
   };
   if (date) updateData.appointment_date = date;
   if (time) updateData.appointment_time = time;
@@ -78,5 +91,11 @@ export async function PUT(
     return apiError(updateError, "Reschedule PUT", 500, "admin.errors.internalServerError");
   }
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    success: true,
+    previousDate,
+    previousTime,
+    newDate: date || previousDate,
+    newTime: time || previousTime,
+  });
 }

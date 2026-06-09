@@ -27,7 +27,7 @@ export default async function MisCitasPage({ params }: PageProps) {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "id, appointment_date, appointment_time, status, total, shipping_address, order_items(products(name_es)), hidden_by_user"
+        "id, appointment_date, appointment_time, appointment_slot_id, rescheduled, status, total, shipping_address, order_items(products(name_es)), hidden_by_user"
       )
       .eq("user_id", user!.id)
       .not("appointment_date", "is", null)

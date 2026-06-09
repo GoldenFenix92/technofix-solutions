@@ -73,5 +73,21 @@
   "downloadTeamViewer": "Descargar TeamViewer Oficial →",
   "varLabel": "Var:",
   "errorLoading": "No pudimos cargar tus citas. Intenta de nuevo.",
-  "unexpectedError": "Ocurrió un error inesperado."
+  "unexpectedError": "Ocurrió un error inesperado.",
+  "whatsappModalTitle": "Cita modificada con éxito",
+  "whatsappModalSuccess": "Tu cita ha sido actualizada correctamente",
+  "whatsappModalPrompt": "Presiona el botón de WhatsApp para notificar al técnico sobre el cambio de horario.",
+  "whatsappSendChange": "Enviar modificación por WhatsApp",
+  "whatsappClose": "Cerrar",
+  "whatsappHeader": "MODIFICACIÓN DE CITA",
+  "whatsappClient": "Cliente",
+  "whatsappPhone": "Teléfono",
+  "whatsappAddress": "Dirección",
+  "whatsappRemoteService": "SERVICIO REMOTO",
+  "whatsappPreviousDate": "Fecha anterior",
+  "whatsappNewDate": "Nueva fecha",
+  "whatsappProducts": "Productos",
+  "whatsappTotal": "Total",
+  "whatsappStatus": "Estado",
+  "whatsappCoupon": "Cupón"
 }

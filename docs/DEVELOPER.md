@@ -284,6 +284,7 @@ src/
 | `supabase/seed_data.sql` | Datos de demostración (12 productos, 3 cupones, 2 paquetes, 30 días de citas) |
 | `supabase/clean_db.sql` | Limpieza completa de datos con reset de secuencias |
 | `supabase/migrations/00006_rate_limits.sql` | Migración del sistema de rate limiting |
+| `supabase/migrations/00007_rescheduled_flag.sql` | Columna `rescheduled` para límite de 1 reagendamiento |
 | `scripts/reset-debug-db.cjs` | Script automatizado: vacía + repuebla vía REST API |
 | `.env.example` | Plantilla de variables de entorno |
 | `eslint.config.mjs` | Flat config de ESLint |
@@ -437,8 +438,9 @@ Pedidos realizados por usuarios.
 | `total` | NUMERIC | |
 | `coupon_id` | INTEGER FK | |
 | `shipping_address` | JSONB | Datos completos de envío |
-| `appointment_slot_id` | INTEGER | |
+| `appointment_slot_id` | INTEGER | FK → appointment_slots |
 | `appointment_date` / `appointment_time` | DATE / TEXT | |
+| `rescheduled` | BOOLEAN | DEFAULT false — indica si ya fue reagendada (máx. 1 cambio) |
 | `payment_method` | TEXT | transfer, cash |
 | `hidden_by_admin` | BOOLEAN | DEFAULT false |
 
@@ -594,15 +596,14 @@ Configuración pública de métodos de pago.
 { "methods": ["transfer", "cash"], "prepayment_percent": 50 }
 ```
 
-#### `GET /api/appointments/occupied?date=2026-06-15`
-Slots ocupados para una fecha específica.
+#### `GET /api/appointments/occupied?date=2026-06-15&exclude_order_id=42`
+Slots ocupados para una fecha específica. `exclude_order_id` (opcional) excluye la orden actual para que su slot siga disponible durante reagendamiento.
 ```json
 [2, 5, 8]  // IDs de appointment_slots reservados
 ```
 
-#### `POST /api/appointments/slots`
-Obtiene slots disponibles filtrados.
-- **Body**: `{ "date": "2026-06-15" }`
+#### `GET /api/appointments/slots?year=2026&month=6`
+Obtiene slots de un mes completo. El cálculo del último día es dinámico (`new Date(year, month, 0).getDate()`).
 
 #### `POST /api/coupons/validate`
 Valida un cupón contra el carrito actual.
@@ -624,8 +625,9 @@ Detalle de una orden (propietario o admin).
 #### `GET /api/orders/[id]/pdf`
 Genera y descarga ticket PDF. Valida propiedad o admin.
 
-#### `PATCH /api/orders/[id]/reschedule`
-Reagenda la cita de una orden.
+#### `PUT /api/orders/[id]/reschedule`
+Reagenda la cita de una orden. Verifica que no haya sido reagendada antes (`rescheduled !== true`). Retorna `previousDate`, `previousTime`, `newDate`, `newTime`. Marca `rescheduled = true` al completar.
+- **Body**: `{ "date", "time", "slot_id", "phone", "address", "city", "state", "zip" }`
 
 #### `GET /api/notifications`
 Notificaciones pendientes del usuario (propias + globales no leídas).

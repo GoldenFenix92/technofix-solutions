@@ -19,12 +19,21 @@ export async function GET(request: NextRequest) {
   const date = searchParams.get("date");
   if (!date) return NextResponse.json({ error: "Fecha requerida" }, { status: 400 });
 
-  const { data: orders, error } = await supabase
+  const excludeOrderId = searchParams.get("exclude_order_id");
+
+  let query = supabase
     .from("orders")
     .select("appointment_slot_id")
     .eq("appointment_date", date)
     .not("status", "in", "('cancelled')")
     .not("appointment_slot_id", "is", null);
+
+  // Excluir la orden actual para que su slot no aparezca como ocupado al reagendar
+  if (excludeOrderId) {
+    query = query.neq("id", parseInt(excludeOrderId));
+  }
+
+  const { data: orders, error } = await query;
 
   if (error) return apiError(error, "Occupied Slots GET");
 

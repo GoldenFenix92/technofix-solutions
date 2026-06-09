@@ -158,28 +158,34 @@ export async function POST(request: NextRequest) {
     return apiError(itemsError, "Orders POST items");
   }
 
-  // Incrementar used_count del cupón si se aplicó uno
+  // Validar y registrar uso del cupón de forma atómica via RPC
   if (body.coupon_id) {
-    const { data: coupon } = await serviceClient
-      .from("coupons")
-      .select("used_count")
-      .eq("id", body.coupon_id)
-      .single();
+    const { data: couponResult, error: couponRpcError } = await serviceClient
+      .rpc("use_coupon", {
+        p_coupon_id: body.coupon_id,
+        p_user_id: user.id,
+        p_order_id: newOrder.id,
+      });
 
-    if (coupon) {
-      await serviceClient
-        .from("coupons")
-        .update({ used_count: (coupon.used_count || 0) + 1 })
-        .eq("id", body.coupon_id);
+    if (couponRpcError || !couponResult) {
+      // Si el RPC falla, eliminar la orden para mantener consistencia
+      await serviceClient.from("orders").delete().eq("id", newOrder.id);
+      return apiError(
+        couponRpcError || new Error("Error al procesar el cupón"),
+        "Orders POST coupon RPC"
+      );
+    }
 
-      // Registrar el uso en la tabla coupon_usages para límites por usuario
-      await serviceClient
-        .from("coupon_usages")
-        .insert({
-          coupon_id: body.coupon_id,
-          user_id: user.id,
-          order_id: newOrder.id
-        });
+    // couponResult es un jsonb: { valid: boolean, error?: string }
+    const result = typeof couponResult === "string" ? JSON.parse(couponResult) : couponResult;
+
+    if (!result.valid) {
+      // Cupón inválido — eliminar la orden y retornar error claro
+      await serviceClient.from("orders").delete().eq("id", newOrder.id);
+      return NextResponse.json(
+        { error: result.error || "Cupón no válido" },
+        { status: 400 }
+      );
     }
   }
 

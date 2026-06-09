@@ -48,7 +48,7 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
       const { data, error: fetchError } = await supabase
         .from("orders")
         .select(
-          "id, appointment_date, appointment_time, status, total, shipping_address, order_items(products(name_es)), hidden_by_user"
+          "id, appointment_date, appointment_time, appointment_slot_id, rescheduled, status, total, shipping_address, order_items(products(name_es)), hidden_by_user"
         )
         .eq("user_id", user.id)
         .not("appointment_date", "is", null)
@@ -117,6 +117,7 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
     });
 
     if (res.ok) {
+      const resData = await res.json();
       addToast(t("rescheduleSuccess"), "success");
       setShowReschedule(false);
 
@@ -137,11 +138,14 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
           ? `Cupón: ${updatedOrder.coupons.code}`
           : "";
         const msg = `
-MODIFICACIÓN DE PEDIDO #${updatedOrder.id}
+🔔 MODIFICACIÓN DE CITA #${updatedOrder.id}
 Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0]}
 Teléfono: ${updatedAddress.phone}
 Dirección: ${updatedAddress.service_type === "remote" ? "SERVICIO REMOTO" : `${updatedAddress.address}, ${updatedAddress.city}, ${updatedAddress.state}, CP ${updatedAddress.zip}`}
-Cita: ${updatedOrder.appointment_date} ${updatedOrder.appointment_time}
+───────────────────
+📅 Fecha anterior: ${resData.previousDate} ${resData.previousTime}
+📅 Nueva fecha: ${resData.newDate} ${resData.newTime}
+───────────────────
 Productos: ${items.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)}
 ${couponLine}
@@ -248,7 +252,7 @@ Estado: ${updatedOrder.status}
                 >
                   <Eye size={14} /> {t("viewTicket")}
                 </Link>
-                {!isFinal(cita.status) && (
+                {!isFinal(cita.status) && !cita.rescheduled && (
                   <>
                     <a
                       href={`/api/orders/${cita.id}/pdf`}
@@ -303,6 +307,8 @@ Estado: ${updatedOrder.status}
               <AppointmentPicker
                 initialDate={selectedOrder.appointment_date}
                 selectedSlotId={newSlotId}
+                currentSlotId={selectedOrder.appointment_slot_id}
+                excludeOrderId={selectedOrder.id}
                 onSelect={(slotId, date, time) => {
                   setNewSlotId(slotId);
                   setNewDate(date);
@@ -365,16 +371,16 @@ Estado: ${updatedOrder.status}
       <Modal
         isOpen={showWhatsAppModal}
         onClose={() => setShowWhatsAppModal(false)}
-        title="Cita modificada con éxito"
+        title={t("whatsappModalTitle")}
         size="md"
       >
         <div className="space-y-6 text-center">
           <CheckCircle size={56} className="mx-auto text-accent-mint" />
           <p className="text-text-primary font-semibold text-lg">
-            Tu cita ha sido actualizada correctamente
+            {t("whatsappModalSuccess")}
           </p>
           <p className="text-text-secondary text-sm">
-            Presiona el botón de WhatsApp para notificar al técnico sobre el cambio de horario.
+            {t("whatsappModalPrompt")}
           </p>
           {rescheduleWhatsAppLink && (
             <a
@@ -384,7 +390,7 @@ Estado: ${updatedOrder.status}
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#25D366] text-white font-bold rounded-xl hover:bg-[#1da851] transition-all"
             >
               <MessageCircle size={20} />
-              Enviar modificación por WhatsApp
+              {t("whatsappSendChange")}
             </a>
           )}
           <div>
@@ -392,7 +398,7 @@ Estado: ${updatedOrder.status}
               onClick={() => setShowWhatsAppModal(false)}
               className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold"
             >
-              Cerrar
+              {t("whatsappClose")}
             </button>
           </div>
         </div>
