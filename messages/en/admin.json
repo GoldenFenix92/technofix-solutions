@@ -421,7 +421,16 @@
     "downloadPdf": "Download PDF",
     "varLabel": "Var:",
     "selectProduct": "Select product",
-    "noVariation": "No variation"
+    "noVariation": "No variation",
+    "addProduct": "+ Add product",
+    "email": "Email",
+    "paymentMethod": "Payment method",
+    "appointment": "Appointment",
+    "changeAppointment": "Change appointment",
+    "cancellationReason": "Cancellation reason",
+    "cancellationReasonPlaceholder": "Describe the reason for cancellation...",
+    "showHidden": "Show deleted",
+    "hideHidden": "Hide deleted"
   },
   "users": {
     "title": "Users",

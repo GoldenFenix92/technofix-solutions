@@ -421,7 +421,16 @@
     "downloadPdf": "Descargar PDF",
     "varLabel": "Var:",
     "selectProduct": "Seleccionar producto",
-    "noVariation": "Sin variante"
+    "noVariation": "Sin variante",
+    "addProduct": "+ Agregar producto",
+    "email": "Email",
+    "paymentMethod": "Método de pago",
+    "appointment": "Cita",
+    "changeAppointment": "Cambiar cita",
+    "cancellationReason": "Motivo de cancelación",
+    "cancellationReasonPlaceholder": "Describa el motivo de la cancelación...",
+    "showHidden": "Mostrar eliminadas",
+    "hideHidden": "Ocultar eliminadas"
   },
   "users": {
     "title": "Usuarios",

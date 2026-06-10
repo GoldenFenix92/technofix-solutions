@@ -77,6 +77,8 @@ export default function AdminOrdenes() {
   const [selectedAddVariation, setSelectedAddVariation] = useState<any | null>(null);
   const [addQuantity, setAddQuantity] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [showEliminated, setShowEliminated] = useState(false);
+  const [editCancellationReason, setEditCancellationReason] = useState("");
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -84,12 +86,12 @@ export default function AdminOrdenes() {
     const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
-      setOrders(data.filter((o: Order) => !o.hidden_by_admin));
+      setOrders(showEliminated ? data : data.filter((o: Order) => !o.hidden_by_admin));
     } else {
       addToast(t("statusError"), "error");
     }
     setLoading(false);
-  }, [filter, addToast, t]);
+  }, [filter, showEliminated, addToast, t]);
 
   useEffect(() => {
     fetchOrders();
@@ -131,6 +133,7 @@ export default function AdminOrdenes() {
     setEditState(addr.state || "");
     setEditZip(addr.zip || "");
     setEditItems(order.order_items || []);
+    setEditCancellationReason(addr.cancellation_reason || "");
     setEditModal(true);
     fetch("/api/admin/products").then(r => r.ok && r.json()).then(setAvailableProducts).catch(() => {});
   };
@@ -162,11 +165,13 @@ export default function AdminOrdenes() {
             selected_variation: item.selected_variation || null,
           })),
           shipping_address: {
+            ...(selectedOrder.shipping_address as Record<string, any> || {}),
             address: editAddress,
             phone: editPhone,
             city: editCity,
             state: editState,
             zip: editZip,
+            cancellation_reason: editStatus === "cancelled" ? editCancellationReason : "",
           },
         }),
       });
@@ -195,6 +200,20 @@ export default function AdminOrdenes() {
       addToast(t("hiddenToast"), "info");
       fetchOrders();
       if (selectedOrder?.id === orderId) closeModals();
+    } else {
+      addToast(t("hideError"), "error");
+    }
+  };
+
+  const handleRestoreOrder = async (orderId: number) => {
+    const res = await fetch("/api/admin/orders", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: orderId, hidden_by_admin: false }),
+    });
+    if (res.ok) {
+      addToast("Orden restaurada", "success");
+      fetchOrders();
     } else {
       addToast(t("hideError"), "error");
     }
@@ -233,6 +252,12 @@ export default function AdminOrdenes() {
           </select>
           <button onClick={fetchOrders} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors" title={t("refresh")}>
             <RefreshCw size={18} className="text-text-secondary" />
+          </button>
+          <button
+            onClick={() => setShowEliminated(!showEliminated)}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${showEliminated ? "bg-error/20 text-error" : "bg-bg-primary text-text-secondary hover:bg-bg-elevated"}`}
+          >
+            {showEliminated ? t("hideHidden") : t("showHidden")}
           </button>
         </div>
       </div>
@@ -288,9 +313,15 @@ export default function AdminOrdenes() {
                       <button onClick={() => openEditModal(order)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
                         <Edit3 size={16} className="text-accent-cyan" />
                       </button>
-                      <button onClick={() => handleDeleteOrder(order.id)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
-                        <Trash2 size={16} className="text-error" />
-                      </button>
+                      {order.hidden_by_admin ? (
+                        <button onClick={() => handleRestoreOrder(order.id)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title="Restaurar">
+                          <RefreshCw size={16} className="text-accent-mint" />
+                        </button>
+                      ) : (
+                        <button onClick={() => handleDeleteOrder(order.id)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                          <Trash2 size={16} className="text-error" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -319,10 +350,22 @@ export default function AdminOrdenes() {
               <h3 className="font-semibold text-text-primary mb-3">{t("clientData")}</h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><p className="text-text-secondary">{t("name")}</p><p className="text-text-primary">{selectedOrder.profiles?.full_name || t("n/a")}</p></div>
-                <div><p className="text-text-secondary">{t("phone")}</p><p className="text-text-primary">{selectedOrder.profiles?.phone || t("n/a")}</p></div>
+                <div><p className="text-text-secondary">{t("phone")}</p><p className="text-text-primary">{selectedOrder.shipping_address?.phone || selectedOrder.profiles?.phone || t("n/a")}</p></div>
+                <div><p className="text-text-secondary">{t("email")}</p><p className="text-text-primary">{selectedOrder.shipping_address?.email || t("n/a")}</p></div>
+                <div><p className="text-text-secondary">{t("paymentMethod")}</p><p className="text-text-primary">{selectedOrder.shipping_address?.payment_method === "cash" ? "Efectivo" : selectedOrder.shipping_address?.payment_method === "transfer" ? "Transferencia" : t("n/a")}</p></div>
                 <div><p className="text-text-secondary">{t("status")}</p><span className="font-medium" style={{ color: getStatusColor(selectedOrder.status) }}>{t(selectedOrder.status)}</span></div>
               </div>
             </div>
+            {(selectedOrder.appointment_date || selectedOrder.appointment_time) && (
+              <div className="bg-bg-primary rounded-xl p-4">
+                <h3 className="font-semibold text-text-primary mb-3">{t("appointment")}</h3>
+                <div className="text-sm space-y-1">
+                  {selectedOrder.appointment_date && <p className="text-text-primary">{new Date(selectedOrder.appointment_date + "T00:00:00").toLocaleDateString("es-MX", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>}
+                  {selectedOrder.appointment_time && <p className="text-text-secondary">{selectedOrder.appointment_time}</p>}
+                  {selectedOrder.shipping_address?.service_type === "remote" && <p className="text-xs font-bold text-accent-cyan font-mono mt-1">{t("remoteService")}</p>}
+                </div>
+              </div>
+            )}
             {selectedOrder.shipping_address && (
               <div className="bg-bg-primary rounded-xl p-4">
                 <h3 className="font-semibold text-text-primary mb-3">
@@ -337,6 +380,12 @@ export default function AdminOrdenes() {
                     {selectedOrder.shipping_address.country && <p className="text-text-secondary">{selectedOrder.shipping_address.country}</p>}
                   </div>
                 )}
+              </div>
+            )}
+            {selectedOrder.status === "cancelled" && selectedOrder.shipping_address?.cancellation_reason && (
+              <div className="bg-error/10 rounded-xl p-4 border border-error/20">
+                <h3 className="font-semibold text-text-primary mb-1">{t("cancellationReason")}</h3>
+                <p className="text-sm text-text-primary">{selectedOrder.shipping_address.cancellation_reason}</p>
               </div>
             )}
             <div>
@@ -533,6 +582,18 @@ export default function AdminOrdenes() {
               currentSlotId={selectedOrder?.appointment_slot_id ?? null}
               excludeOrderId={selectedOrder?.id ?? null}
             />
+            {editStatus === "cancelled" && (
+              <div>
+                <label className="block text-xs font-semibold text-text-secondary mb-1">{t("cancellationReason")}</label>
+                <textarea
+                  value={editCancellationReason}
+                  onChange={(e) => setEditCancellationReason(e.target.value)}
+                  placeholder={t("cancellationReasonPlaceholder")}
+                  rows={3}
+                  className="w-full bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint resize-none"
+                />
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label={t("phone")} name="phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
               {selectedOrder.shipping_address?.service_type !== "remote" && (
