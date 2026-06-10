@@ -3,18 +3,29 @@ import { createClient } from "@supabase/supabase-js";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-const ALLOWED_ORIGINS = [
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  "http://localhost:3000",
-  "https://web-technofix-solutions.vercel.app",
-];
-
-export function validateOrigin(request: NextRequest): boolean {
+/**
+ * Valida que Origin/Referer sea un origen permitido.
+ * Acepta localhost (desarrollo), .vercel.app (preview/prod), y NEXT_PUBLIC_SITE_URL.
+ */
+function validateOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
+  const host = request.headers.get("host");
   if (!origin && !referer) return true;
+
   const source = origin || referer || "";
-  return ALLOWED_ORIGINS.some((allowed) => allowed && source.startsWith(allowed));
+  const sourceOrigin = (() => {
+    try { return new URL(source).origin; } catch { return source; }
+  })();
+
+  if (sourceOrigin.includes("localhost")) return true;
+  if (sourceOrigin.includes(".vercel.app")) return true;
+  if (host && sourceOrigin.includes(host)) return true;
+
+  const allowed = process.env.NEXT_PUBLIC_SITE_URL;
+  if (allowed && sourceOrigin.startsWith(allowed)) return true;
+
+  return false;
 }
 
 /**

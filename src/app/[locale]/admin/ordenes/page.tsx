@@ -99,7 +99,8 @@ export default function AdminOrdenes() {
         setSelectedOrder((prev) => prev ? { ...prev, status: newStatus } : null);
       }
     } else {
-      addToast(t("statusError"), "error");
+      const errBody = await res.json().catch(() => ({}));
+      addToast(errBody.error || t("statusError"), "error");
     }
   };
 
