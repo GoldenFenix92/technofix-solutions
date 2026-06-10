@@ -61,5 +61,9 @@
   "couponConnectionError": "Connection error validating coupon",
   "couponRemoved": "Coupon removed",
   "removeCoupon": "Remove",
-  "couponAlreadyUsed": "This coupon has already been used in a previous order"
+  "couponAlreadyUsed": "This coupon has already been used in a previous order",
+  "orderSuccessMessage": "Your order #{orderId} has been registered successfully.",
+  "whatsappPrompt": "Press the WhatsApp button to send the details to the technician.",
+  "sendWhatsApp": "Send via WhatsApp",
+  "goHome": "Go home"
 }

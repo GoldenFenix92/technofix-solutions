@@ -324,7 +324,7 @@ export default function AdminOrdenes() {
               <div className="space-y-2">
                 {selectedOrder.order_items?.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
-                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png") : item.products.image_url} alt={item.products?.name_es} className="w-12 h-12 object-cover rounded-lg" />
+                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp") : item.products.image_url} alt={item.products?.name_es} className="w-12 h-12 object-cover rounded-lg" />
                     <div className="flex-1">
                       <p className="text-text-primary text-sm font-semibold">{item.products?.name_es}</p>
                       {item.selected_variation && (
@@ -522,7 +522,7 @@ export default function AdminOrdenes() {
               <div className="space-y-2">
                 {editItems.map((item, idx) => (
                   <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
-                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.jpg" : "/images/placeholder-product-light.png") : item.products.image_url} alt={item.products?.name_es} className="w-10 h-10 object-cover rounded-lg" />
+                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp") : item.products.image_url} alt={item.products?.name_es} className="w-10 h-10 object-cover rounded-lg" />
                     <div className="flex-1">
                       <p className="text-sm text-text-primary">{item.products?.name_es}</p>
                       <div className="flex items-center gap-2 mt-1">

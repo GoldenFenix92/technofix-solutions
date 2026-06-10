@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createServerClient } from "@supabase/ssr";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 const ALLOWED_ORIGINS = [
@@ -15,29 +15,71 @@ export function validateOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
 
-  // Si no hay Origin ni Referer, permitir (requests server-to-server, curl, etc.)
   if (!origin && !referer) return true;
 
   const source = origin || referer || "";
   return ALLOWED_ORIGINS.some((allowed) => allowed && source.startsWith(allowed));
 }
 
+function createApiClient(request: NextRequest) {
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+        },
+      },
+    }
+  );
+}
+
+function createApiClientWithResponse(request: NextRequest, response: NextResponse) {
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    }
+  );
+}
+
 /**
  * Verifica que el usuario sea admin (sesión + rol).
  * Opcionalmente valida CSRF (Origin/Referer) y aplica rate limiting.
  * Retorna `null` si la validación es exitosa, o un NextResponse de error.
+ *
+ * Si se pasa `response`, se usa para propagar cookies de refresco de sesión.
  */
-export async function verifyAdminAccess(request: NextRequest) {
-  const supabase = await createClient();
+export async function verifyAdminAccess(request: NextRequest, response?: NextResponse) {
+  const supabase = response
+    ? createApiClientWithResponse(request, response)
+    : createApiClient(request);
 
-  // Validar sesión a partir de las cookies de la petición
   const { data: { user }, error } = await supabase.auth.getUser();
 
   if (error || !user) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  // Verificar si el usuario tiene rol de admin
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
@@ -48,7 +90,6 @@ export async function verifyAdminAccess(request: NextRequest) {
     return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
   }
 
-  // Validación CSRF solo para métodos state-changing
   const method = request.method;
   if (["POST", "PUT", "DELETE", "PATCH"].includes(method)) {
     if (!validateOrigin(request)) {
@@ -57,12 +98,9 @@ export async function verifyAdminAccess(request: NextRequest) {
     }
   }
 
-  // Rate limiting: 120 req/min por admin (best-effort — no bloquea si el RPC no está migrado a producción)
   const rateKey = `admin:${user.id}`;
   const rateLimit = await checkRateLimit(rateKey, 120, 60000);
   if (!rateLimit.allowed) {
-    // Si es un error del RPC (no existe en prod), permitimos con advertencia
-    // Si es rate limit real, bloqueamos
     if (rateLimit.error) {
       console.warn(`[RateLimit] RPC no disponible para admin ${user.id} — permitiendo operación`);
     } else {
@@ -71,6 +109,5 @@ export async function verifyAdminAccess(request: NextRequest) {
     }
   }
 
-  // Retorna null si la validación es exitosa
   return null;
 }

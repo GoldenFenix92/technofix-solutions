@@ -4,5 +4,6 @@
   "availableSlots": "Available slots",
   "loading": "Loading slots...",
   "noSlots": "No available slots for this date",
-  "occupied": "Occupied"
+  "occupied": "Occupied",
+  "current": "Current"
 }

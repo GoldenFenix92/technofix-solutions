@@ -4,5 +4,6 @@
   "availableSlots": "Horarios disponibles",
   "loading": "Cargando horarios...",
   "noSlots": "No hay horarios disponibles para esta fecha",
-  "occupied": "Ocupado"
+  "occupied": "Ocupado",
+  "current": "Actual"
 }
