@@ -219,6 +219,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   payment_method TEXT DEFAULT 'transfer' CHECK (payment_method IN ('transfer', 'card', 'cash', 'mercadopago', 'paypal')),
   hidden_by_user BOOLEAN DEFAULT false,
   hidden_by_admin BOOLEAN DEFAULT false,
+  rescheduled BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -289,6 +290,11 @@ CREATE POLICY "Usuarios ven sus usos de cupones" ON public.coupon_usages
 CREATE POLICY "Usuarios insertan sus usos de cupones" ON public.coupon_usages
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+CREATE POLICY "Admin total en coupon_usages" ON public.coupon_usages
+  FOR ALL TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role = 'admin')
+  );
+
 -- ============================================================
 -- 10. SLOTS DE CITAS
 -- ============================================================
@@ -307,6 +313,11 @@ ALTER TABLE public.appointment_slots ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Cualquiera puede ver slots activos" ON public.appointment_slots
   FOR SELECT USING (is_active = true);
+
+CREATE POLICY "Solo admin puede modificar slots" ON public.appointment_slots
+  FOR ALL TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role = 'admin')
+  );
 
 -- ============================================================
 -- 11. CONFIGURACIÓN DE PAGOS
@@ -347,13 +358,17 @@ CREATE TABLE IF NOT EXISTS public.notifications (
 
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
+CREATE POLICY "Usuarios ven sus propias notificaciones" ON public.notifications
+  FOR SELECT USING (auth.uid() = user_id);
+
 CREATE POLICY "Ver notificaciones propias o generales" ON public.notifications
-  FOR SELECT USING (
-    auth.uid() = user_id OR user_id IS NULL OR EXISTS(SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
-  );
+  FOR SELECT USING (auth.uid() = user_id OR user_id IS NULL);
 
 CREATE POLICY "Admins pueden gestionar notificaciones" ON public.notifications
   FOR ALL USING (EXISTS(SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+
+CREATE POLICY "Usuarios pueden marcar como leidas" ON public.notifications
+  FOR UPDATE USING (auth.uid() = user_id);
 
 -- ============================================================
 -- 13. LECTURAS DE NOTIFICACIONES
@@ -437,8 +452,10 @@ CREATE TABLE IF NOT EXISTS public.admin_keys (
 
 ALTER TABLE public.admin_keys ENABLE ROW LEVEL SECURITY;
 
--- Los admins pueden ver y gestionar claves (service_role bypass para admin_keys)
--- Las claves se validan via API (POST /api/admin/validate-key) con service_role
+CREATE POLICY "Admin gestiona claves" ON public.admin_keys
+  FOR ALL TO authenticated USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE profiles.id = auth.uid() AND profiles.role = 'admin')
+  );
 
 -- ============================================================
 -- 17. RATE LIMITING (para protección de API)
@@ -526,6 +543,53 @@ BEGIN
   RETURN jsonb_build_object('allowed', true, 'count', v_count);
 END;
 $$;
+
+-- ============================================================
+-- FUNCIÓN: use_coupon (validación y consumo de cupón atómico)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.use_coupon(p_coupon_id integer, p_user_id uuid, p_order_id integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_coupon RECORD;
+  v_now TIMESTAMPTZ := now();
+  v_usage_count INTEGER;
+BEGIN
+  SELECT * INTO v_coupon FROM public.coupons WHERE id = p_coupon_id FOR UPDATE;
+  IF v_coupon IS NULL THEN
+    RETURN jsonb_build_object('valid', false, 'error', 'Cupón no encontrado');
+  END IF;
+  IF NOT v_coupon.active THEN
+    RETURN jsonb_build_object('valid', false, 'error', 'Cupón inactivo');
+  END IF;
+  IF v_coupon.valid_until IS NOT NULL AND v_coupon.valid_until < v_now THEN
+    RETURN jsonb_build_object('valid', false, 'error', 'Cupón expirado');
+  END IF;
+  IF v_coupon.usage_limit IS NOT NULL AND v_coupon.used_count >= v_coupon.usage_limit THEN
+    RETURN jsonb_build_object('valid', false, 'error', 'Este cupón ha alcanzado su límite de uso');
+  END IF;
+  IF v_coupon.max_uses_per_user IS NOT NULL THEN
+    SELECT COUNT(*) INTO v_usage_count FROM public.coupon_usages
+    WHERE coupon_id = p_coupon_id AND user_id = p_user_id;
+    IF v_usage_count >= v_coupon.max_uses_per_user THEN
+      RETURN jsonb_build_object('valid', false, 'error', 'Ya has utilizado este cupón anteriormente');
+    END IF;
+  END IF;
+  UPDATE public.coupons SET used_count = used_count + 1 WHERE id = p_coupon_id;
+  BEGIN
+    INSERT INTO public.coupon_usages (coupon_id, user_id, order_id)
+    VALUES (p_coupon_id, p_user_id, p_order_id);
+  EXCEPTION
+    WHEN unique_violation THEN
+      UPDATE public.coupons SET used_count = used_count - 1 WHERE id = p_coupon_id;
+      RETURN jsonb_build_object('valid', false, 'error', 'Ya has utilizado este cupón anteriormente');
+  END;
+  RETURN jsonb_build_object('valid', true);
+END;
+$function$;
 
 -- ============================================================
 -- VISTA: table_columns (expone information_schema vía PostgREST)
