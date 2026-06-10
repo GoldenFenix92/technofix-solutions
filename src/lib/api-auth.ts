@@ -8,21 +8,16 @@ const ALLOWED_ORIGINS = [
   "https://web-technofix-solutions.vercel.app",
 ];
 
-/**
- * Valida la cabecera Origin/Referer contra orígenes permitidos (CSRF).
- */
 export function validateOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
-
   if (!origin && !referer) return true;
-
   const source = origin || referer || "";
   return ALLOWED_ORIGINS.some((allowed) => allowed && source.startsWith(allowed));
 }
 
-function createApiClient(request: NextRequest) {
-  return createServerClient(
+export async function verifyAdminAccess(request: NextRequest) {
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -30,49 +25,12 @@ function createApiClient(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
+        setAll() {
+          // Solo lectura — el middleware proxy.ts refresca la sesión en page loads.
         },
       },
     }
   );
-}
-
-function createApiClientWithResponse(request: NextRequest, response: NextResponse) {
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
-          });
-        },
-      },
-    }
-  );
-}
-
-/**
- * Verifica que el usuario sea admin (sesión + rol).
- * Opcionalmente valida CSRF (Origin/Referer) y aplica rate limiting.
- * Retorna `null` si la validación es exitosa, o un NextResponse de error.
- *
- * Si se pasa `response`, se usa para propagar cookies de refresco de sesión.
- */
-export async function verifyAdminAccess(request: NextRequest, response?: NextResponse) {
-  const supabase = response
-    ? createApiClientWithResponse(request, response)
-    : createApiClient(request);
 
   const { data: { user }, error } = await supabase.auth.getUser();
 

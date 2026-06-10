@@ -10,8 +10,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Demasiadas peticiones", errorKey: "admin.errors.tooManyRequests" }, { status: 429 });
   }
 
-  const res = NextResponse.next();
-  const authError = await verifyAdminAccess(request, res);
+  const authError = await verifyAdminAccess(request);
   if (authError) return authError;
 
   const supabase = createServiceClient();
@@ -46,13 +45,7 @@ export async function GET(request: NextRequest) {
     })
   );
 
-  const dataResponse = NextResponse.json(enrichedOrders);
-  res.headers.forEach((value, key) => {
-    if (key.toLowerCase().startsWith("set-cookie")) {
-      dataResponse.headers.append(key, value);
-    }
-  });
-  return dataResponse;
+  return NextResponse.json(enrichedOrders);
 }
 
 export async function PUT(request: NextRequest) {
@@ -61,8 +54,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Demasiadas peticiones", errorKey: "admin.errors.tooManyRequests" }, { status: 429 });
   }
 
-  const res = NextResponse.next();
-  const authError = await verifyAdminAccess(request, res);
+  const authError = await verifyAdminAccess(request);
   if (authError) return authError;
 
   const supabase = createServiceClient();
@@ -100,11 +92,5 @@ export async function PUT(request: NextRequest) {
     .eq("id", id);
 
   if (error) return apiError(error, "AdminOrders PUT", 500, "admin.errors.internalServerError");
-  const successResponse = NextResponse.json({ success: true });
-  res.headers.forEach((value, key) => {
-    if (key.toLowerCase().startsWith("set-cookie")) {
-      successResponse.headers.append(key, value);
-    }
-  });
-  return successResponse;
+  return NextResponse.json({ success: true });
 }
