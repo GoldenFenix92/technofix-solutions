@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -17,73 +18,62 @@ export function validateOrigin(request: NextRequest): boolean {
 }
 
 /**
- * Extrae el user ID (sub) del JWT de acceso almacenado en la cookie de sesión de Supabase.
- * No depende de @supabase/ssr ni hace llamadas a la Auth API.
+ * Extrae el access_token JWT de la cookie de sesión de Supabase.
+ * Decodifica el formato chunked y base64url de @supabase/ssr.
  */
-function getUserIdFromCookies(request: NextRequest): string | null {
+function getAccessTokenFromCookies(request: NextRequest): string | null {
   const cookies = request.cookies.getAll();
-  const AUTH_TOKEN_KEY = cookies
-    .map((c) => c.name)
-    .find((name) => name.startsWith("sb-") && name.includes("-auth-token"));
-
+  const AUTH_TOKEN_KEY = cookies.find((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"))?.name;
   if (!AUTH_TOKEN_KEY) return null;
 
-  const getCookieValue = (name: string): string | undefined =>
-    cookies.find((c) => c.name === name)?.value;
-
-  let raw = getCookieValue(AUTH_TOKEN_KEY);
+  let raw = cookies.find((c) => c.name === AUTH_TOKEN_KEY)?.value;
   if (!raw) return null;
 
-  // Combinar chunks (.0, .1, ...) si existen
   for (let i = 0; ; i++) {
-    const chunk = getCookieValue(`${AUTH_TOKEN_KEY}.${i}`);
+    const chunk = cookies.find((c) => c.name === `${AUTH_TOKEN_KEY}.${i}`)?.value;
     if (!chunk) break;
     raw += chunk;
   }
 
-  // Decodificar base64url si tiene prefijo
   if (raw.startsWith("base64-")) {
     try {
-      raw = atob(raw.slice(7).replace(/-/g, "+").replace(/_/g, "/"));
+      raw = Buffer.from(raw.slice(7).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf-8");
     } catch {
       return null;
     }
   }
 
-  // Parsear JSON del session object de Supabase
-  let session: Record<string, any>;
   try {
-    session = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-
-  const accessToken: string | undefined = session.access_token;
-  if (!accessToken) return null;
-
-  // Decodocar payload del JWT (segunda parte separada por puntos)
-  try {
-    const payload = accessToken.split(".")[1];
-    if (!payload) return null;
-    const decoded = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
-    return decoded.sub || null;
+    const session = JSON.parse(raw);
+    return session.access_token || null;
   } catch {
     return null;
   }
 }
 
 export async function verifyAdminAccess(request: NextRequest) {
-  const userId = getUserIdFromCookies(request);
-
-  if (!userId) {
+  const accessToken = getAccessTokenFromCookies(request);
+  if (!accessToken) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  const supabase = createServiceClient();
-  const { data: profile } = await supabase
+  // Validar el token contra Auth API y obtener el user
+  const anonClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+  );
+  const { data: { user }, error } = await anonClient.auth.getUser(accessToken);
+  if (error || !user) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  // Verificar rol con service client (bypass RLS)
+  const serviceClient = createServiceClient();
+  const { data: profile } = await serviceClient
     .from("profiles")
     .select("role")
-    .eq("id", userId)
+    .eq("id", user.id)
     .single();
 
   if (!profile || profile.role !== "admin") {
@@ -93,18 +83,18 @@ export async function verifyAdminAccess(request: NextRequest) {
   const method = request.method;
   if (["POST", "PUT", "DELETE", "PATCH"].includes(method)) {
     if (!validateOrigin(request)) {
-      console.warn(`[CSRF] Origen rechazado para admin ${userId}: origin=${request.headers.get("origin")}, referer=${request.headers.get("referer")}`);
+      console.warn(`[CSRF] Origen rechazado para admin ${user.id}: origin=${request.headers.get("origin")}, referer=${request.headers.get("referer")}`);
       return NextResponse.json({ error: "Origen no permitido" }, { status: 403 });
     }
   }
 
-  const rateKey = `admin:${userId}`;
+  const rateKey = `admin:${user.id}`;
   const rateLimit = await checkRateLimit(rateKey, 120, 60000);
   if (!rateLimit.allowed) {
     if (rateLimit.error) {
-      console.warn(`[RateLimit] RPC no disponible para admin ${userId} — permitiendo operación`);
+      console.warn(`[RateLimit] RPC no disponible para admin ${user.id} — permitiendo operación`);
     } else {
-      console.warn(`[RateLimit] Admin ${userId} excedió límite de peticiones`);
+      console.warn(`[RateLimit] Admin ${user.id} excedió límite de peticiones`);
       return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
     }
   }
