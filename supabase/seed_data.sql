@@ -362,24 +362,23 @@ WHERE b.slug = 'paquete-limpieza-completa'
 ON CONFLICT DO NOTHING;
 
 -- ============================================================
--- 7. SLOTS DE CITAS (próximos 30 días hábiles)
+-- 7. SLOTS DE CITAS (próximos 30 días hábiles, 08:00-20:00)
 -- ============================================================
 INSERT INTO public.appointment_slots (date, start_time, end_time, source)
-SELECT
-  dt,
-  '16:00'::time,
-  '18:00'::time,
-  'default'
-FROM generate_series(
-  current_date,
-  current_date + interval '30 days',
-  interval '1 day'
-) AS dt
+SELECT dt, start_time::time, (start_time::time + interval '2 hours')::time, 'default'
+FROM generate_series(current_date, current_date + interval '30 days', interval '1 day') AS dt
+CROSS JOIN (
+  SELECT '08:00'::text AS start_time UNION ALL
+  SELECT '10:00' UNION ALL
+  SELECT '12:00' UNION ALL
+  SELECT '14:00' UNION ALL
+  SELECT '16:00' UNION ALL
+  SELECT '18:00'
+) AS times
 WHERE EXTRACT(DOW FROM dt) BETWEEN 1 AND 5
   AND NOT EXISTS (
-    SELECT 1
-    FROM public.appointment_slots
-    WHERE date = dt AND start_time = '16:00'::time
+    SELECT 1 FROM public.appointment_slots
+    WHERE date = dt AND start_time = times.start_time::time
   );
 
 -- ============================================================

@@ -578,7 +578,8 @@ async function insertBundleItems(bundleMap, prodMap) {
 // 9. INSERTAR SLOTS DE CITAS
 // ============================================================
 async function insertAppointmentSlots() {
-  console.log('\n📅 Insertando slots de citas...');
+  console.log('\n📅 Insertando slots de citas (08:00-20:00)...');
+  const timeBlocks = ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'];
   const slots = [];
   const today = new Date();
   for (let i = 0; i < 30; i++) {
@@ -586,12 +587,15 @@ async function insertAppointmentSlots() {
     d.setDate(d.getDate() + i);
     const dow = d.getDay();
     if (dow >= 1 && dow <= 5) {
-      slots.push({
-        date: d.toISOString().split('T')[0],
-        start_time: '16:00',
-        end_time: '18:00',
-        source: 'default'
-      });
+      for (const start of timeBlocks) {
+        const endHour = parseInt(start) + 2;
+        slots.push({
+          date: d.toISOString().split('T')[0],
+          start_time: start,
+          end_time: `${endHour.toString().padStart(2, '0')}:00`,
+          source: 'default'
+        });
+      }
     }
   }
 

@@ -281,7 +281,7 @@ src/
 | Archivo | Propósito |
 |---|---|---|
 | `supabase/schema.sql` | Esquema completo (tablas, RLS, RPC, triggers, vistas) |
-| `supabase/seed_data.sql` | Datos de demostración (12 productos, 3 cupones, 2 paquetes, 30 días de citas) |
+| `supabase/seed_data.sql` | Datos de demostración (12 productos, 3 cupones, 2 paquetes, 30 días de citas con 6 slots 08:00-20:00) |
 | `supabase/clean_db.sql` | Limpieza completa de datos con reset de secuencias |
 | `supabase/migrations/00006_rate_limits.sql` | Migración del sistema de rate limiting |
 | `supabase/migrations/00007_rescheduled_flag.sql` | Columna `rescheduled` para límite de 1 reagendamiento |
