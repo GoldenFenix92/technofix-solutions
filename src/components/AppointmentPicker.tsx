@@ -96,12 +96,11 @@ export default function AppointmentPicker({
       }
 
       // Si el slot actual pertenece a esta fecha, pre-seleccionarlo
-      if (currentSlotId && currentSlotId > 0) {
+      if (currentSlotId && currentSlotId > 0 && internalSelected === null) {
         const slotExistsForDate = daySlots.find((s: Slot) => s.id === currentSlotId);
-        if (slotExistsForDate && internalSelected === null) {
+        if (slotExistsForDate) {
           setInternalSelected(currentSlotId);
           onSelect(currentSlotId, date, formatTime(slotExistsForDate.start_time) + " - " + formatTime(slotExistsForDate.end_time));
-          return;
         }
       }
     } catch (err) {
