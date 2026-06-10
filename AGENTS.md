@@ -80,7 +80,7 @@ Antes de iniciar cualquier implementación, invocar los siguientes skills según
 Antes de entregar cualquier reporte; commit; o dar una tarea por terminada, ejecutar esta checklist en orden:
 
 1. [ ] **Regla #1** — ¿Delegué tareas complejas en subagentes apropiados? ¿Los skills usados fueron los correctos para el tipo de trabajo?
-2. [ ] **Regla #2** — ¿Ejecuté algún comando de deploy? (debe ser NO)
+2. [ ] **Regla #2** — ¿Ejecuté algún comando de deploy manual? (debe ser NO)
 3. [ ] **Regla #3** — ¿El usuario pidió explícitamente un commit? Si no, no commitear.
 4. [ ] **Regla #4** — ¿Hay archivos temporales fuera de `tmp/`? Revisar raíz del proyecto.
 5. [ ] **Regla #5** — ¿Los cambios están documentados en `README.md` y `docs/DEVELOPER.md`?
@@ -107,11 +107,13 @@ Antes de entregar cualquier reporte; commit; o dar una tarea por terminada, ejec
 ### Regla #1 — Delegación con subagentes
 Antes de ejecutar cualquier trabajo, analizar los subagentes/herramientas disponibles y delegar tareas complejas en ellos. Evaluar si los roles actuales cubren las necesidades del proyecto; si no, proponer agregar, eliminar o modificar agents según el tipo de implementación para maximizar calidad.
 
-### Regla #2 — No hacer deploy en Vercel
-Prohibido ejecutar `vercel deploy` o cualquier comando que despliegue a producción o preview. El despliegue lo maneja el usuario manualmente.
+### Regla #2 — No hacer deploy manual en Vercel
+Prohibido ejecutar `vercel deploy` o cualquier comando que despliegue a producción o preview. Los deploys son **automáticos vía Git Integration** de Vercel:
+- **Rama `main`** → despliegue automático a **Preview/Review** (`technofix-preview.vercel.app`)
+- **Rama `production`** → despliegue automático a **Production** (`technofix-solutions.vercel.app`)
 
 ### Regla #3 — Commits solo bajo instrucción directa
-No realizar commits a menos que el usuario lo indique explícitamente. Los commits van únicamente a la rama `main`. El usuario se encarga de mergear a `production` cuando lo considere oportuno.
+No realizar commits a menos que el usuario lo indique explícitamente. Los commits van únicamente a la rama `main`. Se hace merge a `production` vía GitHub (PR o push directo) para desplegar a producción.
 
 ### Regla #4 — Archivos temporales en `tmp/`
 Cualquier archivo temporal, de prueba, volcado de datos o generado durante el desarrollo debe ir dentro de `tmp/`. No se permite dejar archivos sueltos en la raíz del proyecto.

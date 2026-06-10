@@ -34,14 +34,23 @@ function validateOrigin(request: NextRequest): boolean {
  */
 function getAccessTokenFromCookies(request: NextRequest): string | null {
   const cookies = request.cookies.getAll();
-  const AUTH_TOKEN_KEY = cookies.find((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"))?.name;
-  if (!AUTH_TOKEN_KEY) return null;
+  const AUTH_TOKEN_KEY = cookies.find(
+    (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token") && !c.name.match(/\.\d+$/)
+  )?.name;
+  const AUTH_TOKEN_KEY_CHUNKED = cookies.find(
+    (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token") && c.name.match(/\.\d+$/)
+  )?.name;
+  const effectiveKey = AUTH_TOKEN_KEY ?? AUTH_TOKEN_KEY_CHUNKED?.replace(/\.\d+$/, "");
+  if (!effectiveKey) return null;
 
-  let raw = cookies.find((c) => c.name === AUTH_TOKEN_KEY)?.value;
+  let raw = cookies.find((c) => c.name === effectiveKey)?.value ?? "";
+  if (!raw && AUTH_TOKEN_KEY_CHUNKED) {
+    raw = cookies.find((c) => c.name === `${effectiveKey}.0`)?.value ?? "";
+  }
   if (!raw) return null;
 
-  for (let i = 0; ; i++) {
-    const chunk = cookies.find((c) => c.name === `${AUTH_TOKEN_KEY}.${i}`)?.value;
+  for (let i = raw ? 1 : 0; ; i++) {
+    const chunk = cookies.find((c) => c.name === `${effectiveKey}.${i}`)?.value;
     if (!chunk) break;
     raw += chunk;
   }
