@@ -248,6 +248,9 @@ Estado: ${updatedOrder.status}
                     >
                       {t(`status_${order.status}` as any) || order.status}
                     </span>
+                    {order.status === "cancelled" && order.shipping_address?.cancellation_reason && (
+                      <p className="text-xs text-error/80 mt-1 italic">{order.shipping_address.cancellation_reason}</p>
+                    )}
                   </div>
                   <div>
                     <p className="text-text-secondary">{t("orderDate")}</p>

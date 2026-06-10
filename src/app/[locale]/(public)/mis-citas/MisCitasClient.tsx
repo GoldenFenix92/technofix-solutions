@@ -244,6 +244,9 @@ Estado: ${updatedOrder.status}
                 >
                   {t(`status_${cita.status}` as any) || cita.status}
                 </span>
+                {cita.status === "cancelled" && cita.shipping_address?.cancellation_reason && (
+                  <p className="text-xs text-error/80 mt-1 italic">{cita.shipping_address.cancellation_reason}</p>
+                )}
               </div>
               <div className="flex items-start gap-2 flex-wrap">
                 <Link

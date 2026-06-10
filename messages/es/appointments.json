@@ -89,5 +89,6 @@
   "whatsappProducts": "Productos",
   "whatsappTotal": "Total",
   "whatsappStatus": "Estado",
-  "whatsappCoupon": "Cupón"
+  "whatsappCoupon": "Cupón",
+  "cancellationReason": "Motivo de cancelación"
 }
