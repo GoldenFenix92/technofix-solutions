@@ -34,23 +34,19 @@ function validateOrigin(request: NextRequest): boolean {
  */
 function getAccessTokenFromCookies(request: NextRequest): string | null {
   const cookies = request.cookies.getAll();
-  const AUTH_TOKEN_KEY = cookies.find(
-    (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token") && !c.name.match(/\.\d+$/)
-  )?.name;
-  const AUTH_TOKEN_KEY_CHUNKED = cookies.find(
-    (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token") && c.name.match(/\.\d+$/)
-  )?.name;
-  const effectiveKey = AUTH_TOKEN_KEY ?? AUTH_TOKEN_KEY_CHUNKED?.replace(/\.\d+$/, "");
-  if (!effectiveKey) return null;
+  const projectRef = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").match(/https:\/\/([^.]+)\.supabase\.co/)?.[1];
+  const baseKey = projectRef ? `sb-${projectRef}-auth-token` : "sb-";
 
-  let raw = cookies.find((c) => c.name === effectiveKey)?.value ?? "";
-  if (!raw && AUTH_TOKEN_KEY_CHUNKED) {
-    raw = cookies.find((c) => c.name === `${effectiveKey}.0`)?.value ?? "";
+  const authCookies = cookies.filter((c) => c.name.startsWith(baseKey));
+
+  let raw = authCookies.find((c) => c.name === baseKey)?.value ?? "";
+  if (!raw) {
+    raw = authCookies.find((c) => c.name === `${baseKey}.0`)?.value ?? "";
   }
   if (!raw) return null;
 
   for (let i = raw ? 1 : 0; ; i++) {
-    const chunk = cookies.find((c) => c.name === `${effectiveKey}.${i}`)?.value;
+    const chunk = authCookies.find((c) => c.name === `${baseKey}.${i}`)?.value;
     if (!chunk) break;
     raw += chunk;
   }
