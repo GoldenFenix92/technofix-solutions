@@ -79,6 +79,8 @@ export default function AdminOrdenes() {
   const [saving, setSaving] = useState(false);
   const [showEliminated, setShowEliminated] = useState(false);
   const [editCancellationReason, setEditCancellationReason] = useState("");
+  const [cancelModalOrderId, setCancelModalOrderId] = useState<number | null>(null);
+  const [cancelModalReason, setCancelModalReason] = useState("");
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -113,6 +115,24 @@ export default function AdminOrdenes() {
       const errBody = await res.json().catch(() => ({}));
       addToast(errBody.error || t("statusError"), "error");
     }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelModalOrderId) return;
+    const res = await fetch("/api/admin/orders", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: cancelModalOrderId, status: "cancelled", cancellation_reason: cancelModalReason }),
+    });
+    if (res.ok) {
+      addToast(t("statusUpdated"), "success");
+      fetchOrders();
+    } else {
+      const errBody = await res.json().catch(() => ({}));
+      addToast(errBody.error || t("statusError"), "error");
+    }
+    setCancelModalOrderId(null);
+    setCancelModalReason("");
   };
 
   const openViewModal = (order: Order) => {
@@ -296,7 +316,14 @@ export default function AdminOrdenes() {
                       {order.coupons ? <span className="text-accent-cyan font-mono text-xs">{order.coupons.code}</span> : <span className="text-text-secondary">—</span>}
                     </td>
                     <td className="p-3">
-                      <select value={order.status} onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                      <select value={order.status} onChange={(e) => {
+                        if (e.target.value === "cancelled") {
+                          setCancelModalOrderId(order.id);
+                          setCancelModalReason(order.shipping_address?.cancellation_reason || "");
+                        } else {
+                          handleStatusChange(order.id, e.target.value);
+                        }
+                      }}
                         className="bg-transparent text-sm font-medium outline-none cursor-pointer" style={{ color: getStatusColor(order.status) }}>
                         <option value="pending">{t("pending")}</option>
                         <option value="processing">{t("processing")}</option>
@@ -733,6 +760,29 @@ export default function AdminOrdenes() {
           </div>
         )}
       </Modal>
+
+      {/* Modal de motivo de cancelación */}
+      {cancelModalOrderId && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4" onClick={() => { setCancelModalOrderId(null); setCancelModalReason(""); }}>
+          <div className="bg-bg-secondary border border-border-subtle rounded-xl p-5 max-w-md w-full" onClick={e => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold text-text-primary mb-3">{t("cancellationReason")}</h3>
+            <textarea
+              value={cancelModalReason}
+              onChange={(e) => setCancelModalReason(e.target.value)}
+              placeholder={t("cancellationReasonPlaceholder")}
+              rows={3}
+              className="w-full bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-mint resize-none mb-4"
+              autoFocus
+            />
+            <div className="flex justify-end gap-3">
+              <button onClick={() => { setCancelModalOrderId(null); setCancelModalReason(""); }}
+                className="px-4 py-2 rounded-lg bg-bg-primary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold">{t("cancel")}</button>
+              <button onClick={handleConfirmCancel}
+                className="px-4 py-2 rounded-lg bg-error text-white font-semibold hover:opacity-90 transition-all text-sm">{t("saveChanges")}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

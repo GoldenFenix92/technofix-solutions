@@ -67,7 +67,7 @@ export async function PUT(request: NextRequest) {
 
   const supabase = createServiceClient();
   const body = await request.json();
-  const { id, status, appointment_date, appointment_time, shipping_address, hidden_by_admin, appointment_slot_id, order_items } = body;
+  const { id, status, appointment_date, appointment_time, shipping_address, hidden_by_admin, appointment_slot_id, order_items, cancellation_reason } = body;
 
   if (!id) {
     return NextResponse.json({ error: "ID de orden requerido", errorKey: "admin.errors.missingId" }, { status: 400 });
@@ -90,6 +90,10 @@ export async function PUT(request: NextRequest) {
   if (appointment_slot_id !== undefined) updateData.appointment_slot_id = appointment_slot_id || null;
   if (shipping_address !== undefined) updateData.shipping_address = shipping_address;
   if (hidden_by_admin !== undefined) updateData.hidden_by_admin = hidden_by_admin;
+  if (cancellation_reason !== undefined && !shipping_address) {
+    const { data: existing } = await supabase.from("orders").select("shipping_address").eq("id", id).single();
+    updateData.shipping_address = { ...((existing?.shipping_address as Record<string, any>) || {}), cancellation_reason };
+  }
 
   const hasOrderItems = Array.isArray(order_items) && order_items.length > 0;
 
