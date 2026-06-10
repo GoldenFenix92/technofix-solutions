@@ -46,7 +46,7 @@
 - **Dashboard** con métricas resumen (productos, órdenes, usuarios, cupones, paquetes, citas)
 - **CRUD completo** de servicios, paquetes, productos externos, cupones, notificaciones y categorías
 - **Gestión de usuarios** con reseteo de contraseña desde el panel
-- **Gestión de órdenes** con cambio de estado, edición, PDF descargable y ocultación
+- **Gestión de órdenes** con cambio de estado, edición de productos/citas/dirección, recálculo automático de total, PDF descargable y ocultación
 - **Gestión de citas** con asignación masiva de slots (rango, días laborables, fin de semana)
 - **Panel de Base de Datos** — Consola SQL, navegador de tablas, exportación DDL/DML, scripts de administración y queries predefinidas
 - **Protección por llaves dinámicas** + contraseña maestra opcional (MFA)

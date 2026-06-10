@@ -419,7 +419,9 @@
     "connectionError": "Error de conexión",
     "completed": "Completada",
     "downloadPdf": "Descargar PDF",
-    "varLabel": "Var:"
+    "varLabel": "Var:",
+    "selectProduct": "Seleccionar producto",
+    "noVariation": "Sin variante"
   },
   "users": {
     "title": "Usuarios",

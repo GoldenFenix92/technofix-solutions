@@ -686,7 +686,8 @@ Gestión de usos de cupones.
 - **DELETE**: `{ usage_id }` o `{ user_id, coupon_id }`
 
 #### `GET | POST | PUT | DELETE /api/admin/orders`
-Gestión de órdenes (estado, datos de envío, items, ocultación).
+- **GET**: lista órdenes con datos enriquecidos (cliente, cupón, items con producto)
+- **PUT**: actualiza estado, dirección, `appointment_slot_id`, y **`order_items`** (CRUD batch: inserta nuevos, actualiza existentes, elimina ausentes). Recalcula `total` automáticamente.
 
 #### `GET | POST | PUT | DELETE /api/admin/appointments`
 Gestión de slots de citas (creación masiva, activación, eliminación).
@@ -769,9 +770,9 @@ El middleware se ejecuta en cada request (excepto `/api/`, `/_next/`, archivos e
 
 La función `verifyAdminAccess(request)` se ejecuta en todos los endpoints `/api/admin/*`:
 
-1. **Autenticación**: `supabase.auth.getUser()` desde las cookies de la request
-2. **Autorización**: consulta `profiles.role` — debe ser `"admin"`
-3. **CSRF**: para métodos POST/PUT/DELETE/PATCH, valida cabeceras `Origin` o `Referer` contra una whitelist
+1. **Autenticación**: extrae `access_token` de la cookie `sb-{ref}-auth-token`, valida con `supabase.auth.getUser(jwt)` — **no usa `@supabase/ssr`** porque su `setAll` no-op impide refrescar tokens en API routes
+2. **Autorización**: consulta `profiles.role` via service client (bypass RLS) — debe ser `"admin"`
+3. **CSRF**: para métodos POST/PUT/DELETE/PATCH, valida cabeceras `Origin` o `Referer` contra whitelist que incluye `localhost`, `NEXT_PUBLIC_SITE_URL` y cualquier subdominio `*.vercel.app`
 4. **Rate limiting**: 120 requests/minuto por admin, vía RPC `increment_rate_limit`
    - **Best-effort**: si el RPC falla (no migrado en producción), se permite la operación con advertencia
    - **Fail-closed real**: si el RPC falla y es rate limit genuino, bloquea con 429

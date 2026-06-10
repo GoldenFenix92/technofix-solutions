@@ -6,11 +6,13 @@ import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
+import AppointmentPicker from "@/components/AppointmentPicker";
 import { Eye, RefreshCw, Edit3, Trash2, X, Download } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
 
 interface OrderItem {
   id: number;
+  product_id: number;
   quantity: number;
   price_at_time: number;
   products: {
@@ -34,6 +36,7 @@ interface Order {
   shipping_address: any;
   appointment_date?: string | null;
   appointment_time?: string | null;
+  appointment_slot_id?: number | null;
   profiles: {
     full_name: string;
     phone?: string;
@@ -67,6 +70,12 @@ export default function AdminOrdenes() {
   const [editState, setEditState] = useState("");
   const [editZip, setEditZip] = useState("");
   const [editItems, setEditItems] = useState<OrderItem[]>([]);
+  const [editSlotId, setEditSlotId] = useState<number | null>(null);
+  const [addProductModal, setAddProductModal] = useState(false);
+  const [availableProducts, setAvailableProducts] = useState<any[]>([]);
+  const [selectedAddProduct, setSelectedAddProduct] = useState<any | null>(null);
+  const [selectedAddVariation, setSelectedAddVariation] = useState<any | null>(null);
+  const [addQuantity, setAddQuantity] = useState(1);
   const [saving, setSaving] = useState(false);
 
   const fetchOrders = useCallback(async () => {
@@ -114,6 +123,7 @@ export default function AdminOrdenes() {
     setEditStatus(order.status);
     setEditDate(order.appointment_date || "");
     setEditTime(order.appointment_time || "");
+    setEditSlotId(order.appointment_slot_id || null);
     const addr = (order.shipping_address as Record<string, any>) || {};
     setEditAddress(addr.address || "");
     setEditPhone(addr.phone || "");
@@ -122,6 +132,7 @@ export default function AdminOrdenes() {
     setEditZip(addr.zip || "");
     setEditItems(order.order_items || []);
     setEditModal(true);
+    fetch("/api/admin/products").then(r => r.ok && r.json()).then(setAvailableProducts).catch(() => {});
   };
 
   const closeModals = () => {
@@ -142,6 +153,14 @@ export default function AdminOrdenes() {
           status: editStatus,
           appointment_date: editDate || null,
           appointment_time: editTime || null,
+          appointment_slot_id: editSlotId,
+          order_items: editItems.map(item => ({
+            id: item.id,
+            product_id: item.product_id,
+            quantity: item.quantity,
+            price_at_time: item.price_at_time,
+            selected_variation: item.selected_variation || null,
+          })),
           shipping_address: {
             address: editAddress,
             phone: editPhone,
@@ -503,10 +522,17 @@ export default function AdminOrdenes() {
             <FormField label={t("status")} name="status" type="select" value={editStatus}
               onChange={(e) => setEditStatus(e.target.value)}
               options={["pending","processing","shipped","delivered","cancelled"].map(s => ({ value: s, label: t(s as any) || s }))} />
-            <div className="grid grid-cols-2 gap-4">
-              <FormField label={t("appointmentDate")} name="appointment_date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-              <FormField label={t("appointmentTime")} name="appointment_time" value={editTime} onChange={(e) => setEditTime(e.target.value)} />
-            </div>
+            <AppointmentPicker
+              onSelect={(slotId, date, time) => {
+                setEditSlotId(slotId);
+                setEditDate(date);
+                setEditTime(time);
+              }}
+              selectedSlotId={editSlotId}
+              initialDate={editDate}
+              currentSlotId={selectedOrder?.appointment_slot_id ?? null}
+              excludeOrderId={selectedOrder?.id ?? null}
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label={t("phone")} name="phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
               {selectedOrder.shipping_address?.service_type !== "remote" && (
@@ -542,10 +568,106 @@ export default function AdminOrdenes() {
                   </div>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => setAddProductModal(true)}
+                className="mt-2 px-3 py-1.5 text-xs font-semibold bg-accent-mint/10 text-accent-mint rounded-lg hover:bg-accent-mint hover:text-bg-primary transition-all"
+              >
+                + {t("addProduct") || "Agregar producto"}
+              </button>
             </div>
             <div className="flex justify-end gap-3 mt-6">
               <button onClick={closeModals} className="px-4 py-2 rounded-lg bg-bg-secondary text-text-secondary hover:bg-bg-elevated transition-colors text-sm font-semibold">{t("cancel")}</button>
               <button onClick={handleSaveEdit} disabled={saving} className="px-4 py-2 rounded-lg bg-accent-mint text-bg-primary font-semibold hover:shadow-neon-mint transition-all disabled:opacity-50 text-sm">{saving ? t("saving") : t("saveChanges")}</button>
+            </div>
+          </div>
+        )}
+
+        {/* Selector de productos para agregar */}
+        {addProductModal && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4" onClick={() => setAddProductModal(false)}>
+            <div className="bg-bg-secondary border border-border-subtle rounded-xl p-4 max-w-md w-full max-h-96 overflow-y-auto" onClick={e => e.stopPropagation()}>
+              <h4 className="text-sm font-semibold text-text-primary mb-3">{t("selectProduct") || "Seleccionar producto"}</h4>
+              {availableProducts.length === 0 ? (
+                <p className="text-xs text-text-secondary">{t("loading")}</p>
+              ) : (
+                <div className="space-y-1">
+                  {availableProducts.map((p: any) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedAddProduct(p);
+                        setSelectedAddVariation(null);
+                        setAddQuantity(1);
+                      }}
+                      className={"w-full text-left px-3 py-2 rounded-lg text-xs transition-colors " +
+                        (selectedAddProduct?.id === p.id
+                          ? "bg-accent-mint/20 text-accent-mint border border-accent-mint/30"
+                          : "bg-bg-primary text-text-primary hover:bg-bg-elevated border border-border-subtle")}
+                    >
+                      {p.name_es}
+                      {p.original_price && <span className="ml-2 text-text-secondary">${p.original_price}</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {selectedAddProduct && (
+                <div className="mt-3 space-y-2 border-t border-border-subtle pt-3">
+                  {selectedAddProduct.variations?.length > 0 && (
+                    <select
+                      value={selectedAddVariation?.id || ""}
+                      onChange={(e) => setSelectedAddVariation(
+                        selectedAddProduct.variations.find((v: any) => String(v.id) === e.target.value) || null
+                      )}
+                      className="w-full bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-xs text-text-primary"
+                    >
+                      <option value="">{t("noVariation") || "Sin variante"}</option>
+                      {selectedAddProduct.variations.map((v: any) => (
+                        <option key={v.id} value={v.id}>{v.name_es} (${v.price_modifier})</option>
+                      ))}
+                    </select>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-text-secondary">{t("quantity")}</label>
+                    <input type="number" min="1" value={addQuantity}
+                      onChange={(e) => setAddQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                      className="w-16 bg-bg-primary border border-border-subtle rounded px-2 py-1 text-xs text-text-primary text-center" />
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const price = selectedAddVariation
+                          ? selectedAddVariation.price_modifier
+                          : (selectedAddProduct.original_price || selectedAddProduct.price || 0);
+                        const newItem = {
+                          id: -(Date.now()),  // temp negative ID
+                          product_id: selectedAddProduct.id,
+                          quantity: addQuantity,
+                          price_at_time: price,
+                          selected_variation: selectedAddVariation || null,
+                          products: {
+                            name_es: selectedAddProduct.name_es,
+                            image_url: selectedAddProduct.image_url,
+                          },
+                        };
+                        setEditItems([...editItems, newItem as any]);
+                        setAddProductModal(false);
+                        setSelectedAddProduct(null);
+                        setSelectedAddVariation(null);
+                      }}
+                      className="flex-1 py-2 bg-accent-mint text-bg-primary text-xs font-semibold rounded-lg hover:shadow-neon-mint transition-all"
+                    >
+                      {t("add") || "Agregar"}
+                    </button>
+                    <button type="button" onClick={() => setAddProductModal(false)}
+                      className="px-3 py-2 bg-bg-primary text-text-secondary text-xs rounded-lg border border-border-subtle">
+                      {t("cancel")}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
