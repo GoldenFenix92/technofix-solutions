@@ -9,7 +9,8 @@ import { useTheme } from "@/context/ThemeContext";
 import { Shield, Globe, Home, CreditCard, Banknote, MessageSquare, Tag, X } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import AppointmentPicker from "@/components/AppointmentPicker";
-import { generateTicketText, getWhatsAppLink } from "@/lib/notifications";
+import { getWhatsAppLink } from "@/lib/notifications";
+import { renderItemsText } from "@/lib/order-items";
 import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/formatPrice";
 import Image from "next/image";
@@ -247,20 +248,32 @@ export default function CheckoutPage() {
       const createdOrder = await res.json();
       clearCart();
 
-      const ticketText = generateTicketText(
-        { id: createdOrder.id, total, coupon_id: couponId },
-        items,
-        {
-          fullName: user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Cliente",
-          phone: `${countryCode}${phone}`,
-          address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
-          comments,
-          serviceType: serviceType,
-        },
-        appointmentDate,
-        appointmentTime,
-        couponId && couponCode ? { code: couponCode, discount } : null
-      );
+      const orderItems = createdOrder.order_items || [];
+      const itemsText = renderItemsText(orderItems);
+      const couponLine = couponId && couponCode
+        ? `Cupón: ${couponCode} (-$${discount.toFixed(2)} MXN)`
+        : "";
+      const addressLine = serviceType === "remote"
+        ? "SERVICIO REMOTO"
+        : `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`;
+      const commentsLine = comments ? `Comentarios: ${comments}` : "";
+      const ticketText = `
+TECHNOFIX SOLUTIONS - NUEVO PEDIDO
+Pedido #${createdOrder.id}
+Fecha: ${new Date().toLocaleDateString("es-MX")}
+Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Cliente"}
+Teléfono: ${countryCode}${phone}
+Dirección: ${addressLine}
+Cita: ${appointmentDate ? new Date(appointmentDate + "T00:00:00").toLocaleDateString("es-MX") : "No especificada"} ${appointmentTime || ""}
+${commentsLine}
+-----------------------------------------------
+${itemsText}
+-----------------------------------------------
+Total: $${total.toFixed(2)} MXN
+${couponLine}
+Estado: pendiente
+Gracias por tu compra. TechnoFix Solutions.
+      `.trim();
       const adminWhatsApp = getWhatsAppLink("529935180334", ticketText);
       setLastOrderId(createdOrder.id);
       setLastWhatsAppLink(adminWhatsApp);
