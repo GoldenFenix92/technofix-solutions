@@ -84,10 +84,17 @@ export async function PUT(request: NextRequest) {
   // Construir objeto de actualización solo con los campos enviados
   const updateData: Record<string, any> = {};
 
-  if (status !== undefined) updateData.status = status;
-  if (appointment_date !== undefined) updateData.appointment_date = appointment_date || null;
-  if (appointment_time !== undefined) updateData.appointment_time = appointment_time || null;
-  if (appointment_slot_id !== undefined) updateData.appointment_slot_id = appointment_slot_id || null;
+  if (status !== undefined) {
+    updateData.status = status;
+    if (status === "cancelled") {
+      updateData.appointment_date = null;
+      updateData.appointment_time = null;
+      updateData.appointment_slot_id = null;
+    }
+  }
+  if (appointment_date !== undefined && status !== "cancelled") updateData.appointment_date = appointment_date || null;
+  if (appointment_time !== undefined && status !== "cancelled") updateData.appointment_time = appointment_time || null;
+  if (appointment_slot_id !== undefined && status !== "cancelled") updateData.appointment_slot_id = appointment_slot_id || null;
   if (shipping_address !== undefined) updateData.shipping_address = shipping_address;
   if (hidden_by_admin !== undefined) updateData.hidden_by_admin = hidden_by_admin;
   if (cancellation_reason !== undefined && !shipping_address) {

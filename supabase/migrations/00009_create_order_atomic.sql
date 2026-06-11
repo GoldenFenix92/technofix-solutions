@@ -118,8 +118,11 @@ BEGIN
           'product_id', oi.product_id,
           'quantity', oi.quantity,
           'price_at_time', oi.price_at_time,
-          'selected_variation', oi.selected_variation
-        )) FROM public.order_items oi WHERE oi.order_id = o.id),
+          'selected_variation', oi.selected_variation,
+          'products', jsonb_build_object('name_es', pr.name_es, 'image_url', pr.image_url)
+        )) FROM public.order_items oi
+        LEFT JOIN public.products pr ON pr.id = oi.product_id
+        WHERE oi.order_id = o.id),
         '[]'::jsonb
       )
     )
