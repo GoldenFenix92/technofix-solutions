@@ -3,12 +3,16 @@
   "name": "technofix-solutions",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "analyze": "cross-env ANALYZE=true next build"
+    "analyze": "cross-env ANALYZE=true next build",
+    "postinstall": "node -e \"!require('fs').existsSync('.env.local') && console.log('\\n  ⚠️  .env.local not found — run: copy .env.example .env.local\\n')\""
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",

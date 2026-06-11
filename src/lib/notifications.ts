@@ -15,6 +15,10 @@ export function generateTicketText(
     ? "SERVICIO REMOTO"
     : (shippingAddress?.address || "N/A");
 
+  const commentsLine = shippingAddress?.comments
+    ? `Comentarios: ${shippingAddress.comments}`
+    : "";
+
   const couponLine = coupon
     ? `Cupón: ${coupon.code} (-$${coupon.discount.toFixed(2)} MXN)`
     : order.coupon_id
@@ -29,6 +33,7 @@ Cliente: ${shippingAddress?.fullName || "N/A"}
 Teléfono: ${shippingAddress?.phone || "N/A"}
 Dirección: ${addressToShow}
 Cita: ${appointmentDate ? new Date(appointmentDate + "T00:00:00").toLocaleDateString("es-MX") : "No especificada"} ${appointmentTime || ""}
+${commentsLine}
 -----------------------------------------------
 ${itemsText}
 -----------------------------------------------
@@ -51,6 +56,10 @@ export function generateTicketTextFromOrder(order: any, items: any[], shippingAd
     ? "SERVICIO REMOTO"
     : (shippingAddress?.address || "N/A");
 
+  const commentsLine = shippingAddress?.comments || shippingAddress?.observations
+    ? `Comentarios: ${shippingAddress.comments || shippingAddress.observations}`
+    : "";
+
   const couponLine = order.coupons
     ? `Cupón: ${order.coupons.code} (-$${
         order.coupons.discount_type === "percentage"
@@ -62,7 +71,7 @@ export function generateTicketTextFromOrder(order: any, items: any[], shippingAd
       : "";
 
   return `
-🧾 TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
+TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
 Pedido #${order.id}
 Fecha: ${new Date(order.created_at).toLocaleDateString("es-MX", { dateStyle: "long" })}
 Cliente: ${shippingAddress?.fullName || "N/A"}
@@ -70,6 +79,7 @@ Teléfono: ${shippingAddress?.phone || "N/A"}
 Dirección: ${addressToShow}
 Cita: ${order.appointment_date ? new Date(order.appointment_date + "T00:00:00").toLocaleDateString("es-MX") : "N/A"} ${order.appointment_time || ""}
 Método de pago: ${order.payment_method || "Transferencia"}
+${commentsLine}
 -----------------------------------------------
 ${itemsText}
 -----------------------------------------------

@@ -138,14 +138,14 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
           ? `Cupón: ${updatedOrder.coupons.code}`
           : "";
         const msg = `
-🔔 MODIFICACIÓN DE CITA #${updatedOrder.id}
+MODIFICACION DE CITA #${updatedOrder.id}
 Cliente: ${user?.user_metadata?.full_name || user?.email?.split("@")[0]}
 Teléfono: ${updatedAddress.phone}
 Dirección: ${updatedAddress.service_type === "remote" ? "SERVICIO REMOTO" : `${updatedAddress.address}, ${updatedAddress.city}, ${updatedAddress.state}, CP ${updatedAddress.zip}`}
-───────────────────
-📅 Fecha anterior: ${resData.previousDate} ${resData.previousTime}
-📅 Nueva fecha: ${resData.newDate} ${resData.newTime}
-───────────────────
+-------------------
+Fecha anterior: ${resData.previousDate} ${resData.previousTime}
+Nueva fecha: ${resData.newDate} ${resData.newTime}
+-------------------
 Productos: ${items.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)}
 ${couponLine}

@@ -68,6 +68,9 @@ opencode.json
 .opencode/
 .mcp.json
 
+# npm config local (puede contener tokens de registries privados)
+.npmrc
+
 # archivos temporales de sesión
 tmp/
 

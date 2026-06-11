@@ -216,6 +216,7 @@ export default function CheckoutPage() {
         quantity: item.quantity,
         price: item.price,
         selectedVariation: item.selectedVariation || null,
+        isBundle: item.isBundle || false,
       })),
       shipping_address: {
         address: `${calle} #${numExt} ${numInt ? `Int ${numInt}` : ""}, Col. ${colonia}`,
@@ -761,7 +762,7 @@ export default function CheckoutPage() {
             </div>
             <h2 className="text-2xl font-bold text-text-primary">{t("orderSuccess")}</h2>
             <p className="text-text-secondary text-sm">
-              {t("orderSuccessMessage") || "Tu orden #" + lastOrderId + " ha sido registrada exitosamente."}
+              {lastOrderId && t("orderSuccessMessage", { orderId: lastOrderId })}
             </p>
             <p className="text-text-secondary text-xs">
               {t("whatsappPrompt") || "Presiona el botón de WhatsApp para enviar los detalles al técnico y agilizar tu servicio."}

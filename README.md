@@ -33,6 +33,8 @@
 - **Cupones de descuento** convalidación por usuario, límites globales, uso máximo por persona y exclusividad
 - **Selección de cita** con calendario interactivo y slots de disponibilidad
 - **Checkout inteligente**: validación condicional de campos según tipo de servicio (remoto vs presencial)
+- **Expansión automática de bundles**: al crear una orden con paquetes, se expanden automáticamente a sus productos individuales respetando las FK de base de datos
+- **WhatsApp**: notificación al técnico con comentarios del cliente incluidos en el mensaje
 - **Múltiples métodos de pago**: Transferencia, Efectivo, PayPal y Mercado Pago (configurables desde admin)
 
 ### 👤 Usuarios y Autenticación
@@ -95,7 +97,7 @@
 ## 🚀 Instalación Rápida
 
 ### Requisitos
-- [Node.js ≥ 20](https://nodejs.org)
+- [Node.js ≥ 22](https://nodejs.org) (`.nvmrc` incluido para nvm)
 - Cuenta gratuita en [Supabase](https://supabase.com)
 
 ### 1. Clonar e instalar
@@ -104,6 +106,7 @@ git clone https://github.com/GoldenFenix92/web-technofix-solutions.git
 cd web-technofix-solutions
 npm install
 ```
+> `npm install` ejecuta automáticamente el script `postinstall` que verifica la existencia de `.env.local`.
 
 ### 2. Configurar variables de entorno
 ```bash
@@ -181,6 +184,7 @@ WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@technofix.com');
 | `npm run start` | Servidor de producción (requiere `build` previo) |
 | `npm run lint` | ESLint (flat config) |
 | `npm run analyze` | `ANALYZE=true next build` (análisis de bundles) |
+| `postinstall` | Automático — avisa si falta `.env.local` |
 
 ## 🚢 Despliegue en Vercel
 

@@ -122,14 +122,14 @@ export default function TicketClient({
           ? `Cupón: ${updatedOrder.coupons.code}`
           : "";
         const msg = `
-🔔 MODIFICACIÓN DE CITA #${updatedOrder.id}
+MODIFICACION DE CITA #${updatedOrder.id}
 Cliente: ${clientProfile?.full_name || clientProfile?.email || "Cliente"}
 Teléfono: ${addr.phone}
 Dirección: ${addr.service_type === "remote" ? "SERVICIO REMOTO" : `${addr.address}, ${addr.city}, ${addr.state}, CP ${addr.zip}`}
-───────────────────
-📅 Fecha anterior: ${resData.previousDate} ${resData.previousTime}
-📅 Nueva fecha: ${resData.newDate} ${resData.newTime}
-───────────────────
+-------------------
+Fecha anterior: ${resData.previousDate} ${resData.previousTime}
+Nueva fecha: ${resData.newDate} ${resData.newTime}
+-------------------
 Productos: ${itemsList.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
 Total: $${updatedOrder.total.toFixed(2)} MXN
 ${couponLine}

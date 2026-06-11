@@ -91,6 +91,7 @@ export async function PUT(request: NextRequest) {
 
 // POST: crear una nueva orden desde el checkout (usuario autenticado)
 export async function POST(request: NextRequest) {
+  try {
   const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
     5, // máximo 5 pedidos por minuto por IP para evitar spam
@@ -141,16 +142,50 @@ export async function POST(request: NextRequest) {
     return apiError(orderError || new Error("Error al crear la orden"), "Orders POST");
   }
 
-  // Insertar los items de la orden
-  const orderItems = body.items.map((item: any) => ({
-    order_id: newOrder.id,
-    product_id: item.product_id,
-    quantity: item.quantity,
-    price_at_time: item.price,
-    selected_variation: item.selectedVariation || null,
-  }));
+  // Expandir bundles a sus productos individuales
+  const expandedItems: any[] = [];
+  for (const item of body.items) {
+    if (item.isBundle) {
+      const { data: bundleProducts, error: bundleError } = await serviceClient
+        .from("bundle_items")
+        .select("product_id, quantity")
+        .eq("bundle_id", item.product_id);
 
-  const { error: itemsError } = await serviceClient.from("order_items").insert(orderItems);
+      if (bundleError || !bundleProducts || bundleProducts.length === 0) {
+        await serviceClient.from("orders").delete().eq("id", newOrder.id);
+        return apiError(bundleError || new Error("Bundle sin productos"), "Orders POST bundle expand");
+      }
+
+      // Obtener precios reales de los productos del bundle
+      const bundleProductIds = bundleProducts.map((bp: any) => bp.product_id);
+      const { data: productsData } = await serviceClient
+        .from("products")
+        .select("id, price")
+        .in("id", bundleProductIds);
+
+      const priceMap = new Map((productsData || []).map((p: any) => [p.id, p.price]));
+
+      for (const bp of bundleProducts) {
+        expandedItems.push({
+          order_id: newOrder.id,
+          product_id: bp.product_id,
+          quantity: bp.quantity,
+          price_at_time: priceMap.get(bp.product_id) ?? 0,
+          selected_variation: null,
+        });
+      }
+    } else {
+      expandedItems.push({
+        order_id: newOrder.id,
+        product_id: item.product_id,
+        quantity: item.quantity,
+        price_at_time: item.price,
+        selected_variation: item.selectedVariation || null,
+      });
+    }
+  }
+
+  const { error: itemsError } = await serviceClient.from("order_items").insert(expandedItems);
 
   if (itemsError) {
     // Si falla la inserción de items, eliminamos la orden para mantener consistencia
@@ -190,4 +225,8 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json(newOrder, { status: 201 });
+  } catch (err) {
+    console.error("[Debug] Unhandled error in POST /api/orders:", err instanceof Error ? err.stack : JSON.stringify(err));
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
+  }
 }

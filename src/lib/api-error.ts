@@ -11,7 +11,9 @@ import { NextResponse } from "next/server";
  * @param errorKey - Clave identificadora del error para el frontend (default "internalServerError")
  */
 export function apiError(error: unknown, context?: string, status = 500, errorKey?: string) {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = error instanceof Error ? error.message : typeof error === "object" && error !== null
+    ? JSON.stringify(error, Object.getOwnPropertyNames(error))
+    : String(error);
   console.error(`[API Error] ${context || "unknown"}:`, message);
   // En producción, aquí conectar con servicio de logging externo (Sentry, Logtail, etc.)
   return NextResponse.json(

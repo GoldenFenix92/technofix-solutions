@@ -35,6 +35,8 @@
 17. [Sincronización de Precios Mercado Libre](#-17-sincronización-de-precios-mercado-libre)
 18. [Configuración de Usuarios de Prueba](#-18-configuración-de-usuarios-de-prueba)
 19. [Convenciones y Buenas Prácticas](#-19-convenciones-y-buenas-prácticas)
+20. [Integración WhatsApp](#-20-integración-whatsapp)
+21. [Flujo de Creación de Orden](#-21-flujo-de-creación-de-orden)
 
 ---
 
@@ -616,8 +618,9 @@ Historial de uso de cupones del usuario autenticado.
 #### `POST /api/orders`
 Crea un pedido. Requiere sesión.
 - Usa **service client** para bypass de RLS
-- Inserta orden → order_items → incrementa `used_count` → registra `coupon_usages`
-- Rollback manual si falla la inserción de items
+- Inserta orden → expande bundles a productos individuales (vía `bundle_items`) → inserta `order_items` → incrementa `used_count` → registra `coupon_usages`
+- **Expansión de bundles**: si `item.isBundle === true`, consulta `bundle_items` por los productos del bundle y los precios reales desde `products`, insertando cada producto individual en `order_items`
+- Rollback manual (elimina la orden) si falla la inserción de items o el procesamiento del cupón
 
 #### `GET /api/orders/[id]`
 Detalle de una orden (propietario o admin).
@@ -1260,6 +1263,8 @@ try { ... } catch (e) {
   return apiError(e, "Contexto descriptivo", 500);
 }
 ```
+- `apiError()` serializa correctamente errores planos de Supabase (objetos con `message`, `code`, `details`, `hint`) usando `JSON.stringify(error, Object.getOwnPropertyNames(error))`
+- El cliente recibe solo `{ "error": "Error interno del servidor" }` — sin leak de información interna
 
 ### 8. Componentes de Exportación de Imágenes
 - Usan `html-to-image` + `qrcode`
@@ -1295,8 +1300,85 @@ toastApiError(t, addToast, data, "admin.database.generatingError", "error");
 
 ---
 
+## 💬 20. Integración WhatsApp
+
+### 1. Generación de Mensajes (`src/lib/notifications.ts`)
+
+| Función | Uso | Contenido |
+|---|---|---|
+| `generateTicketText(order, items, shippingAddress, appointmentDate, appointmentTime, coupon)` | Checkout → notificación al técnico | Incluye línea `Comentarios:` si `shippingAddress.comments` está presente |
+| `generateTicketTextFromOrder(order, items, shippingAddress)` | Ticket page (comprobante) | Incluye comentarios desde `shippingAddress.comments` u `observations` |
+| `getWhatsAppLink(phone, text)` | Genera URL `wa.me` con texto codificado | Usa `encodeURIComponent` |
+
+### 2. Emojis y Caracteres Compatibles
+- Los mensajes usan texto plano UTF-8 sin emojis ni caracteres de caja (`─`) para máxima compatibilidad con todos los clientes WhatsApp
+- Los acentos (`é`, `ó`) se conservan y funcionan correctamente
+
+### 3. Mensajes de Reagendamiento
+- Definidos inline en `TicketClient.tsx` y `MisCitasClient.tsx`
+- Incluyen: ID de orden, cliente, teléfono, dirección, fechas anterior/nueva, productos y total
+
+---
+
+## 🛍️ 21. Flujo de Creación de Orden
+
+### 1. Vista General
+
+```
+Carrito (Zustand persist) → Checkout → POST /api/orders → Éxito
+```
+
+### 2. Procesamiento en `POST /api/orders`
+
+1. **Rate limiting**: 5 pedidos/minuto por IP
+2. **Autenticación**: `getUser()` vía `@supabase/ssr` con cookies de sesión
+3. **Validación**: carrito no vacío, total numérico
+4. **Inserción de orden**: crea registro en `orders` con estado `pending`
+5. **Expansión de bundles** (nuevo):
+   - Si `item.isBundle === true`, consulta `bundle_items` para obtener los productos del bundle
+   - Obtiene precios reales desde la tabla `products`
+   - Inserta cada producto individual en `order_items` con su precio real
+   - Si el bundle no existe o no tiene productos, la orden se elimina y se retorna error
+6. **Inserción de items**: inserta productos individuales (o expandidos de bundles) en `order_items`
+7. **Cupón**: si aplica, ejecuta RPC `use_coupon` de forma atómica con `FOR UPDATE` lock
+8. **Rollback**: si falla la inserción de items o el cupón, elimina la orden para mantener consistencia
+
+### 3. Diagrama de Datos
+
+```json
+// Body enviado desde checkout
+{
+  "items": [
+    { "product_id": 17, "quantity": 1, "price": 1800, "isBundle": true },
+    { "product_id": 7, "quantity": 1, "price": 450, "isBundle": false }
+  ],
+  "shipping_address": { ... },
+  "coupon_id": null,
+  "total": 2250,
+  "appointment_slot_id": 5,
+  "appointment_date": "2026-07-09",
+  "appointment_time": "10:00",
+  "payment_method": "transfer"
+}
+
+// Lo que se inserta en order_items (después de expandir bundles)
+[
+  { "order_id": 7, "product_id": 109, "quantity": 1, "price_at_time": 700 },
+  { "order_id": 7, "product_id": 115, "quantity": 1, "price_at_time": 450 },
+  { "order_id": 7, "product_id": 116, "quantity": 1, "price_at_time": 650 },
+  { "order_id": 7, "product_id": 7, "quantity": 1, "price_at_time": 450 }
+]
+```
+
+### 4. Consideraciones para Producción
+- La expansión de bundles es completamente backward compatible: items sin `isBundle` se comportan exactamente como antes
+- No requiere migración de base de datos
+- La FK `order_items_product_id_fkey` ya referencia `products(id)` correctamente
+
+---
+
 <div align="center">
-  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong> • v2.1</sub>
+  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong> • v2.2</sub>
   <br/>
   <sub>Documentación generada a partir del análisis completo del código fuente.</sub>
 </div>
