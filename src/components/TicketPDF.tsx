@@ -1,5 +1,6 @@
 import React from "react";
 import { Document, Page, Text, View, StyleSheet, Font, Svg, Path, G } from "@react-pdf/renderer";
+import { groupOrderItems } from "@/lib/order-items";
 
 // Registrar fuente JetBrains Mono
 Font.register({
@@ -236,18 +237,51 @@ export default function TicketPDF({ order }: { order: OrderData }) {
             <Text style={styles.tableHeader}>Precio</Text>
             <Text style={[styles.tableHeader, { textAlign: "right" }]}>Subtotal</Text>
           </View>
-          {order.order_items.map((item, i) => {
-            const price = Number(item.price_at_time) || 0;
-            const subtotal = (item.quantity || 0) * price;
-            return (
-              <View key={i} style={styles.tableRow}>
-                <Text style={[styles.tableCell, { flex: 2 }]}>{item.products?.name_es || "Producto/Servicio"}</Text>
-                <Text style={styles.tableCell}>{item.quantity}</Text>
-                <Text style={styles.tableCell}>${price.toFixed(2)}</Text>
-                <Text style={[styles.tableCell, { textAlign: "right" }]}>${subtotal.toFixed(2)}</Text>
-              </View>
-            );
-          })}
+          {(() => {
+            const { bundles, standalone } = groupOrderItems((order.order_items || []) as any);
+            const rows: React.ReactElement[] = [];
+            for (const item of standalone) {
+              const price = Number(item.price_at_time) || 0;
+              const subtotal = (item.quantity || 0) * price;
+              const name = item.products?.name_es || item.name || "Producto/Servicio";
+              rows.push(
+                <View key={`s-${item.id}`} style={styles.tableRow}>
+                  <Text style={[styles.tableCell, { flex: 2 }]}>{name}</Text>
+                  <Text style={styles.tableCell}>{item.quantity}</Text>
+                  <Text style={styles.tableCell}>${price.toFixed(2)}</Text>
+                  <Text style={[styles.tableCell, { textAlign: "right" }]}>${subtotal.toFixed(2)}</Text>
+                </View>
+              );
+            }
+            for (const group of bundles) {
+              const groupTotal = group.items.reduce((sum, si) => {
+                const p = Number(si.price_at_time) || 0;
+                return sum + (si.quantity || 0) * p;
+              }, 0);
+              rows.push(
+                <View key={`b-${group.bundleId}`} style={[styles.tableRow, { backgroundColor: "#f0fdf4" }]}>
+                  <Text style={[styles.tableCell, { flex: 2, fontWeight: "bold", fontSize: 10 }]}>PAQUETE: {group.bundleName}</Text>
+                  <Text style={styles.tableCell}>1</Text>
+                  <Text style={styles.tableCell}>${groupTotal.toFixed(2)}</Text>
+                  <Text style={[styles.tableCell, { textAlign: "right", fontWeight: "bold" }]}>${groupTotal.toFixed(2)}</Text>
+                </View>
+              );
+              for (const si of group.items) {
+                const price = Number(si.price_at_time) || 0;
+                const subtotal = (si.quantity || 0) * price;
+                const name = si.products?.name_es || si.name || "Producto/Servicio";
+                rows.push(
+                  <View key={`bi-${si.id}`} style={[styles.tableRow, { paddingLeft: 15 }]}>
+                    <Text style={[styles.tableCell, { flex: 2, fontSize: 9, color: "#64748b" }]}>{name}</Text>
+                    <Text style={[styles.tableCell, { fontSize: 9, color: "#64748b" }]}>{si.quantity}</Text>
+                    <Text style={[styles.tableCell, { fontSize: 9, color: "#64748b" }]}>${price.toFixed(2)}</Text>
+                    <Text style={[styles.tableCell, { textAlign: "right", fontSize: 9, color: "#64748b" }]}>${subtotal.toFixed(2)}</Text>
+                  </View>
+                );
+              }
+            }
+            return rows;
+          })()}
         </View>
 
         <View style={styles.totalContainer}>

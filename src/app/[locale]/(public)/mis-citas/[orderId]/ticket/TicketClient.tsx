@@ -4,13 +4,15 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/context/ToastContext";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
-import { useTheme } from "@/context/ThemeContext";
+
 import Modal from "@/components/admin/Modal";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import FormField from "@/components/admin/FormField";
 import { ArrowLeft, Package, MapPin, User, CreditCard, Edit3, Download, Globe, CheckCircle, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getWhatsAppLink } from "@/lib/notifications";
+import { renderItemsText } from "@/lib/order-items";
+import { OrderItemsList, OrderItemsPrintTable } from "@/components/OrderItemsDisplay";
 
 interface TicketClientProps {
   initialOrder: any;
@@ -28,7 +30,7 @@ export default function TicketClient({
   const t = useTranslations("appointments");
   const supabase = createClient();
   const { addToast } = useToast();
-  const { theme } = useTheme();
+
 
   const [order, setOrder] = useState<any>(initialOrder);
   const [items] = useState<any[]>(initialItems);
@@ -104,7 +106,7 @@ export default function TicketClient({
 
       const { data: updatedOrder } = await supabase
         .from("orders")
-        .select("*, coupons!coupon_id(code, discount_type, discount_value), order_items(products(name_es))")
+        .select("*, coupons!coupon_id(code, discount_type, discount_value), order_items(*, products(name_es))")
         .eq("id", order.id)
         .single();
 
@@ -113,11 +115,6 @@ export default function TicketClient({
         if (updatedOrder.coupons) setCoupon(updatedOrder.coupons);
 
         const addr = updatedOrder.shipping_address as Record<string, any>;
-        const itemsList = (updatedOrder.order_items || []).map((i: any) => ({
-          name: i.products?.name_es || "Producto",
-          quantity: i.quantity,
-          price: i.price_at_time,
-        }));
         const couponLine = updatedOrder.coupons
           ? `Cupón: ${updatedOrder.coupons.code}`
           : "";
@@ -130,7 +127,8 @@ Dirección: ${addr.service_type === "remote" ? "SERVICIO REMOTO" : `${addr.addre
 Fecha anterior: ${resData.previousDate} ${resData.previousTime}
 Nueva fecha: ${resData.newDate} ${resData.newTime}
 -------------------
-Productos: ${itemsList.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
+${renderItemsText(updatedOrder.order_items || [])}
+-------------------
 Total: $${updatedOrder.total.toFixed(2)} MXN
 ${couponLine}
 Estado: ${updatedOrder.status}
@@ -323,44 +321,7 @@ Estado: ${updatedOrder.status}
                 <h3 className="font-semibold text-text-primary mb-3 flex items-center gap-2">
                   <Package size={18} className="text-accent-mint" /> {t("products")}
                 </h3>
-                <div className="space-y-2">
-                  {items.map((item) => {
-                    const productImage = item.products?.image_url;
-                    const fallbackSrc =
-                      theme === "dark"
-                        ? "/images/placeholder-product-dark.webp"
-                        : "/images/placeholder-product-light.webp";
-
-                    const src =
-                      !productImage ||
-                      productImage === "/images/placeholder-product.png" ||
-                      productImage === "/images/placeholder-product.svg" ||
-                      productImage === "/images/placeholder-product.webp"
-                        ? fallbackSrc
-                        : productImage;
-
-                    return (
-                      <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3 print:border print:border-gray-200 print:bg-transparent">
-                        <img
-                          src={src}
-                          alt={item.products?.name_es}
-                          className="w-12 h-12 object-cover rounded-lg print:hidden"
-                        />
-                        <div className="flex-1">
-                          <p className="text-text-primary text-sm print:text-black">
-                            {item.products?.name_es || "Producto"}
-                          </p>
-                          <p className="text-text-secondary text-xs print:text-gray-600">
-                            {t("quantity")} {item.quantity} × ${item.price_at_time} MXN
-                          </p>
-                        </div>
-                        <p className="font-medium text-text-primary print:text-black">
-                          ${(item.quantity * item.price_at_time).toFixed(2)} MXN
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
+                <OrderItemsList items={items} />
               </div>
 
               <div className="bg-bg-primary rounded-xl p-4 print:border print:border-gray-200 print:bg-transparent">
@@ -623,26 +584,7 @@ Estado: ${updatedOrder.status}
           <h3 className="font-bold text-black text-xs uppercase tracking-wider mb-2">
             Artículos Contratados
           </h3>
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-gray-300 text-gray-500 font-mono">
-                <th className="py-2">Descripción</th>
-                <th className="py-2 text-center">Cantidad</th>
-                <th className="py-2 text-right">Precio Unitario</th>
-                <th className="py-2 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id} className="border-b border-gray-100 text-black">
-                  <td className="py-2.5 font-medium">{item.products?.name_es || "Producto"}</td>
-                  <td className="py-2.5 text-center">{item.quantity}</td>
-                  <td className="py-2.5 text-right">${item.price_at_time.toFixed(2)} MXN</td>
-                  <td className="py-2.5 text-right font-semibold">${(item.quantity * item.price_at_time).toFixed(2)} MXN</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <OrderItemsPrintTable items={items} />
         </div>
 
         {/* Desglose de Totales */}

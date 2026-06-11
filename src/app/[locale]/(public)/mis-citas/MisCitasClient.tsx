@@ -10,6 +10,7 @@ import FormField from "@/components/admin/FormField";
 import { Calendar, Clock, Eye, Edit3, Trash2, AlertTriangle, Download, CheckCircle, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getWhatsAppLink } from "@/lib/notifications";
+import { groupOrderItems, renderItemsText } from "@/lib/order-items";
 
 interface MisCitasClientProps {
   initialCitas: any[];
@@ -123,17 +124,12 @@ export default function MisCitasClient({ initialCitas, initialError, user }: Mis
 
       const { data: updatedOrder } = await supabase
         .from("orders")
-        .select("*, coupons!coupon_id(code, discount_type, discount_value), order_items(products(name_es))")
+        .select("*, coupons!coupon_id(code, discount_type, discount_value), order_items(*, products(name_es))")
         .eq("id", selectedOrder.id)
         .single();
 
       if (updatedOrder) {
         const updatedAddress = updatedOrder.shipping_address as Record<string, any>;
-        const items = (updatedOrder.order_items || []).map((i: any) => ({
-          name: i.products?.name_es || "Producto",
-          quantity: i.quantity,
-          price: i.price_at_time,
-        }));
         const couponLine = updatedOrder.coupons
           ? `Cupón: ${updatedOrder.coupons.code}`
           : "";
@@ -146,7 +142,8 @@ Dirección: ${updatedAddress.service_type === "remote" ? "SERVICIO REMOTO" : `${
 Fecha anterior: ${resData.previousDate} ${resData.previousTime}
 Nueva fecha: ${resData.newDate} ${resData.newTime}
 -------------------
-Productos: ${items.map((i: any) => `${i.quantity}x ${i.name}`).join(", ")}
+${renderItemsText(updatedOrder.order_items || [])}
+-------------------
 Total: $${updatedOrder.total.toFixed(2)}
 ${couponLine}
 Estado: ${updatedOrder.status}
@@ -228,10 +225,22 @@ Estado: ${updatedOrder.status}
                   <span className="text-text-primary">{cita.appointment_time}</span>
                 </div>
                 {cita.order_items?.length > 0 && (
-                  <p className="text-xs text-text-secondary">
-                    {t("products")}{" "}
-                    {cita.order_items.map((i: any) => i.products?.name_es).join(", ")}
-                  </p>
+                  <div className="text-xs text-text-secondary">
+                    {(() => {
+                      const g = groupOrderItems(cita.order_items);
+                      const lines: string[] = [];
+                      for (const item of g.standalone) {
+                        lines.push(item.products?.name_es || "Producto");
+                      }
+                      for (const bg of g.bundles) {
+                        lines.push(`Paquete: ${bg.bundleName}`);
+                        for (const si of bg.items) {
+                          lines.push(`  ${si.products?.name_es || "Producto"}`);
+                        }
+                      }
+                      return lines.join(", ");
+                    })()}
+                  </div>
                 )}
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ${

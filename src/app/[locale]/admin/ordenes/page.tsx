@@ -9,6 +9,7 @@ import FormField from "@/components/admin/FormField";
 import AppointmentPicker from "@/components/AppointmentPicker";
 import { Eye, RefreshCw, Edit3, Trash2, X, Download } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
+import { OrderItemsList, OrderItemsPrintTable } from "@/components/OrderItemsDisplay";
 
 interface OrderItem {
   id: number;
@@ -417,23 +418,7 @@ export default function AdminOrdenes() {
             )}
             <div>
               <h3 className="font-semibold text-text-primary mb-3">{t("products")}</h3>
-              <div className="space-y-2">
-                {selectedOrder.order_items?.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
-                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp") : item.products.image_url} alt={item.products?.name_es} className="w-12 h-12 object-cover rounded-lg" />
-                    <div className="flex-1">
-                      <p className="text-text-primary text-sm font-semibold">{item.products?.name_es}</p>
-                      {item.selected_variation && (
-                        <p className="text-[11px] text-accent-cyan font-semibold">
-                          {t("varLabel")} {item.selected_variation.name_es} ({item.selected_variation.name_en})
-                        </p>
-                      )}
-                      <p className="text-text-secondary text-xs">{t("quantity")} {item.quantity} × {formatPrice(item.price_at_time)}</p>
-                    </div>
-                    <p className="font-medium text-text-primary">{formatPrice(item.quantity * item.price_at_time)}</p>
-                  </div>
-                ))}
-              </div>
+              <OrderItemsList items={selectedOrder.order_items || []} />
             </div>
             <div className="bg-bg-primary rounded-xl p-4">
               <div className="space-y-2 text-sm">
@@ -531,31 +516,7 @@ export default function AdminOrdenes() {
           {/* Tabla de productos */}
           <div className="mb-6">
             <h3 className="font-bold text-black text-xs uppercase tracking-wider mb-2">Artículos Contratados</h3>
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-gray-300 text-gray-500 font-mono">
-                  <th className="py-2">Descripción</th>
-                  <th className="py-2 text-center">Cantidad</th>
-                  <th className="py-2 text-right">Precio Unitario</th>
-                  <th className="py-2 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedOrder.order_items?.map((item) => (
-                  <tr key={item.id} className="border-b border-gray-100 text-black">
-                    <td className="py-2.5 font-medium">
-                      {item.products?.name_es || "Producto"}
-                      {item.selected_variation && (
-                        <span className="text-gray-500 ml-1">[Var: {item.selected_variation.name_es}]</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 text-center">{item.quantity}</td>
-                    <td className="py-2.5 text-right">{formatPrice(item.price_at_time)}</td>
-                    <td className="py-2.5 text-right font-semibold">{formatPrice(item.quantity * item.price_at_time)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <OrderItemsPrintTable items={selectedOrder.order_items || []} />
           </div>
 
           {/* Totales */}
@@ -635,26 +596,37 @@ export default function AdminOrdenes() {
             <div>
               <h3 className="font-semibold text-text-primary mb-2">{t("products")}</h3>
               <div className="space-y-2">
-                {editItems.map((item, idx) => (
-                  <div key={item.id} className="flex items-center gap-3 bg-bg-primary rounded-lg p-3">
-                    <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp") : item.products.image_url} alt={item.products?.name_es} className="w-10 h-10 object-cover rounded-lg" />
-                    <div className="flex-1">
-                      <p className="text-sm text-text-primary">{item.products?.name_es}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-text-secondary">{t("quantity")}</span>
-                        <input type="number" min="1" value={item.quantity}
-                          onChange={(e) => {
-                            const newItems = [...editItems];
-                            newItems[idx] = { ...newItems[idx], quantity: parseInt(e.target.value) };
-                            setEditItems(newItems);
-                          }}
-                          className="w-16 bg-bg-secondary border border-border-subtle rounded px-2 py-1 text-xs text-text-primary text-center" />
-                        <span className="text-xs text-text-secondary">× {formatPrice(item.price_at_time)}</span>
+                {editItems.map((item, idx) => {
+                  const sv = item.selected_variation;
+                  const isBundleSubItem = sv && typeof sv === "object" && "_bundle_id" in sv;
+                  const name = item.products?.name_es || "Producto";
+                  const price = item.price_at_time;
+                  return (
+                    <div key={item.id} className={`flex items-center gap-3 rounded-lg p-3 ${isBundleSubItem ? "bg-bg-secondary pl-6" : "bg-bg-primary"}`}>
+                      {!isBundleSubItem && (
+                        <img src={!item.products?.image_url || item.products?.image_url === "/images/placeholder-product.png" || item.products?.image_url === "/images/placeholder-product.svg" ? (theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp") : item.products.image_url} alt={name} className="w-10 h-10 object-cover rounded-lg" />
+                      )}
+                      <div className="flex-1">
+                        {isBundleSubItem && (
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-accent-mint mb-0.5">PAQUETE: {(sv as any)._bundle_name}</p>
+                        )}
+                        <p className={`text-text-primary ${isBundleSubItem ? "text-xs" : "text-sm"}`}>{name}</p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-xs text-text-secondary">{t("quantity")}</span>
+                          <input type="number" min="1" value={item.quantity}
+                            onChange={(e) => {
+                              const newItems = [...editItems];
+                              newItems[idx] = { ...newItems[idx], quantity: parseInt(e.target.value) };
+                              setEditItems(newItems);
+                            }}
+                            className="w-16 bg-bg-secondary border border-border-subtle rounded px-2 py-1 text-xs text-text-primary text-center" />
+                          <span className="text-xs text-text-secondary">× {formatPrice(price)}</span>
+                        </div>
                       </div>
+                      <button onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))} className="text-error hover:text-red-400"><X size={16} /></button>
                     </div>
-                    <button onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))} className="text-error hover:text-red-400"><X size={16} /></button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               <button
                 type="button"

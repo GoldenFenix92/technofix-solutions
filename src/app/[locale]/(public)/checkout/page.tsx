@@ -215,6 +215,7 @@ export default function CheckoutPage() {
         product_id: item.product_id,
         quantity: item.quantity,
         price: item.price,
+        name: item.name,
         selectedVariation: item.selectedVariation || null,
         isBundle: item.isBundle || false,
       })),
