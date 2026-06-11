@@ -1,3 +1,5 @@
+import { renderItemsText } from "./order-items";
+
 export function generateTicketText(
   order: any,
   items: any[],
@@ -6,10 +8,7 @@ export function generateTicketText(
   appointmentTime?: string,
   coupon?: { code: string; discount: number } | null
 ) {
-  const itemsText = items.map((item: any) => {
-    const varText = item.selectedVariation ? ` [Var: ${item.selectedVariation.name_es}]` : "";
-    return `${item.quantity}x ${item.name}${varText} - $${(item.quantity * item.price).toFixed(2)} MXN`;
-  }).join("\n");
+  const itemsText = renderItemsText(items);
 
   const addressToShow = (shippingAddress?.serviceType === "remote" || shippingAddress?.service_type === "remote")
     ? "SERVICIO REMOTO"
@@ -45,12 +44,7 @@ Gracias por tu compra. TechnoFix Solutions.
 }
 
 export function generateTicketTextFromOrder(order: any, items: any[], shippingAddress: any) {
-  const itemsText = items.map((item: any) => {
-    const selectedVar = item.selected_variation || item.selectedVariation;
-    const varText = selectedVar ? ` [Var: ${selectedVar.name_es}]` : "";
-    const name = item.products?.name_es || item.name;
-    return `${item.quantity}x ${name}${varText} - $${(item.quantity * item.price_at_time || item.quantity * item.price).toFixed(2)} MXN`;
-  }).join("\n");
+  const itemsText = renderItemsText(items);
 
   const addressToShow = (shippingAddress?.service_type === "remote" || shippingAddress?.serviceType === "remote")
     ? "SERVICIO REMOTO"

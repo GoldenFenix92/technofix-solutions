@@ -91,27 +91,22 @@ export async function PUT(request: NextRequest) {
 
 // POST: crear una nueva orden desde el checkout (usuario autenticado)
 export async function POST(request: NextRequest) {
-  try {
   const rateLimit = await checkRateLimit(
     request.headers.get("x-forwarded-for") || "unknown",
-    5, // máximo 5 pedidos por minuto por IP para evitar spam
-    60000
+    5, 60000
   );
   if (!rateLimit.allowed) {
     return NextResponse.json({ error: "Demasiados pedidos en poco tiempo. Intenta más tarde." }, { status: 429 });
   }
 
-  // Obtener sesión del usuario usando el cliente normal (cookies)
   const normalClient = await createClient();
   const { data: { user }, error: authError } = await normalClient.auth.getUser();
-
   if (authError || !user) {
     return NextResponse.json({ error: "No autorizado. Inicia sesión para continuar." }, { status: 401 });
   }
 
   const body = await request.json();
 
-  // Validaciones básicas
   if (!body.items || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ error: "El carrito no puede estar vacío" }, { status: 400 });
   }
@@ -121,112 +116,26 @@ export async function POST(request: NextRequest) {
 
   const serviceClient = createServiceClient();
 
-  // Insertar la orden
-  const { data: newOrder, error: orderError } = await serviceClient
-    .from("orders")
-    .insert({
-      user_id: user.id,
-      status: "pending",
-      total: body.total,
-      coupon_id: body.coupon_id || null,
-      shipping_address: body.shipping_address || {},
-      appointment_slot_id: body.appointment_slot_id || null,
-      appointment_date: body.appointment_date || null,
-      appointment_time: body.appointment_time || null,
-      payment_method: body.payment_method || "transfer",
-    })
-    .select()
-    .single();
+  const { data: result, error: rpcError } = await serviceClient.rpc("create_order", {
+    p_user_id: user.id,
+    p_total: body.total,
+    p_shipping_address: body.shipping_address || {},
+    p_appointment_slot_id: body.appointment_slot_id || null,
+    p_appointment_date: body.appointment_date || null,
+    p_appointment_time: body.appointment_time || null,
+    p_payment_method: body.payment_method || "transfer",
+    p_items: body.items,
+    p_coupon_id: body.coupon_id || null,
+  });
 
-  if (orderError || !newOrder) {
-    return apiError(orderError || new Error("Error al crear la orden"), "Orders POST");
+  if (rpcError) {
+    const message = rpcError.message?.includes("Cupon invalido")
+      ? rpcError.message.replace("Cupon invalido: ", "")
+      : "Error interno del servidor";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  // Expandir bundles a sus productos individuales
-  const expandedItems: any[] = [];
-  for (const item of body.items) {
-    if (item.isBundle) {
-      const { data: bundleProducts, error: bundleError } = await serviceClient
-        .from("bundle_items")
-        .select("product_id, quantity")
-        .eq("bundle_id", item.product_id);
-
-      if (bundleError || !bundleProducts || bundleProducts.length === 0) {
-        await serviceClient.from("orders").delete().eq("id", newOrder.id);
-        return apiError(bundleError || new Error("Bundle sin productos"), "Orders POST bundle expand");
-      }
-
-      // Obtener precios reales de los productos del bundle
-      const bundleProductIds = bundleProducts.map((bp: any) => bp.product_id);
-      const { data: productsData } = await serviceClient
-        .from("products")
-        .select("id, price")
-        .in("id", bundleProductIds);
-
-      const priceMap = new Map((productsData || []).map((p: any) => [p.id, p.price]));
-
-      for (const bp of bundleProducts) {
-        expandedItems.push({
-          order_id: newOrder.id,
-          product_id: bp.product_id,
-          quantity: bp.quantity,
-          price_at_time: priceMap.get(bp.product_id) ?? 0,
-          selected_variation: null,
-        });
-      }
-    } else {
-      expandedItems.push({
-        order_id: newOrder.id,
-        product_id: item.product_id,
-        quantity: item.quantity,
-        price_at_time: item.price,
-        selected_variation: item.selectedVariation || null,
-      });
-    }
-  }
-
-  const { error: itemsError } = await serviceClient.from("order_items").insert(expandedItems);
-
-  if (itemsError) {
-    // Si falla la inserción de items, eliminamos la orden para mantener consistencia
-    await serviceClient.from("orders").delete().eq("id", newOrder.id);
-    return apiError(itemsError, "Orders POST items");
-  }
-
-  // Validar y registrar uso del cupón de forma atómica via RPC
-  if (body.coupon_id) {
-    const { data: couponResult, error: couponRpcError } = await serviceClient
-      .rpc("use_coupon", {
-        p_coupon_id: body.coupon_id,
-        p_user_id: user.id,
-        p_order_id: newOrder.id,
-      });
-
-    if (couponRpcError || !couponResult) {
-      // Si el RPC falla, eliminar la orden para mantener consistencia
-      await serviceClient.from("orders").delete().eq("id", newOrder.id);
-      return apiError(
-        couponRpcError || new Error("Error al procesar el cupón"),
-        "Orders POST coupon RPC"
-      );
-    }
-
-    // couponResult es un jsonb: { valid: boolean, error?: string }
-    const result = typeof couponResult === "string" ? JSON.parse(couponResult) : couponResult;
-
-    if (!result.valid) {
-      // Cupón inválido — eliminar la orden y retornar error claro
-      await serviceClient.from("orders").delete().eq("id", newOrder.id);
-      return NextResponse.json(
-        { error: result.error || "Cupón no válido" },
-        { status: 400 }
-      );
-    }
-  }
+  const newOrder = typeof result === "string" ? JSON.parse(result) : result;
 
   return NextResponse.json(newOrder, { status: 201 });
-  } catch (err) {
-    console.error("[Debug] Unhandled error in POST /api/orders:", err instanceof Error ? err.stack : JSON.stringify(err));
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
-  }
 }
