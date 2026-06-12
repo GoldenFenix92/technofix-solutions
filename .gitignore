@@ -65,7 +65,6 @@ skills-lock.json
 
 # opencode / MCP config local (contiene tokens)
 opencode.json
-.opencode/
 .mcp.json
 
 # npm config local (puede contener tokens de registries privados)
