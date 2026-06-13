@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { RefreshCw, Package, Ticket, ShoppingBag, Users, Calendar, Layers } from "lucide-react";
+import { RefreshCw, Package, Ticket, ShoppingBag, Users, Calendar, Layers, AlertTriangle } from "lucide-react";
 
 export default function AdminDashboard() {
   const t = useTranslations("admin.dashboard");
@@ -13,6 +13,7 @@ export default function AdminDashboard() {
     users: 0,
     bundles: 0,
     appointments: 0,
+    errorReports: 0,
   });
   const [loading, setLoading] = useState(false);
 
@@ -35,6 +36,7 @@ export default function AdminDashboard() {
     { labelKey: "cards.orders", value: counts.orders, color: "var(--accent-cyan)", icon: ShoppingBag },
     { labelKey: "cards.users", value: counts.users, color: "var(--success)", icon: Users },
     { labelKey: "cards.appointments", value: counts.appointments, color: "var(--accent-mint)", icon: Calendar },
+    { labelKey: "cards.errorReports", value: counts.errorReports, color: "var(--error)", icon: AlertTriangle },
   ];
 
   return (

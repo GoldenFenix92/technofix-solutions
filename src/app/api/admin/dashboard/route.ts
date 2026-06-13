@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split("T")[0];
 
-  const [products, coupons, orders, users, bundles, appointments] = await Promise.all([
+  const [products, coupons, orders, users, bundles, appointments, errorReports] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }).eq("active", true),
     supabase.from("coupons").select("*", { count: "exact", head: true }).eq("active", true),
     supabase.from("orders").select("*", { count: "exact", head: true }),
@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
       .not("appointment_date", "is", null)
       .gte("appointment_date", firstDay)
       .lte("appointment_date", lastDay),
+    supabase.from("error_reports").select("*", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
   return NextResponse.json({
@@ -31,5 +32,6 @@ export async function GET(request: NextRequest) {
     users: users.count ?? 0,
     bundles: bundles.count ?? 0,
     appointments: appointments.count ?? 0,
+    errorReports: errorReports.count ?? 0,
   });
 }

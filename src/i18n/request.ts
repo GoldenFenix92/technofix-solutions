@@ -8,7 +8,7 @@ const NAMESPACES = [
   'externalProductsCatalog', 'cartOffcanvas', 'appointments', 'notifications',
   'admin', 'footer', 'passwordStrength', 'appointmentPicker', 'statusBadge',
   'deleteConfirm', 'imageUpload', 'recovery', 'pages', 'portraitGuard',
-  'mobileDebug',
+  'mobileDebug', 'errorReport',
 ] as const;
 
 // Mapeo estático de locales a funciones que importan y mergean los namespaces

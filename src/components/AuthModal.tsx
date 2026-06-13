@@ -280,7 +280,14 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </button>
 
         <p className="text-text-secondary text-xs text-center mt-4">
-          {t("terms")}
+          {t.rich("terms", {
+            terms: (chunks) => (
+              <Link href="/terminos" className="text-accent-cyan hover:underline font-medium">{chunks}</Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/terminos" className="text-accent-cyan hover:underline font-medium">{chunks}</Link>
+            ),
+          })}
         </p>
           </>
         )}

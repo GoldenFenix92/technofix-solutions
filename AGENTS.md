@@ -17,9 +17,9 @@
 - **Node >=22**, `engine-strict=true` (`.npmrc`). Tailwind v4 (`@import "tailwindcss"` in `globals.css`).
 
 ## Supabase
-- **3 clients**: `client.ts` (browser `createBrowserClient`), `server.ts` (server components w/ cookies), `service.ts` (API routes, bypasses RLS via `service_role`).
+- **3 clients**: `client.ts` (browser `createBrowserClient`), `server.ts` (server components w/ cookies), `service.ts` (API routes, bypasses RLS via `service_role`, `autoRefreshToken: false`).
 - **PostgREST disambiguation**: `products` has both `category_id` (FK) and `product_categories` (junction). Embed via FK: `.select("*, categories!category_id(...)")`.
-- **Schema**: `supabase/schema.sql`. RLS on all transactional tables. Soft-delete via `destroyed_at`.
+- **Schema**: `supabase/schema.sql`. RLS on all transactional tables. Soft-deactivation via `active BOOLEAN` on products/bundles, `hidden_by_user/admin` on orders.
 - **Admin DB panel**: Requires `supabase/seed-functions.sql`: `execute_sql()` (read-only queries) + `table_columns` view.
 - **Key RPCs**: `check_user_exists(email, phone)`, `create_order(...)` (atomic order w/ bundle expansion), `use_coupon()` (atomic consumption), `increment_rate_limit()`.
 - **Triggers**: `on_auth_user_created` (auto-profile), `preserve_role_on_update` (prevents self-role-change).
@@ -29,7 +29,7 @@
 ## Key architecture
 - **Cart** (Zustand + localStorage): Items keyed by `(product_id, isBundle, selectedVariation?.id)`. Variation `price_modifier` = absolute price, not add-on.
 - **Admin keys**: Dynamic key system for DB panel. `Ctrl+Alt+K` reveals `/admin/keys`. Optional `MASTER_ADMIN_PASSWORD` env var adds MFA.
-- **Auth**: `AuthContext` wraps app. `verifyAdminAccess()` in `src/lib/api-auth.ts` validates Origin/Referer (CSRF) + rate-limits admin API routes.
+- **Auth**: `AuthContext` wraps app. `verifyAdminAccess()` in `src/lib/api-auth.ts` validates Origin/Referer (CSRF) + rate-limits admin API routes (fail-closed in prod, best-effort in dev).
 - **Notifications**: `notifications` table (per-user + broadcast) with `notification_reads` tracking.
 - **Image upload**: Max 800px, WebP q0.85, via `/api/admin/upload-image`. Avatar: circular crop + WebP via `/api/profile/upload-avatar`.
 - **PDF**: Named-import `renderToBuffer` from `@react-pdf/renderer`. Font: JetBrains Mono CDN. Vector logo component.
