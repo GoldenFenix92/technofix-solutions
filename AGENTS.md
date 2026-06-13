@@ -14,7 +14,7 @@
 - **`@/`** maps to `src/`.
 - **Dev CSP** allows `unsafe-eval` (Turbopack HMR); production is strict.
 - **Route groups**: `(public)` for public pages, `(admin)` for `/admin/*`.
-- **Node >=22**, `engine-strict=true` (`.npmrc`). Tailwind v4 (`@import "tailwindcss"` in `globals.css`).
+- **Node >=22 <23**, `engine-strict=true` (`.npmrc`). Tailwind v4 (`@import "tailwindcss"` in `globals.css`).
 
 ## Supabase
 - **3 clients**: `client.ts` (browser `createBrowserClient`), `server.ts` (server components w/ cookies), `service.ts` (API routes, bypasses RLS via `service_role`, `autoRefreshToken: false`).
