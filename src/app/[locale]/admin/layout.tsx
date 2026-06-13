@@ -22,6 +22,7 @@ const menuItems = [
   { href: "/admin/citas", labelKey: "appointments", icon: Calendar },
   { href: "/admin/cobros", labelKey: "payments", icon: DollarSign },
   { href: "/admin/notificaciones", labelKey: "notifications", icon: Bell },
+  { href: "/admin/reportes", labelKey: "errorReports", icon: HardDrive },
   { href: "/admin/auditoria", labelKey: "auditoria", icon: HardDrive },
   { href: "/admin/bd", labelKey: "database", icon: Database },
 ];

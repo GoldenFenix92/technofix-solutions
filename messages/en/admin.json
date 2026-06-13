@@ -105,6 +105,7 @@
     "payments": "Payments",
     "appointments": "Appointments",
     "notifications": "Notifications",
+    "errorReports": "Error Reports",
     "auditoria": "Audit",
     "database": "Database",
     "keys": "Keys"
@@ -118,7 +119,8 @@
       "orders": "Orders",
       "users": "Users",
       "bundles": "Bundles",
-      "appointments": "Monthly Appointments"
+      "appointments": "Monthly Appointments",
+      "errorReports": "Error Reports"
     }
   },
   "products": {
@@ -553,6 +555,19 @@
     "deleteConfirm": "Are you sure you want to delete these files? This action cannot be undone.",
     "deleteSuccess": "Files deleted successfully",
     "deleteError": "Error deleting files"
+  },
+  "errorReports": {
+    "title": "Error Reports",
+    "all": "All",
+    "loading": "Loading reports...",
+    "noReports": "No pending error reports.",
+    "statusPending": "Pending",
+    "statusReviewed": "Reviewed",
+    "statusResolved": "Resolved",
+    "markReviewed": "Mark reviewed",
+    "markResolved": "Mark resolved",
+    "reopen": "Reopen",
+    "reportTitle": "Report #"
   },
   "slugField": {
     "label": "Slug",

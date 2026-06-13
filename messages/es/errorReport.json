@@ -1,0 +1,15 @@
+{
+  "title": "Reportar un error",
+  "subtitle": "Cuéntanos qué falló para resolverlo lo antes posible.",
+  "name": "Nombre",
+  "namePlaceholder": "Tu nombre",
+  "email": "Correo electrónico",
+  "emailPlaceholder": "tu@correo.com",
+  "subject": "Asunto",
+  "subjectPlaceholder": "Describe el error que encontraste...",
+  "submit": "Enviar reporte",
+  "sending": "Enviando...",
+  "successTitle": "¡Reporte enviado!",
+  "successDesc": "Gracias por tu reporte. Lo revisaremos a la brevedad.",
+  "close": "Cerrar"
+}

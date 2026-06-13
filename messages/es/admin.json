@@ -105,6 +105,7 @@
     "payments": "Cobros",
     "appointments": "Citas",
     "notifications": "Notificaciones",
+    "errorReports": "Reportes",
     "auditoria": "Auditoría",
     "database": "Base de Datos",
     "keys": "Claves"
@@ -118,7 +119,8 @@
       "orders": "Órdenes",
       "users": "Usuarios",
       "bundles": "Paquetes",
-      "appointments": "Citas del mes"
+      "appointments": "Citas del mes",
+      "errorReports": "Reportes de error"
     }
   },
   "products": {
@@ -553,6 +555,19 @@
     "deleteConfirm": "¿Estás seguro de eliminar estos archivos? Esta acción no se puede deshacer.",
     "deleteSuccess": "Archivos eliminados correctamente",
     "deleteError": "Error al eliminar archivos"
+  },
+  "errorReports": {
+    "title": "Reportes de Error",
+    "all": "Todos",
+    "loading": "Cargando reportes...",
+    "noReports": "No hay reportes de error pendientes.",
+    "statusPending": "Pendiente",
+    "statusReviewed": "Revisado",
+    "statusResolved": "Resuelto",
+    "markReviewed": "Marcar revisado",
+    "markResolved": "Marcar resuelto",
+    "reopen": "Reabrir",
+    "reportTitle": "Reporte #"
   },
   "slugField": {
     "label": "Slug",

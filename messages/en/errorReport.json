@@ -1,0 +1,15 @@
+{
+  "title": "Report an error",
+  "subtitle": "Tell us what went wrong so we can fix it as soon as possible.",
+  "name": "Name",
+  "namePlaceholder": "Your name",
+  "email": "Email",
+  "emailPlaceholder": "you@email.com",
+  "subject": "Subject",
+  "subjectPlaceholder": "Describe the error you found...",
+  "submit": "Send report",
+  "sending": "Sending...",
+  "successTitle": "Report sent!",
+  "successDesc": "Thank you for your report. We will review it shortly.",
+  "close": "Close"
+}
