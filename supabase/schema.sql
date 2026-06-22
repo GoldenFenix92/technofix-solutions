@@ -211,6 +211,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   user_id UUID REFERENCES auth.users(id) NOT NULL,
   status TEXT DEFAULT 'pending',
   total NUMERIC(10,2) NOT NULL,
+  charged_amount NUMERIC(10,2) DEFAULT NULL,
   coupon_id INTEGER REFERENCES public.coupons(id),
   shipping_address JSONB,
   appointment_slot_id INTEGER,
@@ -330,7 +331,8 @@ CREATE TABLE IF NOT EXISTS public.payment_settings (
   min_percentage NUMERIC(5,2) DEFAULT 50,
   accept_cash BOOLEAN DEFAULT false,
   accept_mercadopago BOOLEAN DEFAULT false,
-  accept_paypal BOOLEAN DEFAULT false
+  accept_paypal BOOLEAN DEFAULT false,
+  accept_stripe BOOLEAN DEFAULT false
 );
 
 ALTER TABLE public.payment_settings ENABLE ROW LEVEL SECURITY;
@@ -339,7 +341,38 @@ CREATE POLICY "Cualquiera puede ver configuración de pagos" ON public.payment_s
   FOR SELECT USING (true);
 
 -- ============================================================
--- 12. NOTIFICACIONES
+-- 12b. PENDING CHECKOUT (Stripe)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.pending_checkout (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) NOT NULL,
+  checkout_data JSONB NOT NULL,
+  stripe_session_id TEXT,
+  stripe_payment_intent_id TEXT,
+  order_id INTEGER,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  expires_at TIMESTAMPTZ DEFAULT (now() + interval '1 hour')
+);
+
+ALTER TABLE public.pending_checkout ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Propio pending_checkout" ON public.pending_checkout
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Insertar pending_checkout propio" ON public.pending_checkout
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Eliminar pending_checkout propio" ON public.pending_checkout
+  FOR DELETE USING (auth.uid() = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_pending_checkout_session
+  ON public.pending_checkout (stripe_session_id);
+
+CREATE INDEX IF NOT EXISTS idx_pending_checkout_user
+  ON public.pending_checkout (user_id);
+
+-- ============================================================
+-- 13. NOTIFICACIONES
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.notifications (
   id SERIAL PRIMARY KEY,

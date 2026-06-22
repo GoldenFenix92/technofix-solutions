@@ -120,7 +120,8 @@
       "users": "Users",
       "bundles": "Bundles",
       "appointments": "Monthly Appointments",
-      "errorReports": "Error Reports"
+      "errorReports": "Error Reports",
+      "testCheckout": "Test Stripe Checkout"
     }
   },
   "products": {

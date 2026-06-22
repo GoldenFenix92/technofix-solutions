@@ -1,6 +1,7 @@
 # TechnoFix Solutions — AGENTS.md
 
 > **Session Start**: Read `SUPABASE_ACCESS_TOKEN` from `.claude/memory/supabase-access-token` and export it before any Supabase Management API calls. Endpoint: `POST https://api.supabase.com/v1/projects/{ref}/database/query` with `Authorization: Bearer {token}`. Token is sensitive — never commit.
+> **Stripe**: Key in `.claude/memory/stripe-access-token`. For local webhook forwarding: `stripe listen --api-key $(cat .claude/memory/stripe-access-token) --forward-to localhost:3000/api/stripe-webhook`.
 
 ## Commands
 - `npm run dev` — Turbopack dev server on :3000

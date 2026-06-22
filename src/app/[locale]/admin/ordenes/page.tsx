@@ -33,6 +33,8 @@ interface Order {
   user_id: string;
   status: string;
   total: number;
+  payment_method: string | null;
+  charged_amount: number | null;
   created_at: string;
   shipping_address: any;
   appointment_date?: string | null;
@@ -380,7 +382,7 @@ export default function AdminOrdenes() {
                 <div><p className="text-text-secondary">{t("name")}</p><p className="text-text-primary">{selectedOrder.profiles?.full_name || t("n/a")}</p></div>
                 <div><p className="text-text-secondary">{t("phone")}</p><p className="text-text-primary">{selectedOrder.shipping_address?.phone || selectedOrder.profiles?.phone || t("n/a")}</p></div>
                 <div><p className="text-text-secondary">{t("email")}</p><p className="text-text-primary">{selectedOrder.shipping_address?.email || t("n/a")}</p></div>
-                <div><p className="text-text-secondary">{t("paymentMethod")}</p><p className="text-text-primary">{selectedOrder.shipping_address?.payment_method === "cash" ? "Efectivo" : selectedOrder.shipping_address?.payment_method === "transfer" ? "Transferencia" : t("n/a")}</p></div>
+                <div><p className="text-text-secondary">{t("paymentMethod")}</p><p className="text-text-primary">{selectedOrder.payment_method === "card" ? "Stripe (Tarjeta)" : selectedOrder.payment_method === "cash" ? "Efectivo" : selectedOrder.payment_method === "transfer" ? "Transferencia" : t("n/a")}</p></div>
                 <div><p className="text-text-secondary">{t("status")}</p><span className="font-medium" style={{ color: getStatusColor(selectedOrder.status) }}>{t(selectedOrder.status)}</span></div>
               </div>
             </div>
@@ -425,6 +427,15 @@ export default function AdminOrdenes() {
                 <div className="flex justify-between text-text-secondary"><span>{t("subtotal")}</span><span>{formatPrice(selectedOrder.total)}</span></div>
                 {selectedOrder.coupons && <div className="flex justify-between text-accent-cyan"><span>{t("coupon")}: {selectedOrder.coupons.code}</span><span>{selectedOrder.coupons.discount_type === "percentage" ? `${selectedOrder.coupons.discount_value}%` : formatPrice(selectedOrder.coupons.discount_value)}</span></div>}
                 <div className="flex justify-between font-semibold text-text-primary pt-2 border-t border-border-subtle"><span>{t("total")}</span><span className="text-accent-mint">{formatPrice(selectedOrder.total)}</span></div>
+                {selectedOrder.charged_amount != null && selectedOrder.charged_amount < selectedOrder.total && (
+                  <>
+                    <div className="flex justify-between text-sm pt-1"><span className="text-text-secondary">Pagado</span><span className="text-accent-cyan">{formatPrice(selectedOrder.charged_amount)}</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-text-secondary">Restante</span><span className="text-error font-semibold">{formatPrice(selectedOrder.total - selectedOrder.charged_amount)}</span></div>
+                  </>
+                )}
+                {selectedOrder.charged_amount != null && selectedOrder.charged_amount >= selectedOrder.total && (
+                  <div className="flex justify-between text-sm pt-1"><span className="text-text-secondary">Pagado</span><span className="text-accent-mint font-semibold">{formatPrice(selectedOrder.charged_amount)}</span></div>
+                )}
               </div>
             </div>
           </div>
@@ -466,7 +477,7 @@ export default function AdminOrdenes() {
                 {selectedOrder.shipping_address?.phone && selectedOrder.profiles?.phone !== selectedOrder.shipping_address?.phone && (
                   <p><span className="text-gray-500">Tel. contacto:</span> <span className="text-black">{selectedOrder.shipping_address.phone}</span></p>
                 )}
-                <p><span className="text-gray-500">Método de Pago:</span> <strong className="text-black">{selectedOrder.shipping_address?.payment_method === "cash" ? "Efectivo" : "Transferencia"}</strong></p>
+                <p><span className="text-gray-500">Método de Pago:</span> <strong className="text-black">{selectedOrder.payment_method === "card" ? "Stripe (Tarjeta)" : selectedOrder.payment_method === "cash" ? "Efectivo" : selectedOrder.payment_method === "transfer" ? "Transferencia" : "N/A"}</strong></p>
               </div>
             </div>
 
@@ -534,6 +545,24 @@ export default function AdminOrdenes() {
                       ? `${selectedOrder.coupons.discount_value}% desc.`
                       : formatPrice(selectedOrder.coupons.discount_value)}
                   </span>
+                </div>
+              )}
+              {selectedOrder.charged_amount != null && selectedOrder.charged_amount < selectedOrder.total && (
+                <>
+                  <div className="flex justify-between text-gray-500">
+                    <span>Pagado:</span>
+                    <span className="text-black">{formatPrice(selectedOrder.charged_amount)}</span>
+                  </div>
+                  <div className="flex justify-between text-gray-500">
+                    <span>Restante:</span>
+                    <span className="text-black font-semibold">{formatPrice(selectedOrder.total - selectedOrder.charged_amount)}</span>
+                  </div>
+                </>
+              )}
+              {selectedOrder.charged_amount != null && selectedOrder.charged_amount >= selectedOrder.total && (
+                <div className="flex justify-between text-gray-500">
+                  <span>Pagado:</span>
+                  <span className="text-black">{formatPrice(selectedOrder.charged_amount)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">

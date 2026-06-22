@@ -230,7 +230,7 @@ Estado: ${updatedOrder.status}
                     <p className="text-text-secondary">{t("paymentMethod")}</p>
                     <p className="text-text-primary flex items-center gap-1">
                       <CreditCard size={14} />
-                      {order.payment_method === "cash" ? t("cash") : t("transfer")}
+                      {order.payment_method === "card" ? "Stripe (Tarjeta)" : order.payment_method === "cash" ? t("cash") : order.payment_method === "transfer" ? t("transfer") : "N/A"}
                     </p>
                   </div>
                   <div>
@@ -346,6 +346,15 @@ Estado: ${updatedOrder.status}
                     <span>{t("total")}</span>
                     <span className="text-accent-mint">${order.total.toFixed(2)} MXN</span>
                   </div>
+                  {order.charged_amount != null && order.charged_amount < order.total && (
+                    <>
+                      <div className="flex justify-between text-sm pt-1"><span className="text-text-secondary">Pagado</span><span className="text-accent-cyan">${Number(order.charged_amount).toFixed(2)} MXN</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-text-secondary">Restante</span><span className="text-error font-semibold">${(order.total - order.charged_amount).toFixed(2)} MXN</span></div>
+                    </>
+                  )}
+                  {order.charged_amount != null && order.charged_amount >= order.total && (
+                    <div className="flex justify-between text-sm pt-1"><span className="text-text-secondary">Pagado</span><span className="text-accent-mint font-semibold">${Number(order.charged_amount).toFixed(2)} MXN</span></div>
+                  )}
                 </div>
               </div>
             </div>
@@ -523,7 +532,7 @@ Estado: ${updatedOrder.status}
               <p>
                 <span className="text-gray-500">Método de Pago:</span>{" "}
                 <strong className="text-black">
-                  {order.payment_method === "cash" ? t("cash") : t("transfer")}
+                  {order.payment_method === "card" ? "Stripe (Tarjeta)" : order.payment_method === "cash" ? t("cash") : order.payment_method === "transfer" ? t("transfer") : "N/A"}
                 </strong>
               </p>
             </div>
@@ -604,6 +613,24 @@ Estado: ${updatedOrder.status}
                       ? `-$${Number(coupon.discount_value).toFixed(2)} MXN`
                       : "—"}
                 </span>
+              </div>
+            )}
+            {order.charged_amount != null && order.charged_amount < order.total && (
+              <>
+                <div className="flex justify-between text-gray-500">
+                  <span>Pagado:</span>
+                  <span className="text-black">${Number(order.charged_amount).toFixed(2)} MXN</span>
+                </div>
+                <div className="flex justify-between text-gray-500">
+                  <span>Restante:</span>
+                  <span className="text-black font-semibold">${(order.total - order.charged_amount).toFixed(2)} MXN</span>
+                </div>
+              </>
+            )}
+            {order.charged_amount != null && order.charged_amount >= order.total && (
+              <div className="flex justify-between text-gray-500">
+                <span>Pagado:</span>
+                <span className="text-black">${Number(order.charged_amount).toFixed(2)} MXN</span>
               </div>
             )}
             <div className="flex justify-between font-bold text-sm text-black border-t border-gray-300 pt-2">
