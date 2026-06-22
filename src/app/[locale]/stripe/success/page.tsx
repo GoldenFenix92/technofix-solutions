@@ -36,7 +36,7 @@ export default function StripeSuccessPage() {
 
       const { data: items } = await supabase
         .from("order_items")
-        .select("id, quantity, price_at_time, selected_variation, products(name_es, name_en)")
+        .select("id, product_id, quantity, price_at_time, selected_variation, products(name_es, name_en)")
         .eq("order_id", id);
 
       const shippingAddress = order.shipping_address as any || {};
