@@ -120,7 +120,8 @@
       "users": "Usuarios",
       "bundles": "Paquetes",
       "appointments": "Citas del mes",
-      "errorReports": "Reportes de error"
+      "errorReports": "Reportes de error",
+      "testCheckout": "Probar Checkout Stripe"
     }
   },
   "products": {

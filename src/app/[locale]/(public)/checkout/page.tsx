@@ -51,8 +51,8 @@ export default function CheckoutPage() {
   const t = useTranslations("checkout");
   const tr = useTranslations();
   const locale = useLocale();
-  const { user, loading: authLoading } = useAuth();
-  const { items, getTotal, discount, couponCode, couponId, clearCart, applyCoupon, removeCoupon } = useCartStore();
+  const { user, role, loading: authLoading } = useAuth();
+  const { items, getTotal, discount, couponCode, couponId, clearCart, applyCoupon, removeCoupon, addItem } = useCartStore();
   const { addToast } = useToast();
   const { theme } = useTheme();
   const router = useRouter();
@@ -88,7 +88,9 @@ export default function CheckoutPage() {
   const [appointmentTime, setAppointmentTime] = useState("");
 
   const [paymentSettings, setPaymentSettings] = useState<any>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "cash" | "paypal" | "mercadopago">("transfer");
+  const [addingTestItem, setAddingTestItem] = useState(false);
+  const [stripePaymentOption, setStripePaymentOption] = useState<"full" | "minimum">("full");
+  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "cash" | "paypal" | "mercadopago" | "stripe">("transfer");
 
   const selectedCountry = countryCodes.find((c) => c.code === countryCode) || countryCodes[0];
   const maxDigits = selectedCountry.maxDigits;
@@ -134,11 +136,12 @@ export default function CheckoutPage() {
 
   // Redirigir si el carrito está vacío (después de hidratación)
   // No redirigir si la orden se acaba de completar (modal de éxito visible)
+  // Los admins pueden acceder aunque el carrito esté vacío (modo prueba)
   useEffect(() => {
-    if (mounted && items.length === 0 && user && !showSuccess) {
+    if (mounted && items.length === 0 && user && !showSuccess && role !== "admin") {
       router.push("/servicios");
     }
-  }, [mounted, items, user, router, showSuccess]);
+  }, [mounted, items, user, role, router, showSuccess]);
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, "");
@@ -196,6 +199,32 @@ export default function CheckoutPage() {
     addToast(t("couponRemoved"), "info");
   };
 
+  const handleAddTestItem = async () => {
+    setAddingTestItem(true);
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, slug, name_es, name_en, price, image_url")
+        .eq("active", true)
+        .limit(1)
+        .single();
+      if (error || !data) throw new Error("No hay productos activos");
+      addItem({
+        product_id: data.id,
+        slug: data.slug,
+        name: locale === "en" ? data.name_en : data.name_es,
+        price: Number(data.price),
+        quantity: 1,
+        image_url: data.image_url,
+      });
+      addToast("Servicio de prueba añadido al carrito", "success");
+    } catch {
+      addToast(t("orderError"), "error");
+    } finally {
+      setAddingTestItem(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -228,7 +257,7 @@ export default function CheckoutPage() {
         country: selectedCountry.country,
         phone: `${countryCode}${phone}`,
         service_type: serviceType,
-        comments, // NUEVO
+        comments,
       },
       coupon_id: couponId || null,
       total: total,
@@ -236,7 +265,32 @@ export default function CheckoutPage() {
       appointment_date: appointmentDate,
       appointment_time: appointmentTime,
       payment_method: paymentMethod,
+      stripe_amount: paymentMethod === "stripe"
+        ? stripePaymentOption === "minimum"
+          ? Math.round(total * ((paymentSettings?.min_percentage || 50) / 100) * 100) / 100
+          : total
+        : undefined,
+      locale,
     };
+
+    if (paymentMethod === "stripe") {
+      const res = await fetch("/api/create-checkout-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderData),
+      });
+
+      if (res.ok) {
+        const { url } = await res.json();
+        window.location.assign(url);
+        return;
+      } else {
+        const data = await res.json();
+        addToast(data.error || "Error al iniciar pago con Stripe", "error");
+        setSubmitting(false);
+        return;
+      }
+    }
 
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -547,6 +601,21 @@ Gracias por tu compra. TechnoFix Solutions.
                         <p className="text-text-secondary text-[10px] mt-1">{t("cardOxxo")}</p>
                       </button>
                     )}
+                    {paymentSettings.accept_stripe && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("stripe")}
+                        className={`p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                          paymentMethod === "stripe"
+                            ? "border-accent-mint bg-accent-mint/10 shadow-[0_0_12px_var(--accent-mint-glow)]"
+                            : "border-border-subtle hover:border-accent-cyan"
+                        }`}
+                      >
+                        <CreditCard size={24} className="mx-auto mb-2 text-purple-400" />
+                        <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">{t("stripeLabel")}</p>
+                        <p className="text-text-secondary text-[10px] mt-1">{t("fullPayment")}</p>
+                      </button>
+                    )}
                   </div>
 
                   {paymentMethod === "transfer" && (
@@ -593,6 +662,41 @@ Gracias por tu compra. TechnoFix Solutions.
                       </p>
                       <div className="py-1.5 px-3 bg-accent-cyan/10 text-accent-cyan font-mono text-[10px] rounded border border-accent-cyan/20 w-fit">
                         PREPARADO: Simulando cobro total de {formatPrice(total)}
+                      </div>
+                    </div>
+                  )}
+
+                  {paymentMethod === "stripe" && (
+                    <div className="bg-bg-primary rounded-xl p-4 text-sm space-y-3 border border-purple-500/30 bg-purple-500/5">
+                      <p className="text-text-primary font-semibold text-purple-400">Pago con Tarjeta (Stripe)</p>
+                      <p className="text-text-secondary text-xs leading-relaxed">
+                        {t("stripeInfo")}
+                      </p>
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setStripePaymentOption("full")}
+                          className={`flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                            stripePaymentOption === "full"
+                              ? "border-purple-400 bg-purple-500/10 shadow-[0_0_10px_var(--accent-mint-glow)]"
+                              : "border-purple-500/20 hover:border-purple-400/50"
+                          }`}
+                        >
+                          <p className="font-bold text-text-primary text-xs uppercase tracking-wide">Pago completo</p>
+                          <p className="text-purple-400 font-mono font-bold text-sm mt-1">{formatPrice(total)}</p>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStripePaymentOption("minimum")}
+                          className={`flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                            stripePaymentOption === "minimum"
+                              ? "border-purple-400 bg-purple-500/10 shadow-[0_0_10px_var(--accent-mint-glow)]"
+                              : "border-purple-500/20 hover:border-purple-400/50"
+                          }`}
+                        >
+                          <p className="font-bold text-text-primary text-xs uppercase tracking-wide">Mínimo {paymentSettings?.min_percentage || 50}%</p>
+                          <p className="text-purple-400 font-mono font-bold text-sm mt-1">{formatPrice(total * ((paymentSettings?.min_percentage || 50) / 100))}</p>
+                        </button>
                       </div>
                     </div>
                   )}
@@ -659,6 +763,21 @@ Gracias por tu compra. TechnoFix Solutions.
                 ))}
               </div>
 
+              {items.length === 0 && role === "admin" && (
+                <div className="text-center py-8 space-y-3">
+                  <p className="text-text-secondary text-sm">Carrito vacío — modo prueba admin</p>
+                  <button
+                    type="button"
+                    onClick={handleAddTestItem}
+                    disabled={addingTestItem}
+                    className="px-6 py-3 bg-accent-cyan text-white font-bold rounded-xl text-xs uppercase tracking-wider hover:shadow-neon-cyan hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {addingTestItem ? "Añadiendo..." : "Añadir servicio de prueba"}
+                  </button>
+                </div>
+              )}
+
+              {items.length > 0 && (
               <div className="border-t border-border-subtle pt-4 space-y-2">
                 <div className="flex justify-between text-sm text-text-secondary font-mono">
                   <span>{t("subtotal")}</span>
@@ -741,6 +860,7 @@ Gracias por tu compra. TechnoFix Solutions.
                   <span className="text-accent-mint text-xl drop-shadow-[0_0_5px_var(--accent-mint-glow)]">{formatPrice(total)}</span>
                 </div>
               </div>
+              )}
 
               <button
                 type="button"

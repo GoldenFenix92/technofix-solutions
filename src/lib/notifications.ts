@@ -24,6 +24,12 @@ export function generateTicketText(
       ? "Cupón aplicado"
       : "";
 
+  const charged = order.charged_amount != null ? Number(order.charged_amount) : null;
+  const remaining = charged != null && charged < Number(order.total) ? Number(order.total) - charged : null;
+  const paymentLine = charged != null
+    ? `Método de pago: Stripe (Tarjeta)\nPagado: $${charged.toFixed(2)} MXN${remaining ? `\nRestante: $${remaining.toFixed(2)} MXN` : ""}`
+    : "";
+
   return `
 TECHNOFIX SOLUTIONS - NUEVO PEDIDO
 Pedido #${order.id || "N/A"}
@@ -37,6 +43,7 @@ ${commentsLine}
 ${itemsText}
 -----------------------------------------------
 Total: $${order.total?.toFixed(2) || "N/A"} MXN
+${paymentLine}
 ${couponLine}
 Estado: pendiente
 Gracias por tu compra. TechnoFix Solutions.
@@ -64,6 +71,14 @@ export function generateTicketTextFromOrder(order: any, items: any[], shippingAd
       ? "Cupón aplicado"
       : "";
 
+  const methodLabels: Record<string, string> = { card: "Stripe (Tarjeta)", cash: "Efectivo", transfer: "Transferencia" };
+  const methodLabel = methodLabels[order.payment_method] || order.payment_method || "Transferencia";
+  const charged = order.charged_amount != null ? Number(order.charged_amount) : null;
+  const remaining = charged != null && charged < Number(order.total) ? Number(order.total) - charged : null;
+  const paymentLine = charged != null
+    ? `Pagado: $${charged.toFixed(2)} MXN${remaining ? `\nRestante: $${remaining.toFixed(2)} MXN` : ""}`
+    : "";
+
   return `
 TECHNOFIX SOLUTIONS - COMPROBANTE DE PEDIDO
 Pedido #${order.id}
@@ -72,12 +87,13 @@ Cliente: ${shippingAddress?.fullName || "N/A"}
 Teléfono: ${shippingAddress?.phone || "N/A"}
 Dirección: ${addressToShow}
 Cita: ${order.appointment_date ? new Date(order.appointment_date + "T00:00:00").toLocaleDateString("es-MX") : "N/A"} ${order.appointment_time || ""}
-Método de pago: ${order.payment_method || "Transferencia"}
+Método de pago: ${methodLabel}
 ${commentsLine}
 -----------------------------------------------
 ${itemsText}
 -----------------------------------------------
 Total: $${order.total.toFixed(2)} MXN
+${paymentLine}
 ${couponLine}
 Estado: ${order.status}
 Gracias por tu compra. TechnoFix Solutions.

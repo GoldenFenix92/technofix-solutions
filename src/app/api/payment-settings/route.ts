@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   accept_cash: false,
   accept_paypal: false,
   accept_mercadopago: false,
+  accept_stripe: false,
 };
 
 export async function GET() {

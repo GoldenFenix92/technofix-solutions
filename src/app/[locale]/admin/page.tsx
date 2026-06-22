@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { RefreshCw, Package, Ticket, ShoppingBag, Users, Calendar, Layers, AlertTriangle } from "lucide-react";
+import { RefreshCw, Package, Ticket, ShoppingBag, Users, Calendar, Layers, AlertTriangle, CreditCard } from "lucide-react";
+import { Link } from "@/i18n/routing";
 
 export default function AdminDashboard() {
   const t = useTranslations("admin.dashboard");
@@ -37,6 +38,7 @@ export default function AdminDashboard() {
     { labelKey: "cards.users", value: counts.users, color: "var(--success)", icon: Users },
     { labelKey: "cards.appointments", value: counts.appointments, color: "var(--accent-mint)", icon: Calendar },
     { labelKey: "cards.errorReports", value: counts.errorReports, color: "var(--error)", icon: AlertTriangle },
+    { labelKey: "cards.testCheckout", value: "→", color: "var(--accent-mint)", icon: CreditCard, href: "/checkout" },
   ];
 
   return (
@@ -53,7 +55,21 @@ export default function AdminDashboard() {
         </button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((card) => (
+        {cards.map((card) => card.href ? (
+          <Link
+            key={card.labelKey}
+            href={card.href}
+            className="bg-bg-secondary border border-border-subtle rounded-xl p-6 hover:border-accent-mint transition-all shadow-sm flex items-center justify-between cursor-pointer"
+          >
+            <div>
+              <p className="text-text-secondary text-sm">{t(card.labelKey)}</p>
+              <p className="text-3xl font-bold mt-2" style={{ color: card.color }}>
+                {card.value}
+              </p>
+            </div>
+            <card.icon size={32} className="text-text-secondary/30" />
+          </Link>
+        ) : (
           <div
             key={card.labelKey}
             className="bg-bg-secondary border border-border-subtle rounded-xl p-6 hover:border-border-neon transition-all shadow-sm flex items-center justify-between"
