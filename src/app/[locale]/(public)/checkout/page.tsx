@@ -613,7 +613,6 @@ Gracias por tu compra. TechnoFix Solutions.
                       >
                         <CreditCard size={24} className="mx-auto mb-2 text-purple-400" />
                         <p className="font-semibold text-text-primary text-xs uppercase tracking-wide">{t("stripeLabel")}</p>
-                        <p className="text-text-secondary text-[10px] mt-1">{t("fullPayment")}</p>
                       </button>
                     )}
                   </div>
