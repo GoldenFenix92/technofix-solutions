@@ -33,6 +33,7 @@ interface Order {
   user_id: string;
   status: string;
   total: number;
+  payment_method: string | null;
   charged_amount: number | null;
   created_at: string;
   shipping_address: any;
