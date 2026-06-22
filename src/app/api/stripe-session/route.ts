@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   const { data: pending, error } = await supabase
     .from("pending_checkout")
-    .select("id, order_id, stripe_payment_intent_id, checkout_data")
+    .select("id, user_id, order_id, stripe_payment_intent_id, checkout_data")
     .eq("stripe_session_id", sessionId)
     .maybeSingle();
 
