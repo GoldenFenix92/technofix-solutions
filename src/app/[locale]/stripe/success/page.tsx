@@ -40,7 +40,7 @@ export default function StripeSuccessPage() {
         .eq("order_id", id);
 
       const shippingAddress = order.shipping_address as any || {};
-      const itemsText = renderItemsText(items || []);
+      const itemsText = renderItemsText((items || []) as any);
       const serviceType = shippingAddress.service_type || shippingAddress.serviceType || "remote";
       const addressLine = serviceType === "remote"
         ? "SERVICIO REMOTO"
