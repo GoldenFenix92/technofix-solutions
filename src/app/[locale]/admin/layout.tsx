@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useState, useCallback, useEffect } from "react";
@@ -6,6 +6,7 @@ import {
   Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store, Calendar, DollarSign, Bell, Menu, X,
   HardDrive,
   Database,
+  Activity,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -13,6 +14,7 @@ import { useTranslations, useLocale } from "next-intl";
 
 const menuItems = [
   { href: "/admin", labelKey: "dashboard", icon: BarChart3 },
+  { href: "/admin/analiticas", labelKey: "analytics", icon: Activity },
   { href: "/admin/servicios", labelKey: "services", icon: Package },
   { href: "/admin/productos-externos", labelKey: "externalProducts", icon: Package },
   { href: "/admin/paquetes", labelKey: "packages", icon: Package },

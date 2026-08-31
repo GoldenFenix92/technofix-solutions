@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { RefreshCw, Package, Ticket, ShoppingBag, Users, Calendar, Layers, AlertTriangle, CreditCard } from "lucide-react";
+import { RefreshCw, Package, Ticket, ShoppingBag, Users, Calendar, Layers, AlertTriangle, CreditCard, Activity } from "lucide-react";
 import { Link } from "@/i18n/routing";
 
 export default function AdminDashboard() {
@@ -31,6 +31,7 @@ export default function AdminDashboard() {
   useEffect(() => { fetchCounts(); }, [fetchCounts]);
 
   const cards = [
+    { labelKey: "cards.analytics", value: "GA4 ⚡", color: "var(--accent-mint)", icon: Activity, href: "/admin/analiticas" },
     { labelKey: "cards.products", value: counts.products, color: "var(--accent-mint)", icon: Package },
     { labelKey: "cards.bundles", value: counts.bundles, color: "var(--accent-cyan)", icon: Layers },
     { labelKey: "cards.coupons", value: counts.coupons, color: "var(--accent-magenta)", icon: Ticket },

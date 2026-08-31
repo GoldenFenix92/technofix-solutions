@@ -107,6 +107,7 @@
     "notifications": "Notificaciones",
     "errorReports": "Reportes",
     "auditoria": "Auditoría",
+    "analytics": "Analíticas Web",
     "database": "Base de Datos",
     "keys": "Claves"
   },
@@ -121,6 +122,7 @@
       "bundles": "Paquetes",
       "appointments": "Citas del mes",
       "errorReports": "Reportes de error",
+      "analytics": "Analíticas Web (Visitas)",
       "testCheckout": "Probar Checkout Stripe"
     }
   },
@@ -588,6 +590,71 @@
   },
   "layout": {
     "adminHeader": "Admin"
+  },
+  "analytics": {
+    "title": "Análisis de Visitas y Tráfico Web",
+    "subtitle": "Métricas en tiempo real y estadísticas de navegación potenciadas por Google Analytics 4",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando...",
+    "range7d": "Últimos 7 días",
+    "range30d": "Últimos 30 días",
+    "range90d": "Últimos 90 días",
+    "rangeToday": "Hoy",
+    "connectedStatus": "Conectado a Google Analytics 4",
+    "demoStatus": "Modo Demostración (Simulado)",
+    "demoNotice": "Para ver datos reales en vivo de tu sitio web, configura tu Measurement ID y credenciales de Google Analytics en las variables de entorno.",
+    "howToConnect": "Ver Guía de Conexión Google",
+    "activeUsersNow": "Usuarios activos ahora",
+    "cards": {
+      "visitors": "Visitantes Únicos",
+      "visitorsDesc": "Usuarios que han interactuado con la web",
+      "sessions": "Sesiones Totales",
+      "sessionsDesc": "Visitas iniciadas en el sitio",
+      "pageViews": "Vistas de Páginas",
+      "pageViewsDesc": "Páginas totales visualizadas",
+      "avgDuration": "Tiempo Promedio",
+      "avgDurationDesc": "Permanencia media por sesión",
+      "bounceRate": "Tasa de Rebote",
+      "bounceRateDesc": "Visitas de una sola interacción",
+      "engagementRate": "Tasa de Interacción",
+      "realtime": "En Tiempo Real",
+      "realtimeDesc": "Visitantes navegando en los últimos 30m"
+    },
+    "charts": {
+      "trafficTrend": "Tendencia de Tráfico y Visitas",
+      "trafficTrendDesc": "Evolución diaria de sesiones, páginas vistas y usuarios",
+      "pageViews": "Vistas de Página",
+      "sessions": "Sesiones",
+      "users": "Usuarios",
+      "topPages": "Páginas Más Frecuentes y Visitadas",
+      "topPagesDesc": "Las rutas y secciones con mayor tráfico de la tienda",
+      "channels": "Fuentes de Tráfico y Canales",
+      "channelsDesc": "Cómo llegan los visitantes a TechnoFix Solutions",
+      "devices": "Dispositivos y Pantallas",
+      "devicesDesc": "Distribución por tipo de dispositivo",
+      "locations": "Ubicación Geográfica",
+      "locationsDesc": "Países y ciudades con más visitas",
+      "pagePath": "Ruta / Página",
+      "views": "Vistas",
+      "avgTime": "Tiempo medio",
+      "channel": "Canal",
+      "percentage": "Porcentaje",
+      "device": "Dispositivo",
+      "country": "País",
+      "city": "Ciudad"
+    },
+    "guide": {
+      "title": "Cómo conectar Google Analytics a tu tienda",
+      "step1Title": "1. Obtener Measurement ID (G-XXXXXXXXXX)",
+      "step1Desc": "Crea una propiedad en Google Analytics 4 (analytics.google.com), ve a 'Flujos de datos' -> 'Web' y copia el ID de medición. Añádelo a NEXT_PUBLIC_GA_MEASUREMENT_ID.",
+      "step2Title": "2. Obtener el ID de Propiedad (Property ID)",
+      "step2Desc": "En la configuración de la propiedad en GA4, copia el número de 'ID de propiedad' (ej. 123456789) y colócalo en GA_PROPERTY_ID.",
+      "step3Title": "3. Crear una Cuenta de Servicio en Google Cloud",
+      "step3Desc": "En Google Cloud Console, habilita la 'Google Analytics Data API', crea una Service Account, genera su clave JSON y añade el email de la Service Account como 'Lector' en tu propiedad de GA4.",
+      "step4Title": "4. Variables de Entorno",
+      "step4Desc": "Configura GOOGLE_CLIENT_EMAIL y GOOGLE_PRIVATE_KEY (o GOOGLE_APPLICATION_CREDENTIALS_JSON) en tus variables de entorno.",
+      "close": "Entendido"
+    }
   },
   "errors": {
     "internalServerError": "Error interno del servidor",

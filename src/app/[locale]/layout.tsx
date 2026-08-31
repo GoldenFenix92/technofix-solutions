@@ -8,6 +8,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import "../globals.css";
 import PortraitGuard from "@/components/PortraitGuard";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 export const metadata: Metadata = {
   title: "TechnoFix Solutions - Tech Store",
@@ -52,6 +53,7 @@ export default async function RootLayout({
           </ThemeProvider>
         </NextIntlClientProvider>
         <PortraitGuard />
+        <GoogleAnalytics />
       </body>
     </html>
   );

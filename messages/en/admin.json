@@ -107,6 +107,7 @@
     "notifications": "Notifications",
     "errorReports": "Error Reports",
     "auditoria": "Audit",
+    "analytics": "Web Analytics",
     "database": "Database",
     "keys": "Keys"
   },
@@ -121,6 +122,7 @@
       "bundles": "Bundles",
       "appointments": "Monthly Appointments",
       "errorReports": "Error Reports",
+      "analytics": "Web Analytics (Visits)",
       "testCheckout": "Test Stripe Checkout"
     }
   },
@@ -588,6 +590,71 @@
   },
   "layout": {
     "adminHeader": "Admin"
+  },
+  "analytics": {
+    "title": "Web Traffic & Visits Analytics",
+    "subtitle": "Real-time metrics and browsing statistics powered by Google Analytics 4",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "range7d": "Last 7 days",
+    "range30d": "Last 30 days",
+    "range90d": "Last 90 days",
+    "rangeToday": "Today",
+    "connectedStatus": "Connected to Google Analytics 4",
+    "demoStatus": "Demo Mode (Simulated)",
+    "demoNotice": "To view live real-time data from your website, configure your Measurement ID and Google Analytics credentials in environment variables.",
+    "howToConnect": "View Google Connection Guide",
+    "activeUsersNow": "Active users right now",
+    "cards": {
+      "visitors": "Unique Visitors",
+      "visitorsDesc": "Users who interacted with the site",
+      "sessions": "Total Sessions",
+      "sessionsDesc": "Visits initiated on the website",
+      "pageViews": "Page Views",
+      "pageViewsDesc": "Total pages viewed by visitors",
+      "avgDuration": "Average Time",
+      "avgDurationDesc": "Average duration per session",
+      "bounceRate": "Bounce Rate",
+      "bounceRateDesc": "Single interaction visits",
+      "engagementRate": "Engagement Rate",
+      "realtime": "Real-time",
+      "realtimeDesc": "Active visitors in the last 30m"
+    },
+    "charts": {
+      "trafficTrend": "Traffic & Visit Trends",
+      "trafficTrendDesc": "Daily evolution of sessions, page views, and users",
+      "pageViews": "Page Views",
+      "sessions": "Sessions",
+      "users": "Users",
+      "topPages": "Most Visited & Frequent Pages",
+      "topPagesDesc": "The routes and sections with the highest traffic",
+      "channels": "Traffic Sources & Channels",
+      "channelsDesc": "How visitors discover TechnoFix Solutions",
+      "devices": "Devices & Screens",
+      "devicesDesc": "Breakdown by device category",
+      "locations": "Geographic Locations",
+      "locationsDesc": "Top countries and cities by visits",
+      "pagePath": "Route / Page",
+      "views": "Views",
+      "avgTime": "Avg Time",
+      "channel": "Channel",
+      "percentage": "Percentage",
+      "device": "Device",
+      "country": "Country",
+      "city": "City"
+    },
+    "guide": {
+      "title": "How to connect Google Analytics to your store",
+      "step1Title": "1. Get Measurement ID (G-XXXXXXXXXX)",
+      "step1Desc": "Create a property in Google Analytics 4 (analytics.google.com), go to 'Data Streams' -> 'Web' and copy the Measurement ID. Add it to NEXT_PUBLIC_GA_MEASUREMENT_ID.",
+      "step2Title": "2. Get the Property ID",
+      "step2Desc": "In GA4 property settings, copy the numerical 'Property ID' (e.g. 123456789) and place it in GA_PROPERTY_ID.",
+      "step3Title": "3. Create a Service Account in Google Cloud",
+      "step3Desc": "In Google Cloud Console, enable 'Google Analytics Data API', create a Service Account, generate a JSON key, and add the Service Account email as a 'Viewer' in your GA4 property.",
+      "step4Title": "4. Environment Variables",
+      "step4Desc": "Configure GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY (or GOOGLE_APPLICATION_CREDENTIALS_JSON) in your environment variables.",
+      "close": "Got it"
+    }
   },
   "errors": {
     "internalServerError": "Internal server error",

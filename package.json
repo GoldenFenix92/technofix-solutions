@@ -4,15 +4,14 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3000 -H 0.0.0.0",
     "lint": "eslint",
-    "analyze": "cross-env ANALYZE=true next build",
-    "postinstall": "node -e \"if(!require('fs').existsSync('.env.local')&&!process.env.VERCEL)console.log('\\n  ⚠️  .env.local not found — run: copy .env.example .env.local\\n')\""
+    "analyze": "cross-env ANALYZE=true next build"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
@@ -20,12 +19,14 @@
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
     "html-to-image": "^1.11.13",
+    "googleapis": "^146.0.0",
     "lucide-react": "^1.16.0",
     "next": "16.2.6",
     "next-intl": "^4.12.0",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "recharts": "^2.15.1",
     "stripe": "22.2.2",
     "uuid": "^14.0.0",
     "zustand": "^5.0.13"

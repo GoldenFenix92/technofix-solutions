@@ -1,0 +1,6 @@
+{
+  "name": "TechnoFix Solutions",
+  "description": "Soluciones tecnológicas con estilo cyberpunk. Cupones, productos y más.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -75,8 +75,8 @@ export async function verifyAdminAccess(request: NextRequest) {
 
   // Validar el token contra Auth API y obtener el user
   const anonClient = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-key",
     { auth: { autoRefreshToken: false, persistSession: false } }
   );
   const { data: { user }, error } = await anonClient.auth.getUser(accessToken);
