@@ -1,3 +1,8 @@
+---
+name: devops
+description: Prácticas de DevOps para TechnoFix Solutions. Despliegues en Vercel, pipelines CI/CD en GitHub Actions, monitorización de errores, gestión de secrets y rollbacks.
+---
+
 # DevOps Skill for TechnoFix Solutions
 
 ## Overview

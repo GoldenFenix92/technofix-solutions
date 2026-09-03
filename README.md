@@ -6,9 +6,11 @@
   <!-- Badges -->
   <p>
     <img src="https://img.shields.io/badge/Next.js-16.2.6-black?logo=next.js&style=flat" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React-19.2.4-61DAFB?logo=react&style=flat" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&style=flat" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?logo=tailwindcss&style=flat" alt="Tailwind CSS v4" />
     <img src="https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&style=flat" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Stripe-6772E5?logo=stripe&style=flat" alt="Stripe" />
     <img src="https://img.shields.io/badge/Zustand-5.0-443E38?logo=react&style=flat" alt="Zustand" />
     <img src="https://img.shields.io/badge/next--intl-4.12-007BFF?logo=icloud&style=flat" alt="next-intl" />
     <img src="https://img.shields.io/badge/PDF-@react--pdf-EC1C24?style=flat" alt="PDF Generation" />
@@ -50,6 +52,7 @@
 - **Gestión de usuarios** con reseteo de contraseña desde el panel
 - **Gestión de órdenes** con cambio de estado, edición de productos/citas/dirección, recálculo automático de total, PDF descargable y ocultación
 - **Gestión de citas** con asignación masiva de slots (rango, días laborables, fin de semana)
+- **Analíticas web** (`/admin/analiticas`) — Page views, visitantes únicos, top páginas, eventos y tasas de conversión con auto-refresh y cancelación de carga
 - **Panel de Base de Datos** — Consola SQL, navegador de tablas, exportación DDL/DML, scripts de administración y queries predefinidas
 - **Protección por llaves dinámicas** + contraseña maestra opcional (MFA)
 - **Auditoría de almacenamiento** con detección de archivos huérfanos
@@ -58,7 +61,7 @@
 ### 🖼️ Diseño y UX
 - **Tema cyberpunk** con modo claro/oscuro, efectos neón (verde menta, cyan, magenta) y glassmorphism
 - **Completamente responsive** — móvil, tablet y escritorio
-- **Internacionalización (i18n)** — Español e inglés con 26 namespaces modulares. `Link`, `useRouter` y `usePathname` desde `@/i18n/routing`, nunca de `next/link` o `next/navigation`
+- **Internacionalización (i18n)** — Español e inglés con 27 namespaces modulares. `Link`, `useRouter` y `usePathname` desde `@/i18n/routing`, nunca de `next/link` o `next/navigation`
 - **Bloqueador de orientación** PortraitGuard para móviles
 - **Soporte remoto TeamViewer** con banner condicional en checkout y PDF
 - **Footer minimalista** con solo copyright, términos, privacidad y contacto
@@ -83,11 +86,14 @@
 | Capa | Tecnología |
 |---|---|
 | **Framework** | Next.js 16.2.6 (App Router, Turbopack) |
+| **UI** | React 19.2.4 |
 | **Lenguaje** | TypeScript 5 |
 | **Estilos** | Tailwind CSS v4.3 + PostCSS |
 | **Base de Datos** | Supabase (PostgreSQL + Auth + Storage) |
+| **Pagos** | Stripe (Hosted Checkout + Webhooks) |
 | **Estado** | Zustand 5.0.13 con persistencia localStorage |
-| **i18n** | next-intl 4.12 (26 namespaces, ES/EN) |
+| **i18n** | next-intl 4.12 (27 namespaces, ES/EN) |
+| **Analíticas** | Custom (analytics_events en Supabase + /api/analytics/track) |
 | **Iconos** | Lucide React 16 |
 | **PDF** | @react-pdf/renderer 4.5 |
 | **QR** | qrcode 1.5 + html-to-image 1.11 |
@@ -120,8 +126,12 @@ Edita `.env.local` con las credenciales de **tu** proyecto Supabase:
 | `NEXT_PUBLIC_SUPABASE_URL` | URL de tu proyecto (Project Settings → API → Project URL) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anónima (Project Settings → API → Anon Key) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Clave administrativa (⚠️ mantener secreta) |
+| `STRIPE_SECRET_KEY` | Clave secreta de Stripe (⚠️ mantener secreta) |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Clave publicable de Stripe |
+| `STRIPE_WEBHOOK_SECRET` | Secreto del webhook de Stripe |
 | `MASTER_ADMIN_PASSWORD` | Opcional — contraseña maestra para panel admin |
 | `NEXT_PUBLIC_SITE_URL` | URL del sitio (para sitemap/robots, default: `http://localhost:3000`) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Opcional — ID de Google Analytics 4 |
 
 ### 3. Crear tu proyecto Supabase
 1. Ve a [Supabase Dashboard](https://supabase.com/dashboard) → **New Project**
@@ -131,10 +141,12 @@ Edita `.env.local` con las credenciales de **tu** proyecto Supabase:
 
 ### 4. Crear las tablas
 Ejecuta el contenido de `supabase/schema.sql` en el **SQL Editor** de tu proyecto Supabase. Esto crea:
-- 17 tablas públicas con RLS, políticas e índices
-- Funciones RPC (`execute_sql`, `check_user_exists`, `increment_rate_limit`, `preserve_role_on_update`)
+- 18 tablas públicas con RLS, políticas e índices (incluyendo `analytics_events`)
+- Funciones RPC (`execute_sql`, `check_user_exists`, `increment_rate_limit`, `preserve_role_on_update`, `insert_analytics_event`, `create_order`, `use_coupon`)
 - Triggers automáticos (perfil al registrarse, preservación de roles)
 - Vista `table_columns` para el navegador de tablas
+
+Luego ejecuta las migraciones en `supabase/migrations/` (00006–00013) en orden.
 
 ### 5. Poblar datos de prueba
 ```bash
@@ -228,17 +240,17 @@ src/
 │   │   │   ├── terminos/       # Aviso de privacidad (LFPDPPP)
 │   │   │   ├── recuperar-password/  # Solicitud de reset
 │   │   │   └── reset-password/      # Nueva contraseña
-│   │   ├── admin/              # Panel de administración (13 rutas)
+│   │   ├── admin/              # Panel de administración (14 rutas, incluye analíticas)
 │   │   └── perfil/             # Perfil de usuario
-│   ├── api/                    # 35 endpoints API
+│   ├── api/                    # 37+ endpoints API (incluye /api/analytics/track)
 │   └── auth/                   # Callback Google OAuth
-├── components/                 # 32 componentes UI reutilizables
+├── components/                 # 33+ componentes UI reutilizables
 │   └── admin/                  # 9 componentes administrativos
 ├── context/                    # AuthContext, ThemeContext, ToastContext
 ├── hooks/                      # useFavorites
 ├── i18n/                       # Configuración next-intl
-├── lib/                        # Utilidades, clientes Supabase y helpers (api-error, toast-error, formatPrice)
-├── messages/                   # 26 namespaces × 2 idiomas = 52 archivos
+├── lib/                        # Utilidades, clientes Supabase y helpers (api-error, toast-error, formatPrice, useAnalytics)
+├── messages/                   # 27 namespaces × 2 idiomas = 54 archivos
 ├── proxy.ts                    # Middleware (i18n + auth guard)
 └── store/                      # Zustand (carrito de compras)
 ```

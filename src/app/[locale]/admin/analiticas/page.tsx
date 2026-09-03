@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import {
   Activity,
@@ -9,6 +9,10 @@ import {
   BarChart3,
   TrendingUp,
   Users,
+  X,
+  Search,
+  Pause,
+  Play,
 } from "lucide-react";
 
 interface AnalyticsEvent {
@@ -39,15 +43,37 @@ export default function AdminAnalytics() {
   const [stats, setStats] = useState<AnalyticsStats | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isCancelled, setIsCancelled] = useState(false);
   const [timeRange, setTimeRange] = useState<string>("7d"); // 7d, 30d, 90d
-  const [refreshInterval, setRefreshInterval] = useState<NodeJS.Timeout | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [autoRefreshEnabled, setAutoRefreshEnabled] = useState(true);
+
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const handleCancel = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setLoading(false);
+    setIsCancelled(true);
+    setError(null);
+  }, []);
 
   const fetchStats = useCallback(async () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setError(null);
+    setIsCancelled(false);
+
     try {
       const url = `/api/admin/analytics?range=${timeRange}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: controller.signal });
       if (res.ok) {
         const data = await res.json();
         setStats(data);
@@ -56,76 +82,49 @@ export default function AdminAnalytics() {
         setError(errData.error || `Error ${res.status}`);
         console.error("[Analytics] Error en API:", res.status, errData);
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err.name === "AbortError") {
+        return;
+      }
       console.error("[Analytics] Error fetching stats:", err);
       setError("Error de conexión");
     } finally {
-      setLoading(false);
+      if (abortControllerRef.current === controller) {
+        setLoading(false);
+      }
     }
   }, [timeRange]);
 
+  // Fetch when timeRange changes
   useEffect(() => {
     fetchStats();
-    
-    // Set up auto-refresh every 30 seconds
+  }, [fetchStats]);
+
+  // Cleanup abort controller on unmount
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, []);
+
+  // Periodic auto-refresh every 30 seconds if enabled and not errored/cancelled
+  useEffect(() => {
+    if (!autoRefreshEnabled || error || isCancelled) return;
     const interval = setInterval(() => {
       fetchStats();
     }, 30000);
-    
-    setRefreshInterval(interval);
-    
-    return () => {
-      if (refreshInterval) {
-        clearInterval(refreshInterval);
-      }
-    };
-  }, [fetchStats, timeRange, refreshInterval]);
-
-  if (loading && !stats) {
-    return (
-      <div className="p-6">
-        <div className="flex items-center justify-center space-x-3">
-          <Activity className="h-5 w-5 animate-spin" />
-          <span>{t("loading")}</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6">
-        <div className="flex items-center space-x-3 mb-4">
-          <AlertTriangle className="h-5 w-5 text-red-500" />
-          <span>{t("error")}</span>
-        </div>
-        <p className="text-red-500">{error}</p>
-        <button
-          onClick={fetchStats}
-          className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-        >
-          {t("retry")}
-        </button>
-      </div>
-    );
-  }
-
-  if (!stats) {
-    return (
-      <div className="p-6">
-        <div className="flex items-center justify-center space-x-3 py-12">
-          <Activity className="h-6 w-6 text-gray-400" />
-          <span className="text-gray-500">{t("noData")}</span>
-        </div>
-      </div>
-    );
-  }
+    return () => clearInterval(interval);
+  }, [fetchStats, autoRefreshEnabled, error, isCancelled]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString(undefined, {
       year: "numeric",
       month: "short",
       day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -133,68 +132,254 @@ export default function AdminAnalytics() {
     return num.toLocaleString(undefined);
   };
 
+  // State: Loading without previous data
+  if (loading && !stats && !isCancelled) {
+    return (
+      <div className="p-6">
+        <div className="flex flex-col items-center justify-center space-y-4 py-16">
+          <div className="flex items-center space-x-3">
+            <Activity className="h-6 w-6 animate-spin text-accent-mint" />
+            <span className="text-text-primary font-medium">{t("loading")}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="flex items-center space-x-2 px-4 py-2 bg-bg-secondary hover:bg-bg-elevated border border-border-subtle hover:border-error/50 text-text-secondary hover:text-error rounded-lg text-sm transition-all cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+            <span>{t("cancelLoading")}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // State: Cancelled
+  if (isCancelled && !stats) {
+    return (
+      <div className="p-6">
+        <div className="max-w-md mx-auto text-center py-16 space-y-4 bg-bg-elevated border border-border-subtle rounded-2xl p-8 shadow-card">
+          <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
+            <AlertTriangle className="h-6 w-6" />
+          </div>
+          <h2 className="text-lg font-bold text-text-primary">{t("cancelled")}</h2>
+          <p className="text-sm text-text-secondary">{t("cancelledDesc")}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setIsCancelled(false);
+              fetchStats();
+            }}
+            className="px-5 py-2.5 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all cursor-pointer text-sm"
+          >
+            {t("retry")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // State: Error
+  if (error && !stats) {
+    return (
+      <div className="p-6">
+        <div className="max-w-md mx-auto py-8 px-6 bg-error/10 border border-error/30 rounded-2xl space-y-4">
+          <div className="flex items-center space-x-3">
+            <AlertTriangle className="h-5 w-5 text-error shrink-0" />
+            <span className="font-semibold text-error">{t("error")}</span>
+          </div>
+          <p className="text-sm text-error/90 break-words">{error}</p>
+          <div className="flex items-center space-x-3 pt-2">
+            <button
+              type="button"
+              onClick={fetchStats}
+              className="px-4 py-2 bg-accent-mint text-bg-primary font-bold text-sm rounded-lg hover:shadow-neon-mint transition-all cursor-pointer"
+            >
+              {t("retry")}
+            </button>
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="px-4 py-2 bg-bg-secondary hover:bg-bg-elevated text-text-secondary text-sm rounded-lg border border-border-subtle transition-all cursor-pointer"
+            >
+              {t("cancel")}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // State: No data available
+  if (!stats) {
+    return (
+      <div className="p-6">
+        <div className="flex flex-col items-center justify-center space-y-4 py-16">
+          <Activity className="h-8 w-8 text-text-secondary" />
+          <span className="text-text-secondary text-sm">{t("noData")}</span>
+          <button
+            type="button"
+            onClick={fetchStats}
+            className="px-4 py-2 bg-accent-mint text-bg-primary font-semibold text-sm rounded-lg hover:shadow-neon-mint transition-all cursor-pointer"
+          >
+            {t("retry")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Filter recent events by searchTerm
+  const filteredEvents = stats.recentEvents.filter((event) => {
+    if (!searchTerm.trim()) return true;
+    const term = searchTerm.toLowerCase();
+    return (
+      event.event_type.toLowerCase().includes(term) ||
+      (event.page_url && event.page_url.toLowerCase().includes(term)) ||
+      (event.user_id && event.user_id.toLowerCase().includes(term)) ||
+      (event.session_id && event.session_id.toLowerCase().includes(term))
+    );
+  });
+
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t("subtitle")}</p>
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary tracking-tight">{t("title")}</h1>
+          <p className="text-sm text-text-secondary mt-1">{t("subtitle")}</p>
+        </div>
+
+        {/* Action Controls */}
+        <div className="flex items-center flex-wrap gap-2">
+          {/* Auto Refresh Toggle */}
+          <button
+            type="button"
+            onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
+            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+              autoRefreshEnabled
+                ? "bg-accent-mint/10 border-accent-mint/40 text-accent-mint"
+                : "bg-bg-secondary border-border-subtle text-text-secondary hover:text-text-primary"
+            }`}
+            title={autoRefreshEnabled ? t("autoRefreshOn") : t("autoRefreshOff")}
+          >
+            {autoRefreshEnabled ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            <span>{autoRefreshEnabled ? t("pauseAutoRefresh") : t("resumeAutoRefresh")}</span>
+          </button>
+
+          {/* Refresh / Cancel button */}
+          {loading ? (
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-error/10 hover:bg-error/20 border border-error/40 text-error rounded-lg text-xs font-medium transition-all cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>{t("cancel")}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={fetchStats}
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-bg-secondary hover:bg-bg-elevated border border-border-subtle text-text-primary rounded-lg text-xs font-medium transition-all cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>{t("refresh")}</span>
+            </button>
+          )}
+        </div>
       </div>
 
+      {/* Error banner if background refresh fails */}
+      {error && (
+        <div className="flex items-center justify-between p-3 bg-error/10 border border-error/30 rounded-xl text-error text-xs">
+          <div className="flex items-center space-x-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <button
+              type="button"
+              onClick={fetchStats}
+              className="underline font-semibold cursor-pointer hover:opacity-80"
+            >
+              {t("retry")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              className="p-1 cursor-pointer hover:opacity-80"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4 shadow-card hover:border-accent-cyan/30 transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-gray-500">{t("totalEvents")}</h3>
-              <p className="text-2xl font-bold">{formatNumber(stats.totalEvents)}</p>
+              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("totalEvents")}</h3>
+              <p className="text-2xl font-bold font-mono text-text-primary mt-1">{formatNumber(stats.totalEvents)}</p>
             </div>
-            <Activity className="h-5 w-5 text-blue-500" />
+            <div className="p-2.5 rounded-lg bg-accent-cyan/10 text-accent-cyan">
+              <Activity className="h-5 w-5" />
+            </div>
           </div>
         </div>
-        
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+
+        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4 shadow-card hover:border-accent-mint/30 transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-gray-500">{t("uniqueVisitors")}</h3>
-              <p className="text-2xl font-bold">{formatNumber(stats.uniqueVisitors)}</p>
+              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("uniqueVisitors")}</h3>
+              <p className="text-2xl font-bold font-mono text-text-primary mt-1">{formatNumber(stats.uniqueVisitors)}</p>
             </div>
-            <Users className="h-5 w-5 text-green-500" />
+            <div className="p-2.5 rounded-lg bg-accent-mint/10 text-accent-mint">
+              <Users className="h-5 w-5" />
+            </div>
           </div>
         </div>
-        
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+
+        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4 shadow-card hover:border-purple-500/30 transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-gray-500">{t("pageViews")}</h3>
-              <p className="text-2xl font-bold">{formatNumber(stats.pageViews)}</p>
+              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("pageViews")}</h3>
+              <p className="text-2xl font-bold font-mono text-text-primary mt-1">{formatNumber(stats.pageViews)}</p>
             </div>
-            <BarChart3 className="h-5 w-5 text-purple-500" />
+            <div className="p-2.5 rounded-lg bg-purple-500/10 text-purple-400">
+              <BarChart3 className="h-5 w-5" />
+            </div>
           </div>
         </div>
-        
-<div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-medium text-gray-500">{t("conversionRate")}</h3>
-                <p className="text-2xl font-bold">{stats.conversionRate.toFixed(1)}%</p>
-              </div>
-              <TrendingUp className="h-5 w-5 text-green-500" />
+
+        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4 shadow-card hover:border-emerald-500/30 transition-all">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("conversionRate")}</h3>
+              <p className="text-2xl font-bold font-mono text-text-primary mt-1">{stats.conversionRate.toFixed(1)}%</p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+              <TrendingUp className="h-5 w-5" />
             </div>
           </div>
+        </div>
       </div>
 
       {/* Time Range Selector */}
-      <div className="mb-6 flex items-center space-x-4">
-        <span className="text-sm font-medium">{t("timeRange")}:</span>
-        <div className="flex space-x-2">
-          {[ "7d", "30d", "90d" ].map((range) => (
+      <div className="flex items-center space-x-3 bg-bg-elevated border border-border-subtle rounded-xl p-2 w-fit">
+        <span className="text-xs font-semibold text-text-secondary uppercase px-2">{t("timeRange")}:</span>
+        <div className="flex space-x-1">
+          {["7d", "30d", "90d"].map((range) => (
             <button
               key={range}
+              type="button"
               onClick={() => setTimeRange(range)}
-              className={`px-3 py-1.5 rounded ${
-                timeRange === range 
-                  ? "bg-blue-500 text-white" 
-                  : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                timeRange === range
+                  ? "bg-accent-mint text-bg-primary shadow-neon-mint"
+                  : "text-text-secondary hover:text-text-primary hover:bg-bg-secondary"
               }`}
             >
               {range === "7d" ? t("last7Days") : range === "30d" ? t("last30Days") : t("last90Days")}
@@ -203,119 +388,125 @@ export default function AdminAnalytics() {
         </div>
       </div>
 
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Top Pages Chart */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
-          <h2 className="mb-4 font-semibold">{t("topPages")}</h2>
-          <div className="space-y-3">
-            {stats.topPages.map((page, index) => (
-              <div key={index} className="flex items-center justify-between pb-2 border-b">
-                <div className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium">{page.page}</span>
-                  <span className="block text-xs text-gray-500">
-                    {formatNumber(page.views)} {t("views")}
-                  </span>
+      {/* Charts / Top Metrics Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Top Pages */}
+        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-5 shadow-card space-y-4">
+          <h2 className="font-bold text-sm text-text-primary tracking-wide">{t("topPages")}</h2>
+          {stats.topPages.length === 0 ? (
+            <p className="text-xs text-text-secondary py-6 text-center">{t("noData")}</p>
+          ) : (
+            <div className="space-y-3">
+              {stats.topPages.map((page, index) => (
+                <div key={index} className="flex items-center justify-between pb-2 border-b border-border-subtle/50 text-xs">
+                  <div className="flex-1 min-w-0 pr-3">
+                    <span className="block font-mono text-text-primary truncate">{page.page}</span>
+                    <span className="block text-[11px] text-text-secondary">
+                      {formatNumber(page.views)} {t("views")}
+                    </span>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="font-mono font-bold text-accent-cyan">{formatNumber(page.views)}</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-medium text-blue-600">{formatNumber(page.views)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Top Events Chart */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
-          <h2 className="mb-4 font-semibold">{t("topEvents")}</h2>
-          <div className="space-y-3">
-            {stats.topEvents.map((event, index) => (
-              <div key={index} className="flex items-center justify-between pb-2 border-b">
-                <div className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium">{event.event}</span>
-                  <span className="block text-xs text-gray-500">
-                    {formatNumber(event.count)} {t("times")}
-                  </span>
+        {/* Top Events */}
+        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-5 shadow-card space-y-4">
+          <h2 className="font-bold text-sm text-text-primary tracking-wide">{t("topEvents")}</h2>
+          {stats.topEvents.length === 0 ? (
+            <p className="text-xs text-text-secondary py-6 text-center">{t("noData")}</p>
+          ) : (
+            <div className="space-y-3">
+              {stats.topEvents.map((event, index) => (
+                <div key={index} className="flex items-center justify-between pb-2 border-b border-border-subtle/50 text-xs">
+                  <div className="flex-1 min-w-0 pr-3">
+                    <span className="block font-medium text-text-primary truncate">{event.event}</span>
+                    <span className="block text-[11px] text-text-secondary">
+                      {formatNumber(event.count)} {t("times")}
+                    </span>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="font-mono font-bold text-accent-mint">{formatNumber(event.count)}</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-medium text-green-600">{formatNumber(event.count)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Recent Events Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold">{t("recentEvents")}</h2>
-          <div className="flex items-center space-x-2">
+      <div className="bg-bg-elevated border border-border-subtle rounded-xl p-5 shadow-card space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="font-bold text-sm text-text-primary tracking-wide">{t("recentEvents")}</h2>
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary" />
             <input
               type="text"
               placeholder={t("searchEvents")}
-              className="px-3 py-1.5 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-3 py-1.5 bg-bg-secondary border border-border-subtle rounded-lg text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-accent-mint transition-colors"
             />
-            <button
-              onClick={fetchStats}
-              className="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
           </div>
         </div>
+
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-50 dark:bg-gray-700">
-              <tr>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {t("time")}
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {t("event")}
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {t("page")}
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {t("visitor")}
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {t("actions")}
-                </th>
+          <table className="min-w-full divide-y divide-border-subtle text-xs">
+            <thead>
+              <tr className="text-text-secondary uppercase tracking-wider font-semibold text-[11px]">
+                <th className="px-4 py-2.5 text-left">{t("time")}</th>
+                <th className="px-4 py-2.5 text-left">{t("event")}</th>
+                <th className="px-4 py-2.5 text-left">{t("page")}</th>
+                <th className="px-4 py-2.5 text-left">{t("visitor")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {stats.recentEvents.map((event, index) => (
-                <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-600">
-                  <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
-                    {formatDate(event.created_at)}
-                  </td>
-                  <td className="px-4 py-3 text-sm font-medium">
-                    {event.event_type}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 truncate max-w-[200px]">
-                    {event.page_url ? new URL(event.page_url).pathname : "-"}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 flex items-center space-x-2">
-                    {event.user_id ? (
-                      <>
-                        <div className="h-3 w-3 bg-blue-500 rounded-full" />
-                        <span className="text-xs">{t("registered")}</span>
-                      </>
-                    ) : (
-                      <span className="text-xs">{t("anonymous")}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm space-x-2">
-                    <button
-                      className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded hover:bg-green-200"
-                    >
-                      {t("details")}
-                    </button>
+            <tbody className="divide-y divide-border-subtle/50">
+              {filteredEvents.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-text-secondary">
+                    {t("noData")}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredEvents.map((event, index) => (
+                  <tr key={index} className="hover:bg-bg-secondary/50 transition-colors">
+                    <td className="px-4 py-3 text-text-secondary font-mono whitespace-nowrap">
+                      {formatDate(event.created_at)}
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-accent-cyan">
+                      {event.event_type}
+                    </td>
+                    <td className="px-4 py-3 text-text-secondary font-mono truncate max-w-[240px]">
+                      {event.page_url ? (
+                        (() => {
+                          try {
+                            return new URL(event.page_url).pathname;
+                          } catch {
+                            return event.page_url;
+                          }
+                        })()
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {event.user_id ? (
+                        <div className="flex items-center space-x-1.5">
+                          <div className="h-2 w-2 bg-accent-mint rounded-full shadow-neon-mint" />
+                          <span className="text-accent-mint font-medium text-[11px]">{t("registered")}</span>
+                        </div>
+                      ) : (
+                        <span className="text-text-secondary text-[11px]">{t("anonymous")}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

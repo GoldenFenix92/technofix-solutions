@@ -1,3 +1,8 @@
+---
+name: docs
+description: Estándares de documentación técnica en TechnoFix Solutions. Mantenimiento de README.md, docs/DEVELOPER.md, AGENTS.md, esquemas y guías de arquitectura.
+---
+
 # Docs Skill for TechnoFix Solutions
 
 ## Overview

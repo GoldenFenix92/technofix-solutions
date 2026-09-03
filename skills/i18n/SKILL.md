@@ -1,8 +1,13 @@
+---
+name: i18n
+description: Internacionalización (i18n) con next-intl en TechnoFix Solutions. Configuración de idiomas (es default, en con prefijo), 27 namespaces, routing y formatPrice.
+---
+
 # i18n Skill for TechnoFix Solutions
 
 ## Overview
 This project uses `next-intl` for internationalization (i18n) with Spanish (`es`) as the default locale (no URL prefix) and English (`en`) at the `/en` prefix.
-There are 26 namespaces in `messages/{es,en}/`.
+There are 27 namespaces in `messages/{es,en}/`.
 
 ## Key Files
 - `src/i18n/routing.ts` – i18n configuration (locales, pathnames, locale detection)

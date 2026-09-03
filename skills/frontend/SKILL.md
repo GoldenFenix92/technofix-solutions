@@ -1,10 +1,15 @@
+---
+name: frontend
+description: Desarrollo frontend para TechnoFix Solutions. React 19, Next.js 16 App Router, Tailwind CSS v4, i18n con next-intl, componentes de UI y estética cyberpunk.
+---
+
 # Frontend Skill for TechnoFix Solutions
 
 ## Overview
 Frontend development involves building user interfaces with React, Next.js, Tailwind CSS, and following the project's conventions.
 
 ## Key Technologies
-- **React 18**: Functional components, hooks.
+- **React 19**: Functional components, hooks, concurrent features.
 - **Next.js 16**: App Router, server components, route groups, middleware.
 - **Tailwind CSS v4**: Utility-first CSS framework.
 - **next-intl**: Internationalization (i18n).
@@ -40,7 +45,7 @@ Frontend development involves building user interfaces with React, Next.js, Tail
   - Consider using `useTransition` for concurrent rendering (if adopted).
 - **Error Handling**: 
   - Use `ErrorBoundary` for catching errors in the tree.
-  - Toast errors via `ToastContext` (see `src/components/ToastContext.tsx`).
+  - Toast errors via toast utilities (`src/lib/toast-error.ts`).
   - Display user-friendly messages.
 
 ## Common Patterns

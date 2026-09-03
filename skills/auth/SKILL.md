@@ -1,3 +1,8 @@
+---
+name: auth
+description: Guía de autenticación para TechnoFix Solutions. Supabase Auth (Email, Google OAuth), AuthContext, AuthModal, validación de contraseñas y RBAC.
+---
+
 # Auth Skill for TechnoFix Solutions
 
 ## Overview

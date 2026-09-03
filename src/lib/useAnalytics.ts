@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 interface AnalyticsEvent {
   event_type: string;
   event_properties?: Record<string, any>;
@@ -43,7 +41,7 @@ async function trackEvent(event: AnalyticsEvent) {
 
   // Enviar el evento (usamos fetch con keepalive para que se envíe incluso si la página se descarga)
   try {
-    await fetch("/api/admin/analytics", {
+    await fetch("/api/analytics/track", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

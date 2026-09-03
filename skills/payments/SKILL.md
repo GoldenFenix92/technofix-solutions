@@ -1,3 +1,8 @@
+---
+name: payments
+description: Integración de pasarelas de pago (Stripe Checkout) en TechnoFix Solutions. Pagos completos y parciales (anticipo 50%), webhooks, cupones y datos bancarios.
+---
+
 # Payments Skill for TechnoFix Solutions
 
 ## Stripe Integration Overview

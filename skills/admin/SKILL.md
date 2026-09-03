@@ -1,3 +1,8 @@
+---
+name: admin
+description: Guía de administración para TechnoFix Solutions. Rutas protegidas /admin/* y /api/admin/*, RBAC, auditoría, panel DB, analíticas y gestión de catálogo.
+---
+
 # Admin Skill for TechnoFix Solutions
 
 ## Overview
@@ -30,6 +35,7 @@ It provides tools for managing products, bundles, services, orders, coupons, use
     - View table schemas via `table_columns` view.
     - Export table data as CSV.
     - Requires `supabase/seed-functions.sql` (already installed).
+14. **Web Analytics** (`/admin/analiticas`): Monitor page views, unique visitors, top visited pages, event tracking, and conversion rates.
 
 ## Key Components
 - **Layout**: `src/app/[locale]/admin/layout.tsx` (checks admin role).
