@@ -8,7 +8,6 @@ import { ToastProvider } from "@/context/ToastContext";
 import "../globals.css";
 import PortraitGuard from "@/components/PortraitGuard";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
 import AnalyticsInitializer from "@/components/AnalyticsInitializer";
 
 export const metadata: Metadata = {
@@ -60,8 +59,6 @@ export default async function RootLayout({
             </AuthProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
-        {/* Google Analytics (if configured) */}
-        <GoogleAnalytics />
       </body>
     </html>
   );

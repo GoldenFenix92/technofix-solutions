@@ -35,20 +35,11 @@ async function trackEvent(event: AnalyticsEvent) {
   // Aseguramos que la sesión esté inicializada
   if (!initialized) initAnalytics();
 
-  // Preparar el payload
-  const payload: Record<string, any> = {
-    event_type: event.event_type,
-    session_id: sessionId,
+  const payload = {
     ...event,
+    session_id: sessionId,
+    user_id: event.user_id ?? null,
   };
-
-  // Si no se proporciona user_id, intentamos obtenerlo del contexto de auth
-  // Pero como esto es un hook genérico, dejaremos que el backend lo maneje
-  // mediante la cookie de sesión (el servicio podrá leer el user_id de la cookie)
-  // Si se proporciona explícitamente, lo usamos; si no, lo dejamos null para que el backend lo resuelva
-  if (!("user_id" in payload)) {
-    payload.user_id = null; // El backend puede intentar obtenerlo de la cookie de Supabase
-  }
 
   // Enviar el evento (usamos fetch con keepalive para que se envíe incluso si la página se descarga)
   try {

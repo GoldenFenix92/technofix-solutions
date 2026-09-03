@@ -7,7 +7,7 @@ import {
   AlertTriangle,
   RefreshCw,
   BarChart3,
-  TrendUp,
+  TrendingUp,
   Users,
 } from "lucide-react";
 
@@ -172,15 +172,15 @@ export default function AdminAnalytics() {
           </div>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-medium text-gray-500">{t("conversionRate")}</h3>
-              <p className="text-2xl font-bold">{stats.conversionRate.toFixed(1)}%</p>
+<div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-medium text-gray-500">{t("conversionRate")}</h3>
+                <p className="text-2xl font-bold">{stats.conversionRate.toFixed(1)}%</p>
+              </div>
+              <TrendingUp className="h-5 w-5 text-green-500" />
             </div>
-            <TrendUp className="h-5 w-5 text-green-500" />
           </div>
-        </div>
       </div>
 
       {/* Time Range Selector */}
