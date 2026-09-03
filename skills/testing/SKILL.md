@@ -1,3 +1,8 @@
+---
+name: testing
+description: Estrategias de testing y aseguramiento de calidad para TechnoFix Solutions. Tests unitarios, de integración, E2E y validaciones estáticas.
+---
+
 # Testing Skill for TechnoFix Solutions
 
 ## Overview

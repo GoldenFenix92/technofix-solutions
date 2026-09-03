@@ -1,3 +1,8 @@
+---
+name: security
+description: Guía de seguridad para TechnoFix Solutions. Políticas RLS en Supabase, RBAC, protección CSRF y rate-limiting con verifyAdminAccess, y gestión de secrets.
+---
+
 # Security Skill for TechnoFix Solutions
 
 ## Overview

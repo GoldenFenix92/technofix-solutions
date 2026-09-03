@@ -53,11 +53,11 @@ Middleware (proxy.ts) — i18n + Auth Guard
     ↕
 Next.js App Router (SSR/CSR híbrido)
     ↕
-API Routes (37 endpoints)
+API Routes (37+ endpoints)
     ↕ verifyAdminAccess + rate-limit + CSRF
     ↕
 Supabase
-  ├── PostgreSQL (17 tablas + RLS + RPC)
+  ├── PostgreSQL (18 tablas + RLS + RPC)
   ├── Auth (Email/Password + Google OAuth)
   └── Storage (product-images, avatars)
 ```
@@ -67,7 +67,7 @@ Supabase
 - **Renderizado Híbrido**: Server Components para SEO/rendimiento, Client Components para interactividad
 - **Seguridad por RLS**: Políticas de Row Level Security en cada tabla transaccional
 - **Middleware Unificado**: Una sola pasada para i18n + validación de sesión + guardia de rutas
-- **i18n como Ciudadano de Primera Clase**: 26 namespaces, rutas con prefijo "as-needed"
+- **i18n como Ciudadano de Primera Clase**: 27 namespaces, rutas con prefijo "as-needed"
 - **Fail-safe**: Rate limiting best-effort, error handling sin leak de información, timeout en server components
 
 ---
@@ -152,7 +152,7 @@ src/
 │   │       ├── page.tsx                    # Server component (valida sesión)
 │   │       └── PerfilClient.tsx            # Formulario de perfil + avatar
 │   │
-│   ├── api/                                # --- 35 ENDPOINTS API ---
+│   ├── api/                                # --- 37+ ENDPOINTS API ---
 │   │   ├── admin/                          # Endpoints protegidos (admin)
 │   │   │   ├── appointments/route.ts       # CRUD slots de citas
 │   │   │   ├── appointments/delete/route.ts# Eliminación de slots
@@ -197,6 +197,10 @@ src/
 │   │   ├── payment-settings/route.ts       # Config. pública de pagos
 │   │   └── profile/upload-avatar/route.ts  # Subir avatar
 │   │
+│   ├── analytics/
+│   │   └── track/route.ts                 # Tracking público de eventos (POST)
+│   ├── cron/
+│   │   └── sync-prices/route.ts           # Sincronización automática ML
 │   ├── auth/callback/route.ts              # Callback Google OAuth
 │   ├── globals.css                         # Tokens CSS, utilidades neón
 │   ├── robots.ts                           # Configuración de crawlers
@@ -256,7 +260,7 @@ src/
 │
 ├── i18n/
 │   ├── routing.ts                          # Configuración next-intl (as-needed, es/en)
-│   └── request.ts                          # Carga dinámica de 26 namespaces
+│   └── request.ts                          # Carga dinámica de 27 namespaces
 │
 ├── lib/                                    # Utilidades compartidas
 │   ├── supabase/
@@ -266,13 +270,14 @@ src/
 │   ├── api-auth.ts                         # verifyAdminAccess + CSRF + rate limit
 │   ├── api-error.ts                        # Error handler seguro (oculta detalles internos, acepta errorKey)
 │   ├── toast-error.ts                      # toastApiError() — traduce errores API vía i18n
+│   ├── useAnalytics.ts                     # Tracking de eventos (trackEvent, initAnalytics)
 │   ├── formatPrice.ts                      # formatPrice() y formatPriceValue()
 │   ├── notifications.ts                    # generateTicketText, WhatsApp/Email links
 │   └── rate-limit.ts                       # Rate limiter vía RPC Supabase
 │
-├── messages/                               # Traducciones (26 namespaces × 2 idiomas)
-│   ├── es/                                 # 26 archivos JSON en español
-│   └── en/                                 # 26 archivos JSON en inglés
+├── messages/                               # Traducciones (27 namespaces × 2 idiomas)
+│   ├── es/                                 # 27 archivos JSON en español
+│   └── en/                                 # 27 archivos JSON en inglés
 │
 ├── proxy.ts                                # Middleware (i18n + auth guard + admin role)
 └── store/
@@ -554,6 +559,9 @@ Contador de rate limiting persistente.
 | `preserve_role_on_update()` | Trigger: impide auto-cambio de rol | `schema.sql` |
 | `increment_rate_limit(p_key, p_limit, p_window_ms)` | Rate limiting persistente | `migrations/00006_rate_limits.sql` |
 | `execute_sql(sql_query)` | Ejecuta SQL (SECURITY DEFINER) — solo SELECT | `schema.sql` |
+| `create_order(...)` | Creación atómica de orden con expansión de bundles | `migrations/00009_create_order_atomic.sql` |
+| `use_coupon(...)` | Consumo atómico de cupón con lock `FOR UPDATE` | `schema.sql` |
+| `insert_analytics_event(...)` | Inserta evento de analíticas | `migrations/00013_analytics.sql` |
 
 ### Vistas
 
@@ -566,6 +574,13 @@ Contador de rate limiting persistente.
 | Migración | Descripción |
 |---|---|
 | `00006_rate_limits.sql` | Tabla `rate_limits` + RPC `increment_rate_limit` |
+| `00007_rescheduled_flag.sql` | Columna `rescheduled` para límite de reagendamiento |
+| `00008_coupon_unique_constraint.sql` | Constraint único en cupones |
+| `00009_create_order_atomic.sql` | RPC `create_order` atómico con expansión de bundles |
+| `00010_error_reports.sql` | Tabla `error_reports` para reporte de errores |
+| `00011_stripe_checkout.sql` | Soporte de Stripe Checkout (columna `charged_amount`, etc.) |
+| `00012_payment_tracking.sql` | Tracking de pagos adicionales |
+| `00013_analytics.sql` | Tabla `analytics_events` + RPC `insert_analytics_event` + índices |
 
 Las migraciones 00001–00005 están integradas directamente en `supabase/schema.sql`.
 
@@ -756,6 +771,17 @@ Sincronización automática masiva vía cron-job.org.
 - **Headers**: `Authorization: Bearer {CRON_SECRET}`
 - Sincroniza todos los `external_products` con `sync_enabled = true` y `store_name = "mercadolibre"`
 
+#### `GET /api/admin/analytics?range=7d|30d|90d`
+Métricas del panel de analíticas (page views, visitantes únicos, top páginas, eventos recientes).
+- Requiere `verifyAdminAccess`
+- Rangos: `7d`, `30d`, `90d`
+
+#### `POST /api/analytics/track`
+Endpoint público para registrar eventos de analíticas (page views, clicks, etc.).
+- No requiere autenticación
+- **Body**: `{ "event_type": "page_view", "page_url": "...", "event_properties": {} }`
+- Usa `createServiceClient` internamente para insertar en `analytics_events`
+
 ---
 
 ## 🔒 6. Seguridad y Control de Acceso
@@ -922,14 +948,14 @@ const { favorites, loading, toggleFavorite, isFavorite } = useFavorites();
 - **Componentes**: `useTranslations("namespace")` para texto, `useLocale()` para idioma activo
 - **Link**: importar desde `@/i18n/routing`, no de `next/link`
 
-### Namespaces (26 por idioma)
+### Namespaces (27 por idioma)
 
 ```
 common, auth, hero, product, externalProduct, bundle, checkout, profile,
 coupon, promo, productCatalog, externalProductsCatalog, cartOffcanvas,
 appointments, notifications, admin, footer, passwordStrength,
 appointmentPicker, statusBadge, deleteConfirm, imageUpload, recovery,
-pages, portraitGuard, mobileDebug
+pages, portraitGuard, mobileDebug, errorReport
 ```
 
 ### Rich Text
@@ -1378,7 +1404,7 @@ Carrito (Zustand persist) → Checkout → POST /api/orders → Éxito
 ---
 
 <div align="center">
-  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong> • v2.2</sub>
+  <sub>Guía Oficial de Desarrollo • <strong>TechnoFix Solutions</strong> • v2.3</sub>
   <br/>
   <sub>Documentación generada a partir del análisis completo del código fuente.</sub>
 </div>

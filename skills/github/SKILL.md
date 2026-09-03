@@ -1,3 +1,8 @@
+---
+name: github
+description: Gestión de ramas, pull requests y políticas de despliegue en GitHub para TechnoFix Solutions. Reglas de ramas main y production.
+---
+
 # GitHub Skill for TechnoFix Solutions
 
 ## Branch Strategy

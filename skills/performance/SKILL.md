@@ -1,3 +1,8 @@
+---
+name: performance
+description: Optimización de rendimiento en TechnoFix Solutions. Métricas Web Vitals, optimización de imágenes WebP, bundle analyzer y Server Components en Next.js 16.
+---
+
 # Performance Skill for TechnoFix Solutions
 
 ## Overview

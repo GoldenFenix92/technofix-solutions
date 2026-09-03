@@ -1,3 +1,8 @@
+---
+name: database
+description: Estructura de base de datos PostgreSQL en Supabase para TechnoFix Solutions. Esquemas, políticas RLS, soft-deletes, triggers y funciones RPC atómicas.
+---
+
 # Database Skill for TechnoFix Solutions
 
 ## Supabase Overview

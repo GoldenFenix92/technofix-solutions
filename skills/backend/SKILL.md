@@ -1,3 +1,8 @@
+---
+name: backend
+description: Arquitectura de backend para TechnoFix Solutions. Rutas API de Next.js App Router, integración Supabase Service Role, webhooks de Stripe, cron jobs y middleware proxy.
+---
+
 # Backend Skill for TechnoFix Solutions
 
 ## Overview

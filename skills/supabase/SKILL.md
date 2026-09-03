@@ -1,3 +1,8 @@
+---
+name: supabase
+description: Operaciones e infraestructura de Supabase para TechnoFix Solutions. Entornos debug y producción, autenticación SSR, clientes client/server/service, migraciones y RPCs.
+---
+
 # Supabase Skill for TechnoFix Solutions
 
 ## Overview

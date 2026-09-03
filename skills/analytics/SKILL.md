@@ -1,3 +1,8 @@
+---
+name: analytics
+description: Arquitectura de analíticas web para TechnoFix Solutions. Tracking de navegación con AnalyticsInitializer, API pública /api/analytics/track, tabla analytics_events en Supabase y panel /admin/analiticas.
+---
+
 # Analytics Skill for TechnoFix Solutions
 
 ## Overview
@@ -107,54 +112,44 @@ Web analytics is crucial for understanding user behavior, optimizing conversion 
     strategy="afterInteractive"
   />
   ```
-- For custom event tracking, create a hook:
+### App Router Tracking Implementation
+- Centralized tracking client:
   ```tsx
   // src/lib/useAnalytics.ts
-  import { useEffect } from 'react';
+  import { initAnalytics, trackEvent } from '@/lib/useAnalytics';
 
-  export function useAnalytics() {
-    const trackEvent = (event: AnalyticsEvent) => {
-      // Implement based on chosen solution
-      if (typeof window !== 'undefined') {
-        // Client-side tracking
-      }
-    };
-
-    return { trackEvent };
-  }
+  // Track key actions (e.g. cart, checkout, view)
+  trackEvent({
+    event_type: 'add_to_cart',
+    event_properties: { product_id: id, price: 1200 },
+  });
   ```
 
 ### Event Tracking Strategy
-#### Automatic Page Views
-- Implement in `src/app/[locale]/layout.tsx` using `usePathname` and `useRouter`:
+#### Automatic Page Views (App Router)
+- Handled by `src/components/AnalyticsInitializer.tsx` in `src/app/[locale]/layout.tsx`:
   ```tsx
-  import { usePathname, useRouter } from '@/i18n/routing';
-  import { useAnalytics } from '@/lib/useAnalytics';
+  'use client';
+  import { useEffect } from 'react';
+  import { initAnalytics, trackEvent } from '@/lib/useAnalytics';
+  import { usePathname } from '@/i18n/routing';
 
-  export default function RootLayout({ children }: { children: React.ReactNode }) {
+  export default function AnalyticsInitializer() {
     const pathname = usePathname();
-    const router = useRouter();
-    const { trackEvent } = useAnalytics();
 
     useEffect(() => {
-      const handleRouteChange = (url: string) => {
-        trackEvent({
-          type: 'page_view',
-          page: url,
-          title: document.title,
-          // Add any additional context
-        });
-      };
+      initAnalytics();
+      trackEvent({
+        event_type: 'page_view',
+        page_url: typeof window !== 'undefined' ? window.location.href : undefined,
+      });
+    }, [pathname]);
 
-      router.events.on('routeChangeComplete', handleRouteChange);
-      return () => {
-        router.events.off('routeChangeComplete', handleRouteChange);
-      };
-    }, [pathname, router, trackEvent]);
-
-    // Rest of layout
+    return null;
   }
   ```
+- Events are sent to `POST /api/analytics/track` with `keepalive: true`.
+- Stored in `public.analytics_events` and visualized in `/admin/analiticas`.
 
 #### Key User Interaction Events
 1. **Product/Bundle/Service Views**:

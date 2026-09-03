@@ -1,3 +1,8 @@
+---
+name: vercel
+description: Configuración y despliegues en Vercel para TechnoFix Solutions. Regla de no despliegue manual, GitHub Actions, vercel.json y gestión de dominios.
+---
+
 # Vercel Skill for TechnoFix Solutions
 
 ## Overview

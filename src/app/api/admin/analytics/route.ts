@@ -112,7 +112,7 @@ export async function GET(request: NextRequest) {
   } catch (error: any) {
     console.error("Error fetching analytics:", error);
     return NextResponse.json(
-      { error: "Failed to fetch analytics data" },
+      { error: error?.message || "Failed to fetch analytics data" },
       { status: 500 },
     );
   }

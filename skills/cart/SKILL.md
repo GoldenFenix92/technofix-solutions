@@ -1,3 +1,8 @@
+---
+name: cart
+description: Gestión del carrito de compras para TechnoFix Solutions. Zustand store, persistencia en localStorage, claves compuestas (product_id, isBundle, variation_id), drawers y checkout.
+---
+
 # Cart Skill for TechnoFix Solutions
 
 ## Overview

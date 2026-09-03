@@ -1,3 +1,8 @@
+---
+name: ci
+description: Integración continua y GitHub Actions para TechnoFix Solutions. Flujos de linting, validaciones automáticas y pipelines de despliegue en Vercel.
+---
+
 # CI Skill for TechnoFix Solutions
 
 ## Overview

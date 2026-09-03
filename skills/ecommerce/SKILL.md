@@ -1,3 +1,8 @@
+---
+name: ecommerce
+description: Lógica de comercio electrónico en TechnoFix Solutions. Catálogo de productos, servicios, paquetes, cupones, tickets PDF/WhatsApp y pagos parciales con Stripe.
+---
+
 # Ecommerce Skill for TechnoFix Solutions
 
 ## Overview
