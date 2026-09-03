@@ -9,12 +9,15 @@ import "../globals.css";
 import PortraitGuard from "@/components/PortraitGuard";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import AnalyticsInitializer from "@/components/AnalyticsInitializer";
 
 export const metadata: Metadata = {
   title: "TechnoFix Solutions - Tech Store",
   description:
     "Soluciones tecnológicas con estilo cyberpunk. Cupones, productos y más.",
 };
+
+export const dynamic = "force-dynamic";
 
 interface RootLayoutProps {
   children: React.ReactNode;
@@ -47,12 +50,17 @@ export default async function RootLayout({
           <ThemeProvider>
             <AuthProvider>
               <ToastProvider>
-                <ErrorBoundary>{children}</ErrorBoundary>
+                <ErrorBoundary>
+                  <PortraitGuard />
+                  {/* Initialize analytics on client */}
+                  <AnalyticsInitializer />
+                  {children}
+                </ErrorBoundary>
               </ToastProvider>
             </AuthProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
-        <PortraitGuard />
+        {/* Google Analytics (if configured) */}
         <GoogleAnalytics />
       </body>
     </html>
