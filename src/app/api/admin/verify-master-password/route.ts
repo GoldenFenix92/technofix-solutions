@@ -17,6 +17,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Demasiados intentos" }, { status: 429 });
   }
 
+  const isProduction = process.env.NODE_ENV === "production";
+  if (isProduction) {
+    console.warn("[verify-master-password] Uso de clave maestra deshabilitado en Producción.");
+    return NextResponse.json({ error: "Deshabilitado en este entorno" }, { status: 403 });
+  }
+
   const masterPassword = process.env.MASTER_ADMIN_PASSWORD;
 
   // Fail-closed: si no está configurada, denegar acceso
