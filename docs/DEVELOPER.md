@@ -824,12 +824,14 @@ La función `verifyAdminAccess(request)` se ejecuta en todos los endpoints `/api
 
 1. **Llaves Dinámicas Estrictas**: el acceso a `/admin/bd` **siempre** requiere una llave dinámica válida (UUID). Si no hay llaves generadas, el acceso se bloquea completamente por seguridad.
 2. **Ocultación y Gestos**: `/admin/keys` solo es accesible vía `Ctrl + Alt + K` (escritorio) o **Pulsación larga de 5s con 2 dedos** sobre el título/logo del panel (móviles/tabletas).
-3. **Contraseña Maestra y Entornos**:
-   - En entornos **Debug** (`NODE_ENV !== 'production'`), se permite el uso de `MASTER_ADMIN_PASSWORD` para desbloquear la generación de llaves en `/admin/keys`.
-   - En **Producción** (`NODE_ENV === 'production'`), la validación por clave maestra se deshabilita y las llaves dinámicas deben ser insertadas directamente en la base de datos vía consultas SQL.
-4. **Revelado Seguro**: mostrar `key_value` en Debug requiere re-autenticación con master password.
+3. **Contraseña Maestra y Base de Datos**:
+   - La contraseña maestra ya no se gestiona mediante variables de entorno, sino a través de la tabla `master_keys` usando encriptación `pgcrypto`.
+   - El uso de la contraseña maestra en `/admin/keys` se deshabilita **dinámicamente** si ya existen llaves dinámicas activas en la base de datos (seguridad fail-safe), aplicable a cualquier entorno (Debug o Producción).
+   - En **Debug**, el script de reseteo (`reset-debug-db.cjs`) inserta automáticamente la clave maestra de prueba: `TechnoFixDebug2026!`.
+   - En **Producción**, la clave maestra debe insertarse inicialmente de forma segura ejecutando la función RPC `set_master_key('TuClaveFuerte')`.
+4. **Revelado Seguro**: mostrar `key_value` requiere re-autenticación con master password (solo posible si no hay llaves dinámicas que bloqueen el acceso, de lo contrario se oculta).
 5. **SQL Restringido**: solo SELECT, sin esquemas sensibles, sin multi-statement.
-6. **Timing-Safe**: `crypto.timingSafeEqual()` para comparación de master password.
+6. **Timing-Safe**: ahora utiliza hash seguro con `crypt()` y `gen_salt('bf')` (bcrypt) directamente en PostgreSQL en lugar de comparación en Node.js.
 
 ### 6. Otras Capas
 
@@ -995,7 +997,6 @@ Requiere `NEXT_PUBLIC_SITE_URL` configurada.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Clave anónima |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Clave administrativa |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Dominio de producción |
-| `MASTER_ADMIN_PASSWORD` | ❌ | MFA para llaves admin |
 | `CRON_SECRET` | ❌ | Para sincronización automática |
 | `ML_CLIENT_ID` | ❌ | OAuth2 Mercado Libre |
 | `ML_CLIENT_SECRET` | ❌ | OAuth2 Mercado Libre |

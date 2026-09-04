@@ -67,7 +67,7 @@ async function deleteAll(table) {
   const intIdTables = ['favorites', 'notifications', 'order_items', 'orders',
     'coupons', 'bundle_items', 'bundles', 'products',
     'categories', 'appointment_slots', 'payment_settings',
-    'external_products', 'admin_keys'];
+    'external_products', 'admin_keys', 'master_keys'];
 
   // Tables with UUID 'id' PK
   const uuidIdTables = ['coupon_usages'];
@@ -123,6 +123,7 @@ async function emptyDatabase() {
     'payment_settings',
     'external_products',
     'admin_keys',
+    'master_keys',
   ];
 
   for (const table of tables) {
@@ -708,6 +709,24 @@ async function ensureEmailConfirmed() {
 }
 
 // ============================================================
+// 14. CLAVE MAESTRA
+// ============================================================
+async function insertMasterKey() {
+  console.log('\n🔑 Insertando clave maestra...');
+  
+  const { error } = await supabase.rpc('set_master_key', {
+    plain_password: 'TechnoFixDebug2026!'
+  });
+
+  if (error) {
+    console.error(`  ⚠️ Error insertando clave maestra:`, error.message);
+  } else {
+    console.log('  ✅ Clave maestra insertada');
+  }
+  await sleep(SLEEP_MS);
+}
+
+// ============================================================
 // MAIN
 // ============================================================
 async function main() {
@@ -753,6 +772,9 @@ async function main() {
 
   // Paso 13: Verificar email
   await ensureEmailConfirmed();
+
+  // Paso 14: Clave Maestra
+  await insertMasterKey();
 
   console.log('\n============================================');
   console.log('  ✅ RESET COMPLETADO CON ÉXITO');

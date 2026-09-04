@@ -44,7 +44,6 @@ This project deploys to Vercel for hosting the Next.js application. Deployments 
   - Includes: 
     - Supabase URLs and keys
     - Stripe keys
-    - MASTER_ADMIN_PASSWORD (optional)
     - NODE_VERSION (enforced by .npmrc)
 
 ## Build Settings
@@ -99,7 +98,6 @@ This project deploys to Vercel for hosting the Next.js application. Deployments 
    - `STRIPE_API_KEY`
    - `STRIPE_WEBHOOK_SECRET`
    - `NEXT_PUBLIC_SITE_URL`
-   - `MASTER_ADMIN_PASSWORD` (optional)
 4. Remember: 
    - `NEXT_PUBLIC_*` variables are exposed to the client
    - Others are server-only

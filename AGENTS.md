@@ -29,7 +29,7 @@
 
 ## Key architecture
 - **Cart** (Zustand + localStorage): Items keyed by `(product_id, isBundle, selectedVariation?.id)`. Variation `price_modifier` = absolute price, not add-on.
-- **Admin keys**: Dynamic key system for DB panel. `Ctrl+Alt+K` reveals `/admin/keys`. Optional `MASTER_ADMIN_PASSWORD` env var adds MFA.
+- **Admin keys**: Dynamic key system for DB panel. `Ctrl+Alt+K` or 2-finger 5s long press reveals `/admin/keys`. `master_keys` table adds MFA (disabled dynamically if active keys exist).
 - **Auth**: `AuthContext` wraps app. `verifyAdminAccess()` in `src/lib/api-auth.ts` validates Origin/Referer (CSRF) + rate-limits admin API routes (fail-closed in prod, best-effort in dev).
 - **Notifications**: `notifications` table (per-user + broadcast) with `notification_reads` tracking.
 - **Image upload**: Max 800px, WebP q0.85, via `/api/admin/upload-image`. Avatar: circular crop + WebP via `/api/profile/upload-avatar`.
