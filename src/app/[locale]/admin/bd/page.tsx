@@ -47,8 +47,7 @@ export default function AdminBD() {
   const { addToast } = useToast();
   const { role, loading: authLoading } = useAuth();
 
-  // ----- Protección por clave maestra -----
-  const [protectedMode, setProtectedMode] = useState(false);
+  // ----- Protección por clave dinámica -----
   const [accessKey, setAccessKey] = useState("");
   const [showAccessKey, setShowAccessKey] = useState(false);
   const [keyError, setKeyError] = useState("");
@@ -56,13 +55,8 @@ export default function AdminBD() {
   const [checkingProtection, setCheckingProtection] = useState(true);
 
   useEffect(() => {
-    fetch("/api/admin/keys")
-      .then(res => res.json())
-      .then((data: any[]) => {
-        if (Array.isArray(data) && data.length > 0) setProtectedMode(true);
-      })
-      .catch(() => {})
-      .finally(() => setCheckingProtection(false));
+    // Simular un check rápido para mantener el loading de hidratación consistente
+    setCheckingProtection(false);
   }, []);
 
   const validateKey = async () => {
@@ -156,7 +150,7 @@ export default function AdminBD() {
     );
   }
 
-  if (protectedMode && !unlocked) {
+  if (!unlocked) {
     return (
       <div className="max-w-md mx-auto mt-20">
         <div className="bg-bg-secondary rounded-2xl p-6 border border-border-subtle space-y-4">

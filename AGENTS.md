@@ -49,6 +49,7 @@
 4. **`tmp/tareas.md`** — Create/update at session start with task checklist. Resume by reading it first.
 5. **Before report/commit**: update `README.md` + `docs/DEVELOPER.md` if changes warrant it. Run `npm run lint` — must pass.
 6. **Consult `node_modules/next/dist/docs/`** if uncertain about Next.js APIs (v16 has breaking changes from training data).
+7. **Token Efficiency & Routing**: ALWAYS act as a concise router. For every prompt, load and follow `.agents/skills/router/SKILL.md` to compress tokens, minimize fluff, and route the task to the appropriate project skill before executing.
 
 ## Available tools
 - **`code-review` subagent** (`.opencode/agent/code-review.md`): Run before any commit or final report. Invoke with `"Ejecuta code-review"` — checks diff, lint, regressions, and all rules.

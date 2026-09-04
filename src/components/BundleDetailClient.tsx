@@ -144,8 +144,8 @@ export default function BundleDetailClient({ bundle, items }: { bundle: Bundle; 
               <div>
                 <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">{t("includedProducts")}</h3>
                 <div className="grid grid-cols-1 gap-3">
-                  {(items || []).map((item) => (
-                    <div key={item.product_id} className="flex items-center gap-4 p-3 bg-bg-primary rounded-xl border border-border-subtle/50">
+                  {(items || []).map((item, index) => (
+                    <div key={`${item.product_id}-${index}`} className="flex items-center gap-4 p-3 bg-bg-primary rounded-xl border border-border-subtle/50">
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-bg-secondary shrink-0">
                         <Image
                           src={

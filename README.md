@@ -54,7 +54,7 @@
 - **Gestión de citas** con asignación masiva de slots (rango, días laborables, fin de semana)
 - **Analíticas web** (`/admin/analiticas`) — Page views, visitantes únicos, top páginas, eventos y tasas de conversión con auto-refresh y cancelación de carga
 - **Panel de Base de Datos** — Consola SQL, navegador de tablas, exportación DDL/DML, scripts de administración y queries predefinidas
-- **Protección por llaves dinámicas** + contraseña maestra opcional (MFA)
+- **Protección estricta por llaves dinámicas** (Panel BD) + contraseña maestra bloqueada en producción (solo Debug)
 - **Auditoría de almacenamiento** con detección de archivos huérfanos
 - **Exportación de imágenes PNG** promocionales (9:16 y 16:9) con código QR integrado para servicios, paquetes y productos externos
 
