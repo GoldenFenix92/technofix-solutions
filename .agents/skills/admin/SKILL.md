@@ -15,7 +15,7 @@ It provides tools for managing products, bundles, services, orders, coupons, use
   1. Validates the user's session and role (must be `admin`).
   2. Checks Origin/Referer for CSRF protection.
   3. Enforces rate limiting (fail-closed in production, best-effort in development).
-- Dynamic key system: `Ctrl+Alt+K` (desktop keyboard) or 2-finger Long-press for 5s on Admin Logo/Title (mobile/tablet touch) reveals `/admin/keys` for temporary access (MFA via `master_keys` table in database, disabled if keys already exist).
+- Dynamic key system: `Ctrl+Alt+K` (desktop keyboard) or 2-finger Long-press for 5s on Admin Logo/Title (mobile/tablet touch) reveals `/admin/keys` for temporary access (MFA via `master_keys` table in database).
 
 ## Key Sections
 1. **Dashboard** (`/admin`): Overview of key metrics (sales, orders, appointments).
@@ -118,7 +118,7 @@ It provides tools for managing products, bundles, services, orders, coupons, use
 - **Role Enforcement**: The `preserve_role_on_update` trigger prevents users (even admins via self-service) from changing their own role. To change an admin's role, another admin must do it.
 - **CSRF Protection**: All state-changing admin API routes validate Origin/Referer.
 - **Rate Limiting**: Admin API routes are rate-limited to prevent abuse.
-- **Dynamic Keys**: The key system (`Ctrl+Alt+K` / 5s 2-finger touch) is protected by a master key stored in the `master_keys` table (hashed with bcrypt). It will automatically bypass if dynamic keys already exist.
+- **Dynamic Keys**: The key system (`Ctrl+Alt+K` / 5s 2-finger touch) is protected by a master key stored in the `master_keys` table (hashed with bcrypt).
 - **Data Validation**: All admin forms validate input on the client and server (where applicable).
 - **Privileged Operations**: The service role client (`service.ts`) bypasses RLS and is used only in admin API routes after verifying the user is an admin.
 

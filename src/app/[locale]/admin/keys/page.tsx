@@ -29,7 +29,6 @@ export default function AdminKeys() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingMaster, setCheckingMaster] = useState(true);
   const [masterRequired, setMasterRequired] = useState(false);
-  const [masterDisabled, setMasterDisabled] = useState(false);
 
   // 🔐 Modal de verificación para revelar key
   const [revealTarget, setRevealTarget] = useState<any | null>(null);
@@ -41,11 +40,7 @@ export default function AdminKeys() {
     fetch("/api/admin/check-master-password")
       .then((res) => res.json())
       .then((data) => {
-        if (data.disabled) {
-          setMasterDisabled(true);
-          setMasterRequired(true);
-          setAuthenticated(false);
-        } else if (data.required) {
+        if (data.required) {
           setMasterRequired(true);
           setAuthenticated(false);
         } else {
@@ -167,13 +162,6 @@ export default function AdminKeys() {
           <h2 className="text-xl font-bold text-text-primary text-center">{t("masterPasswordTitle")}</h2>
           <p className="text-text-secondary text-sm text-center">{t("masterPasswordMessage")}</p>
           
-          {masterDisabled ? (
-            <div className="bg-error/10 border border-error/20 rounded-xl p-4 text-center">
-              <p className="text-error font-semibold text-sm">Acceso por clave maestra deshabilitado</p>
-              <p className="text-text-secondary text-xs mt-2">Ya existen claves dinámicas activas. Si has perdido el acceso, deberás gestionar las claves directamente en la Base de Datos mediante SQL.</p>
-            </div>
-          ) : (
-            <>
               <div className="relative">
             <input
               type={showMasterPw ? "text" : "password"}
@@ -198,8 +186,6 @@ export default function AdminKeys() {
           >
             {t("verify")}
           </button>
-            </>
-          )}
         </div>
       </div>
     );

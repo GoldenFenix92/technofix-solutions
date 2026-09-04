@@ -826,10 +826,9 @@ La función `verifyAdminAccess(request)` se ejecuta en todos los endpoints `/api
 2. **Ocultación y Gestos**: `/admin/keys` solo es accesible vía `Ctrl + Alt + K` (escritorio) o **Pulsación larga de 5s con 2 dedos** sobre el título/logo del panel (móviles/tabletas).
 3. **Contraseña Maestra y Base de Datos**:
    - La contraseña maestra ya no se gestiona mediante variables de entorno, sino a través de la tabla `master_keys` usando encriptación `pgcrypto`.
-   - El uso de la contraseña maestra en `/admin/keys` se deshabilita **dinámicamente** si ya existen llaves dinámicas activas en la base de datos (seguridad fail-safe), aplicable a cualquier entorno (Debug o Producción).
    - En **Debug**, el script de reseteo (`reset-debug-db.cjs`) inserta automáticamente la clave maestra de prueba: `TechnoFixDebug2026!`.
    - En **Producción**, la clave maestra debe insertarse inicialmente de forma segura ejecutando la función RPC `set_master_key('TuClaveFuerte')`.
-4. **Revelado Seguro**: mostrar `key_value` requiere re-autenticación con master password (solo posible si no hay llaves dinámicas que bloqueen el acceso, de lo contrario se oculta).
+4. **Revelado Seguro**: mostrar `key_value` requiere re-autenticación con master password.
 5. **SQL Restringido**: solo SELECT, sin esquemas sensibles, sin multi-statement.
 6. **Timing-Safe**: ahora utiliza hash seguro con `crypt()` y `gen_salt('bf')` (bcrypt) directamente en PostgreSQL en lugar de comparación en Node.js.
 
