@@ -129,7 +129,6 @@ Edita `.env.local` con las credenciales de **tu** proyecto Supabase:
 | `STRIPE_SECRET_KEY` | Clave secreta de Stripe (⚠️ mantener secreta) |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Clave publicable de Stripe |
 | `STRIPE_WEBHOOK_SECRET` | Secreto del webhook de Stripe |
-| `MASTER_ADMIN_PASSWORD` | Opcional — contraseña maestra para panel admin |
 | `NEXT_PUBLIC_SITE_URL` | URL del sitio (para sitemap/robots, default: `http://localhost:3000`) |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Opcional — ID de Google Analytics 4 |
 

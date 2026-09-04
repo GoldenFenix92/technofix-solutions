@@ -19,6 +19,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ required: true, disabled: true });
   }
 
-  const isRequired = !!process.env.MASTER_ADMIN_PASSWORD;
+  const { count: masterCount, error: masterError } = await serviceClient
+    .from("master_keys")
+    .select("*", { count: "exact", head: true });
+
+  const isRequired = masterCount !== null && masterCount > 0 && !masterError;
+
   return NextResponse.json({ required: isRequired, disabled: false });
 }

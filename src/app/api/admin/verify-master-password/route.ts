@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminAccess } from "@/lib/api-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { timingSafeEqual } from "crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export async function POST(request: NextRequest) {
@@ -31,28 +30,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Deshabilitado: Ya existen claves generadas" }, { status: 403 });
   }
 
-  const masterPassword = process.env.MASTER_ADMIN_PASSWORD;
-
-  // Fail-closed: si no está configurada, denegar acceso
-  if (!masterPassword) {
-    console.warn("[verify-master-password] MASTER_ADMIN_PASSWORD no configurada — denegando acceso");
-    return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
-  }
-
   const { password } = await request.json();
 
   if (typeof password !== "string") {
     return NextResponse.json({ valid: false }, { status: 403 });
   }
 
-  // Comparación en tiempo constante para evitar timing attacks
-  const valid =
-    password.length === masterPassword.length &&
-    timingSafeEqual(Buffer.from(password), Buffer.from(masterPassword));
+  // Llamada al RPC seguro para validar la contraseña maestra
+  const { data: isValid, error: rpcError } = await serviceClient.rpc("verify_master_key", {
+    plain_password: password
+  });
 
-  if (valid) {
-    return NextResponse.json({ valid: true });
+  if (rpcError) {
+    console.error("[verify-master-password] Error en RPC verify_master_key:", rpcError);
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 
-  return NextResponse.json({ valid: false }, { status: 403 });
+  // Fail-closed: si no está configurada o es inválida, denegar acceso
+  if (!isValid) {
+    return NextResponse.json({ valid: false }, { status: 403 });
+  }
+
+  return NextResponse.json({ valid: true });
 }

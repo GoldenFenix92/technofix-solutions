@@ -491,6 +491,63 @@ CREATE POLICY "Admin gestiona claves" ON public.admin_keys
   );
 
 -- ============================================================
+-- 16B. CLAVE MAESTRA (Encription con pgcrypto)
+-- ============================================================
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE IF NOT EXISTS public.master_keys (
+  id SERIAL PRIMARY KEY,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.master_keys ENABLE ROW LEVEL SECURITY;
+
+-- Solo accesible via service_role o RPC (no se expone al cliente)
+CREATE POLICY "Solo server para master_keys" ON public.master_keys
+  FOR ALL USING (false);
+
+-- ============================================================
+-- FUNCIÓN: verify_master_key (Validación segura de clave maestra)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.verify_master_key(plain_password text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $$
+DECLARE
+  v_hash text;
+BEGIN
+  -- Obtenemos el último hash válido insertado
+  SELECT password_hash INTO v_hash FROM public.master_keys ORDER BY id DESC LIMIT 1;
+  
+  IF v_hash IS NULL THEN
+    RETURN false;
+  END IF;
+
+  -- Comparamos la contraseña en texto plano contra el hash de bcrypt
+  RETURN v_hash = crypt(plain_password, v_hash);
+END;
+$$;
+
+-- ============================================================
+-- FUNCIÓN: set_master_key (Establece la clave maestra de forma segura)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.set_master_key(plain_password text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $$
+BEGIN
+  -- Insertamos la nueva contraseña encriptada usando bcrypt (gen_salt('bf'))
+  INSERT INTO public.master_keys (password_hash)
+  VALUES (crypt(plain_password, gen_salt('bf')));
+END;
+$$;
+
+-- ============================================================
 -- 17. RATE LIMITING (para protección de API)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.rate_limits (
@@ -681,3 +738,4 @@ BEGIN
   RETURN result;
 END;
 $$;
+
