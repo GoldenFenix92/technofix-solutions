@@ -169,8 +169,8 @@ export default function AdminKeys() {
           
           {masterDisabled ? (
             <div className="bg-error/10 border border-error/20 rounded-xl p-4 text-center">
-              <p className="text-error font-semibold text-sm">Generación de claves deshabilitada en Producción</p>
-              <p className="text-text-secondary text-xs mt-2">En este entorno, las claves dinámicas deben generarse directamente en la Base de Datos mediante consultas SQL.</p>
+              <p className="text-error font-semibold text-sm">Acceso por clave maestra deshabilitado</p>
+              <p className="text-text-secondary text-xs mt-2">Ya existen claves dinámicas activas. Si has perdido el acceso, deberás gestionar las claves directamente en la Base de Datos mediante SQL.</p>
             </div>
           ) : (
             <>

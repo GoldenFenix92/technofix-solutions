@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminAccess } from "@/lib/api-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { timingSafeEqual } from "crypto";
+import { createServiceClient } from "@/lib/supabase/service";
 
 export async function POST(request: NextRequest) {
   const authError = await verifyAdminAccess(request);
@@ -17,10 +18,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Demasiados intentos" }, { status: 429 });
   }
 
-  const isProduction = process.env.NODE_ENV === "production";
-  if (isProduction) {
-    console.warn("[verify-master-password] Uso de clave maestra deshabilitado en Producción.");
-    return NextResponse.json({ error: "Deshabilitado en este entorno" }, { status: 403 });
+  const serviceClient = createServiceClient();
+  const { count, error: countError } = await serviceClient
+    .from("admin_keys")
+    .select("*", { count: "exact", head: true })
+    .eq("is_active", true);
+
+  const hasActiveKeys = count !== null && count > 0 && !countError;
+
+  if (hasActiveKeys) {
+    console.warn("[verify-master-password] Uso de clave maestra deshabilitado porque ya existen claves dinámicas activas.");
+    return NextResponse.json({ error: "Deshabilitado: Ya existen claves generadas" }, { status: 403 });
   }
 
   const masterPassword = process.env.MASTER_ADMIN_PASSWORD;
