@@ -1,7 +1,7 @@
 "use client";
 
 import { Link, usePathname, useRouter } from "@/i18n/routing";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import {
   Package, Ticket, ShoppingBag, Users, BarChart3, Sun, Moon, Globe, User, LogOut, Store, Calendar, DollarSign, Bell, Menu, X,
   HardDrive,
@@ -40,6 +40,37 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const displayName = fullName || (locale === "es" ? tCommon("usuario") : tCommon("user"));
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const tapCountRef = useRef<number>(0);
+  const tapTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleTouchStartSecret = () => {
+    longPressTimerRef.current = setTimeout(() => {
+      router.push("/admin/keys");
+    }, 1500);
+  };
+
+  const handleTouchEndSecret = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleMultiTapSecret = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      router.push("/admin/keys");
+    } else {
+      tapTimerRef.current = setTimeout(() => {
+        tapCountRef.current = 0;
+      }, 500);
+    }
+  };
 
   const handleLanguageToggle = () => {
     const nextLocale = locale === "es" ? "en" : "es";
@@ -90,13 +121,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           "lg:flex lg:relative bg-bg-secondary border-r border-border-subtle flex-col w-64"
         }
       >
-        <div className="p-6 pb-2">
+        <div
+          className="p-6 pb-2 select-none"
+          onTouchStart={handleTouchStartSecret}
+          onTouchEnd={handleTouchEndSecret}
+          onTouchCancel={handleTouchEndSecret}
+          onClick={handleMultiTapSecret}
+        >
           <Link href="/admin" className="flex justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt="TechnoFix Admin"
-              className="h-10 w-auto"
+              className="h-10 w-auto pointer-events-none"
             />
           </Link>
         </div>
@@ -188,7 +225,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           >
             {sidebarOpen ? <X size={22} className="text-text-primary" /> : <Menu size={22} className="text-text-primary" />}
           </button>
-          <h1 className="text-lg font-bold font-mono text-text-primary">{tCommon("adminHeading")}</h1>
+          <h1
+            className="text-lg font-bold font-mono text-text-primary select-none cursor-pointer"
+            onTouchStart={handleTouchStartSecret}
+            onTouchEnd={handleTouchEndSecret}
+            onTouchCancel={handleTouchEndSecret}
+            onClick={handleMultiTapSecret}
+          >
+            {tCommon("adminHeading")}
+          </h1>
           <div className="w-8" />
         </div>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-bg-primary overflow-y-auto">
