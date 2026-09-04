@@ -29,6 +29,7 @@ export default function AdminKeys() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingMaster, setCheckingMaster] = useState(true);
   const [masterRequired, setMasterRequired] = useState(false);
+  const [masterConfigured, setMasterConfigured] = useState(true);
 
   // 🔐 Modal de verificación para revelar key
   const [revealTarget, setRevealTarget] = useState<any | null>(null);
@@ -40,7 +41,11 @@ export default function AdminKeys() {
     fetch("/api/admin/check-master-password")
       .then((res) => res.json())
       .then((data) => {
-        if (data.required) {
+        if (!data.configured) {
+          setMasterConfigured(false);
+          setMasterRequired(true);
+          setAuthenticated(false);
+        } else if (data.required) {
           setMasterRequired(true);
           setAuthenticated(false);
         } else {
@@ -162,30 +167,39 @@ export default function AdminKeys() {
           <h2 className="text-xl font-bold text-text-primary text-center">{t("masterPasswordTitle")}</h2>
           <p className="text-text-secondary text-sm text-center">{t("masterPasswordMessage")}</p>
           
+          {!masterConfigured ? (
+            <div className="bg-error/10 border border-error/20 rounded-xl p-4 text-center">
+              <p className="text-error font-semibold text-sm">Clave Maestra No Configurada</p>
+              <p className="text-text-secondary text-xs mt-2">No existe ninguna clave maestra en la Base de Datos. Por razones de seguridad, debes configurar una mediante SQL antes de poder generar llaves de acceso dinámicas.</p>
+            </div>
+          ) : (
+            <>
               <div className="relative">
-            <input
-              type={showMasterPw ? "text" : "password"}
-              value={masterPassword}
-              onChange={(e) => setMasterPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 pr-10 text-text-primary outline-none focus:border-accent-mint"
-              onKeyDown={(e) => e.key === 'Enter' && verifyMasterPassword()}
-            />
-            <button
-              type="button"
-              onClick={() => setShowMasterPw(!showMasterPw)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-              tabIndex={-1}
-            >
-              {showMasterPw ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-          <button
-            onClick={verifyMasterPassword}
-            className="w-full py-3 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-neon-mint transition-all"
-          >
-            {t("verify")}
-          </button>
+                <input
+                  type={showMasterPw ? "text" : "password"}
+                  value={masterPassword}
+                  onChange={(e) => setMasterPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-bg-primary border border-border-subtle rounded-xl px-4 py-3 pr-10 text-text-primary outline-none focus:border-accent-mint"
+                  onKeyDown={(e) => e.key === 'Enter' && verifyMasterPassword()}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowMasterPw(!showMasterPw)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                  tabIndex={-1}
+                >
+                  {showMasterPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              <button
+                onClick={verifyMasterPassword}
+                className="w-full py-3 bg-accent-mint text-bg-primary font-bold rounded-xl hover:shadow-neon-mint transition-all"
+              >
+                {t("verify")}
+              </button>
+            </>
+          )}
         </div>
       </div>
     );

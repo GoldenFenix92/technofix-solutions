@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     .from("master_keys")
     .select("*", { count: "exact", head: true });
 
-  const isRequired = masterCount !== null && masterCount > 0 && !masterError;
+  const isConfigured = masterCount !== null && masterCount > 0 && !masterError;
 
-  return NextResponse.json({ required: isRequired, disabled: false });
+  return NextResponse.json({ required: true, configured: isConfigured });
 }
