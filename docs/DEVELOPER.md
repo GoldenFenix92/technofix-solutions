@@ -823,7 +823,7 @@ La función `verifyAdminAccess(request)` se ejecuta en todos los endpoints `/api
 ### 5. Protección del Panel de Base de Datos
 
 1. **Llaves Dinámicas Estrictas**: el acceso a `/admin/bd` **siempre** requiere una llave dinámica válida (UUID). Si no hay llaves generadas, el acceso se bloquea completamente por seguridad.
-2. **Ocultación y Gestos**: `/admin/keys` solo es accesible vía `Ctrl + Alt + K` (escritorio) o **Long-press/Triple-tap** sobre el título/logo del panel (móviles/tabletas).
+2. **Ocultación y Gestos**: `/admin/keys` solo es accesible vía `Ctrl + Alt + K` (escritorio) o **Pulsación larga de 5s con 2 dedos** sobre el título/logo del panel (móviles/tabletas).
 3. **Contraseña Maestra y Entornos**:
    - En entornos **Debug** (`NODE_ENV !== 'production'`), se permite el uso de `MASTER_ADMIN_PASSWORD` para desbloquear la generación de llaves en `/admin/keys`.
    - En **Producción** (`NODE_ENV === 'production'`), la validación por clave maestra se deshabilita y las llaves dinámicas deben ser insertadas directamente en la base de datos vía consultas SQL.

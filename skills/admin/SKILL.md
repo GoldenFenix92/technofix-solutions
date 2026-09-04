@@ -15,7 +15,7 @@ It provides tools for managing products, bundles, services, orders, coupons, use
   1. Validates the user's session and role (must be `admin`).
   2. Checks Origin/Referer for CSRF protection.
   3. Enforces rate limiting (fail-closed in production, best-effort in development).
-- Dynamic key system: `Ctrl+Alt+K` (desktop keyboard) or Long-press 1.5s / Triple-tap on Admin Logo/Title (mobile/tablet touch) reveals `/admin/keys` for temporary access (optional MFA via `MASTER_ADMIN_PASSWORD`).
+- Dynamic key system: `Ctrl+Alt+K` (desktop keyboard) or 2-finger Long-press for 5s on Admin Logo/Title (mobile/tablet touch) reveals `/admin/keys` for temporary access (optional MFA via `MASTER_ADMIN_PASSWORD`).
 
 ## Key Sections
 1. **Dashboard** (`/admin`): Overview of key metrics (sales, orders, appointments).

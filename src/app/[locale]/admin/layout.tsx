@@ -42,33 +42,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const tapCountRef = useRef<number>(0);
-  const tapTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleTouchStartSecret = () => {
-    longPressTimerRef.current = setTimeout(() => {
-      router.push("/admin/keys");
-    }, 1500);
+  const handleTouchStartSecret = (e: React.TouchEvent) => {
+    if (e.touches.length >= 2) {
+      longPressTimerRef.current = setTimeout(() => {
+        router.push("/admin/keys");
+      }, 5000);
+    }
   };
 
   const handleTouchEndSecret = () => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
-    }
-  };
-
-  const handleMultiTapSecret = () => {
-    tapCountRef.current += 1;
-    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
-
-    if (tapCountRef.current >= 3) {
-      tapCountRef.current = 0;
-      router.push("/admin/keys");
-    } else {
-      tapTimerRef.current = setTimeout(() => {
-        tapCountRef.current = 0;
-      }, 500);
     }
   };
 
@@ -126,7 +112,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           onTouchStart={handleTouchStartSecret}
           onTouchEnd={handleTouchEndSecret}
           onTouchCancel={handleTouchEndSecret}
-          onClick={handleMultiTapSecret}
         >
           <Link href="/admin" className="flex justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -230,7 +215,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             onTouchStart={handleTouchStartSecret}
             onTouchEnd={handleTouchEndSecret}
             onTouchCancel={handleTouchEndSecret}
-            onClick={handleMultiTapSecret}
           >
             {tCommon("adminHeading")}
           </h1>
