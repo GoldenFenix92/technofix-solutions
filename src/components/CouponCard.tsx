@@ -120,7 +120,7 @@ export default function CouponCard({ coupon, user }: { coupon: Coupon; user?: an
           <div className="text-xs font-semibold flex items-center justify-between">
             <span className="text-text-secondary">{t("globalAvailability")}</span>
             <span className={getGlobalUsesColor(coupon.usage_limit, coupon.used_count)}>
-              {t("remaining", { count: remainingGlobal })}
+              {t("remaining", { count: remainingGlobal ?? 0 })}
             </span>
           </div>
         )}
