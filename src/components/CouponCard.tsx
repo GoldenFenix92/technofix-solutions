@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Copy, Check, Clock, UserCheck } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 interface Coupon {
   id: number;
@@ -21,6 +22,8 @@ interface Coupon {
 
 export default function CouponCard({ coupon, user }: { coupon: Coupon; user?: any }) {
   const t = useTranslations("coupon");
+  const { role } = useAuth();
+  const isAdmin = role === "admin";
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(new Date());
 
@@ -79,7 +82,11 @@ export default function CouponCard({ coupon, user }: { coupon: Coupon; user?: an
     return "text-accent-mint font-bold font-mono";
   };
 
-  const remainingGlobal = coupon.usage_limit !== null ? Math.max(0, coupon.usage_limit - coupon.used_count) : 0;
+  const remainingGlobal = coupon.usage_limit !== null ? Math.max(0, coupon.usage_limit - coupon.used_count) : null;
+  const isGlobalLimitReached = remainingGlobal !== null && remainingGlobal <= 0;
+  const isPersonalLimitReached = coupon.max_uses_per_user !== null && (coupon.personal_uses || 0) >= coupon.max_uses_per_user;
+  
+  const isDisabled = !isAdmin && (isExpired || isUpcoming || isGlobalLimitReached || isPersonalLimitReached);
 
   return (
     <div className="bg-bg-secondary/60 backdrop-blur-md border border-border-subtle rounded-2xl p-6 hover:border-accent-cyan hover:shadow-[0_0_15px_var(--accent-cyan)] transition-all duration-300 flex flex-col gap-4">
@@ -155,9 +162,9 @@ export default function CouponCard({ coupon, user }: { coupon: Coupon; user?: an
       {/* Botón copiar */}
       <button
         onClick={handleCopy}
-        disabled={isExpired || isUpcoming || (remainingGlobal !== null && remainingGlobal <= 0)}
+        disabled={isDisabled}
         className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl transition-all text-xs uppercase font-bold tracking-wider mt-2 cursor-pointer ${
-          isExpired || isUpcoming || (remainingGlobal !== null && remainingGlobal <= 0)
+          isDisabled
             ? "bg-bg-primary border border-border-subtle text-text-secondary/50 cursor-not-allowed"
             : "bg-accent-cyan/10 text-accent-cyan hover:bg-accent-cyan hover:text-bg-primary hover:shadow-[0_0_10px_var(--accent-cyan)]"
         }`}
