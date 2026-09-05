@@ -191,15 +191,12 @@ export const useCartStore = create<CartState>()(
       },
 
       getTotal: () => {
-        const { items, discount, discountType } = get();
+        const { items, discount } = get();
         const subtotal = items.reduce(
           (sum, item) => sum + item.price * item.quantity,
           0
         );
-        if (discountType === 'percentage') {
-          return subtotal - (subtotal * discount / 100);
-        }
-        return subtotal - discount;
+        return Math.max(0, subtotal - discount);
       },
 
       getTotalItems: () => {
