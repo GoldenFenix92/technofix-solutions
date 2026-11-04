@@ -5,7 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useTheme } from "@/context/ThemeContext";
 import { Link } from "@/i18n/routing";
 import Image from "next/image";
-import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Truck, RefreshCw, Star, Tag, X, ChevronLeft, ChevronRight } from "lucide-react";
 import AddToCartSection from "@/components/AddToCartSection";
 import { formatPrice } from "@/lib/formatPrice";
 
@@ -27,6 +27,7 @@ interface Product {
   original_price?: number | null;
   stock: number;
   image_url?: string | null;
+  images?: string[] | null;
   categories?: { name_es: string; name_en: string } | null;
   product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }> | null;
   has_variations: boolean;
@@ -54,6 +55,7 @@ export default function ServiceDetailClient({
   const resolvedBackHref = backHref || (product.item_type === "product" ? "/productos" : "/servicios");
 
   const [selectedVariation, setSelectedVariation] = useState<Variation | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const currentPrice = selectedVariation !== null ? selectedVariation.price_modifier : product.price;
 
@@ -90,13 +92,25 @@ export default function ServiceDetailClient({
 
   const categoryName = categoriesList.join(", ") || t("category");
 
-  const imageSrc =
-    !product.image_url ||
-    product.image_url === "/images/placeholder-product.webp"
-      ? theme === "dark"
-        ? "/images/placeholder-product-dark.webp"
-        : "/images/placeholder-product-light.webp"
-      : product.image_url;
+  const placeholderUrl =
+    theme === "dark"
+      ? "/images/placeholder-product-dark.webp"
+      : "/images/placeholder-product-light.webp";
+
+  const rawGallery = Array.isArray(product.images)
+    ? product.images.filter((url): url is string => typeof url === "string" && url.trim().length > 0)
+    : [];
+
+  const galleryImages =
+    rawGallery.length > 0
+      ? rawGallery
+      : product.image_url && product.image_url !== "/images/placeholder-product.webp"
+      ? [product.image_url]
+      : [placeholderUrl];
+
+  const hasMultipleImages = galleryImages.length > 1;
+  const safeIndex = currentImageIndex >= galleryImages.length ? 0 : currentImageIndex;
+  const imageSrc = galleryImages[safeIndex] || placeholderUrl;
 
   return (
     <div className="min-h-screen bg-bg-primary py-12 px-4 sm:px-6 lg:px-8">
@@ -130,16 +144,16 @@ export default function ServiceDetailClient({
             <X size={20} />
           </Link>
 
-          {/* Image */}
+          {/* Image Reel */}
           <div className="flex flex-col gap-4">
-            <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
+            <div className="group relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
+                key={imageSrc}
                 src={imageSrc}
                 alt={locale === "en" ? product.name_en || product.name_es : product.name_es}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className=""
-                style={{ objectFit: 'cover' }}
+                style={{ objectFit: "cover" }}
                 priority
               />
               {hasDiscount && (
@@ -147,7 +161,55 @@ export default function ServiceDetailClient({
                   -{discountPercent}% {t("discount")}
                 </span>
               )}
+              {hasMultipleImages && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentImageIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length)}
+                    aria-label={locale === "en" ? "Previous image" : "Imagen anterior"}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-bg-primary/80 hover:bg-accent-mint text-text-primary hover:text-bg-primary border border-border-subtle hover:border-accent-mint shadow-md opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentImageIndex((prev) => (prev + 1) % galleryImages.length)}
+                    aria-label={locale === "en" ? "Next image" : "Siguiente imagen"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-bg-primary/80 hover:bg-accent-mint text-text-primary hover:text-bg-primary border border-border-subtle hover:border-accent-mint shadow-md opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                  <span className="absolute bottom-3 right-3 z-20 px-2.5 py-1 text-xs font-mono font-bold bg-black/65 text-white rounded-full">
+                    {safeIndex + 1}/{galleryImages.length}
+                  </span>
+                </>
+              )}
             </div>
+
+            {hasMultipleImages && (
+              <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-thin">
+                {galleryImages.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setCurrentImageIndex(idx)}
+                    className={`relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                      idx === safeIndex
+                        ? "border-accent-mint shadow-[0_0_10px_var(--accent-mint-glow)] scale-105"
+                        : "border-border-subtle opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={imgUrl}
+                      alt={`Thumbnail ${idx + 1}`}
+                      fill
+                      sizes="64px"
+                      style={{ objectFit: "cover" }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Info */}

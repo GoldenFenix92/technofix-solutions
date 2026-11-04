@@ -43,6 +43,10 @@ export async function POST(request: NextRequest) {
     const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
     productData.category_id = fallbackCategoryId;
     productData.item_type = productData.item_type === "product" ? "product" : "service";
+    if (Array.isArray(productData.images)) {
+      productData.images = productData.images.filter(Boolean);
+      productData.image_url = productData.images[0] || productData.image_url || null;
+    }
 
     const { data, error } = await supabase.from("products").insert(productData).select().single();
     if (error) return apiError(error, "AdminProducts POST", 500, "admin.errors.internalServerError");
@@ -80,6 +84,10 @@ export async function PUT(request: NextRequest) {
     if (category_ids !== undefined) {
       const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
       productData.category_id = fallbackCategoryId;
+    }
+    if (Array.isArray(productData.images)) {
+      productData.images = productData.images.filter(Boolean);
+      productData.image_url = productData.images[0] || productData.image_url || null;
     }
 
     const { data, error } = await supabase

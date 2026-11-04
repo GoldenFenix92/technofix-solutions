@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
-import ImageUpload from "@/components/admin/ImageUpload";
+import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
 import SlugField from "@/components/admin/SlugField";
@@ -32,6 +32,7 @@ interface Product {
   original_price?: number;
   stock: number;
   image_url?: string;
+  images?: string[];
   category_id?: number;
   categories?: { name_es: string; name_en: string } | null;
   product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }>;
@@ -64,6 +65,7 @@ const emptyProduct = {
   original_price: 0,
   stock: 1,
   image_url: "",
+  images: [] as string[],
   category_ids: [] as number[],
   has_variations: false,
   variations: [] as Variation[],
@@ -124,6 +126,9 @@ export default function AdminProductosLocales() {
       slug = form.name_es.toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
     }
 
+    const cleanedImages = (form.images || []).filter(Boolean);
+    const primaryImage = cleanedImages[0] || form.image_url || null;
+
     const payload = {
       ...form,
       slug,
@@ -132,7 +137,8 @@ export default function AdminProductosLocales() {
       original_price: form.original_price ? Number(form.original_price) : undefined,
       stock: Number(form.stock),
       category_ids: form.category_ids,
-      image_url: form.image_url || null,
+      image_url: primaryImage,
+      images: cleanedImages,
       ...(editingProduct ? { id: editingProduct.id } : {}),
     };
 
@@ -172,6 +178,11 @@ export default function AdminProductosLocales() {
 
   const openForm = (product?: Product) => {
     if (product) {
+      const existingImages = Array.isArray(product.images) && product.images.length > 0
+        ? product.images.filter(Boolean)
+        : product.image_url
+        ? [product.image_url]
+        : [];
       setEditingProduct(product);
       setForm({
         name_es: product.name_es,
@@ -182,7 +193,8 @@ export default function AdminProductosLocales() {
         price: product.price,
         original_price: product.original_price || 0,
         stock: product.stock,
-        image_url: product.image_url || "",
+        image_url: existingImages[0] || product.image_url || "",
+        images: existingImages,
         category_ids: product.product_categories?.map((pc) => pc.category_id) ?? (product.category_id ? [product.category_id] : []),
         has_variations: product.has_variations ?? false,
         variations: product.variations ?? [],
@@ -239,8 +251,12 @@ export default function AdminProductosLocales() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageUploaded = (url: string) => {
-    setForm((prev) => ({ ...prev, image_url: url }));
+  const handleImagesChanged = (newImages: string[]) => {
+    setForm((prev) => ({
+      ...prev,
+      images: newImages,
+      image_url: newImages[0] || "",
+    }));
   };
 
   const handleCreateCategory = async () => {
@@ -338,52 +354,66 @@ export default function AdminProductosLocales() {
                   <td colSpan={7} className="p-8 text-center text-text-secondary">{t("noResults")}</td>
                 </tr>
               ) : (
-                filteredProducts.map((product) => (
-                  <tr key={product.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
-                    <td className="p-3">
-                      <img
-                        src={
-                          !product.image_url || product.image_url === "/images/placeholder-product.webp"
-                            ? theme === "dark" ? "/images/placeholder-product-dark.webp" : "/images/placeholder-product-light.webp"
-                            : product.image_url
-                        }
-                        alt={product.name_es}
-                        className="w-10 h-10 object-cover rounded-lg border border-border-subtle bg-bg-primary"
-                      />
-                    </td>
-                    <td className="p-3">
-                      <div className="font-semibold text-text-primary">{product.name_es}</div>
-                      <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
-                    </td>
-                    <td className="p-3 text-text-secondary font-medium hidden md:table-cell">
-                      <div className="flex flex-wrap gap-1 max-w-[150px]">
-                        {product.product_categories && product.product_categories.length > 0 ? (
-                          product.product_categories.map((pc) => (
-                            <span key={pc.category_id} className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-bg-primary border border-border-subtle rounded-md text-text-secondary">
-                              {pc.categories?.name_es}
+                filteredProducts.map((product) => {
+                  const galleryCount = Array.isArray(product.images) ? product.images.filter(Boolean).length : 0;
+                  const thumbUrl =
+                    (Array.isArray(product.images) && product.images[0]) ||
+                    (product.image_url && product.image_url !== "/images/placeholder-product.webp"
+                      ? product.image_url
+                      : theme === "dark"
+                      ? "/images/placeholder-product-dark.webp"
+                      : "/images/placeholder-product-light.webp");
+                  return (
+                    <tr key={product.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
+                      <td className="p-3">
+                        <div className="relative w-10 h-10">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={thumbUrl}
+                            alt={product.name_es}
+                            className="w-10 h-10 object-cover rounded-lg border border-border-subtle bg-bg-primary"
+                          />
+                          {galleryCount > 1 && (
+                            <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.2 bg-accent-cyan text-white text-[9px] font-mono font-bold rounded-full shadow">
+                              {galleryCount}
                             </span>
-                          ))
-                        ) : (
-                          <span>{product.categories?.name_es || "—"}</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="p-3 text-text-primary font-bold">{formatPrice(product.price)}</td>
-                    <td className="p-3 text-text-primary font-semibold hidden sm:table-cell">{product.stock} u.</td>
-                    <td className="p-3"><StatusBadge active={product.active} /></td>
-                    <td className="p-3">
-                      <div className="flex gap-2">
-                        <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
-                          <Edit size={16} className="text-accent-cyan" />
-                        </button>
-                        <ProductExportCard product={product} />
-                        <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
-                          <Trash2 size={16} className="text-error" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-3">
+                        <div className="font-semibold text-text-primary">{product.name_es}</div>
+                        <div className="text-xs text-text-secondary font-mono">{product.slug}</div>
+                      </td>
+                      <td className="p-3 text-text-secondary font-medium hidden md:table-cell">
+                        <div className="flex flex-wrap gap-1 max-w-[150px]">
+                          {product.product_categories && product.product_categories.length > 0 ? (
+                            product.product_categories.map((pc) => (
+                              <span key={pc.category_id} className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-bg-primary border border-border-subtle rounded-md text-text-secondary">
+                                {pc.categories?.name_es}
+                              </span>
+                            ))
+                          ) : (
+                            <span>{product.categories?.name_es || "—"}</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-3 text-text-primary font-bold">{formatPrice(product.price)}</td>
+                      <td className="p-3 text-text-primary font-semibold hidden sm:table-cell">{product.stock} u.</td>
+                      <td className="p-3"><StatusBadge active={product.active} /></td>
+                      <td className="p-3">
+                        <div className="flex gap-2">
+                          <button onClick={() => openForm(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                            <Edit size={16} className="text-accent-cyan" />
+                          </button>
+                          <ProductExportCard product={product} />
+                          <button onClick={() => setDeleteTarget(product)} className="p-1.5 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                            <Trash2 size={16} className="text-error" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -525,7 +555,11 @@ export default function AdminProductosLocales() {
             </div>
           )}
 
-          <ImageUpload label={t("imageField")} value={form.image_url || ""} onChange={handleImageUploaded} />
+          <MultiImageUpload
+            label={t("imageField")}
+            images={form.images}
+            onChange={handleImagesChanged}
+          />
 
           <div className="border border-border-subtle rounded-xl p-4 bg-bg-primary/30 space-y-4">
             <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
@@ -582,4 +616,3 @@ export default function AdminProductosLocales() {
     </div>
   );
 }
-
