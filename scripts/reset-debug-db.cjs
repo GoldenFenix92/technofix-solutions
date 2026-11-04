@@ -372,7 +372,11 @@ async function insertProducts(catMap) {
     // --- PRODUCTOS PROPIOS DE TECHNOFIX (item_type: 'product') ---
     {
       slug: 'ssd-nvme-kingston-1tb-tf',
-      images: ['/images/placeholder-product-dark.webp', '/images/placeholder-product-light.webp'],
+      images: [
+        '/images/placeholder-product-dark.webp',
+        '/images/placeholder-product-light.webp',
+        '/Fondo TechnoFix.png',
+      ],
       image_url: '/images/placeholder-product-dark.webp',
       name_es: 'SSD NVMe Kingston NV2 1TB PCIe 4.0',
       name_en: 'Kingston NV2 1TB PCIe 4.0 NVMe SSD',
@@ -390,8 +394,12 @@ async function insertProducts(catMap) {
     },
     {
       slug: 'kit-memoria-ram-ddr4-16gb-tf',
-      images: ['/images/placeholder-product-dark.webp', '/images/placeholder-product-light.webp'],
-      image_url: '/images/placeholder-product-dark.webp',
+      images: [
+        '/images/placeholder-product-light.webp',
+        '/images/placeholder-product-dark.webp',
+        '/Fondo TechnoFix Portrait.png',
+      ],
+      image_url: '/images/placeholder-product-light.webp',
       name_es: 'Memoria RAM DDR4 16GB (2x8GB) 3200MHz Fury Beast',
       name_en: 'DDR4 16GB (2x8GB) 3200MHz Fury Beast RAM Kit',
       description_es: 'Kit de memoria RAM DDR4 de alto rendimiento con disipador térmico, vendido directamente desde inventario TechnoFix.',
