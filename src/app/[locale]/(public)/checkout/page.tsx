@@ -240,6 +240,15 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
 
+    const minPct = paymentSettings?.min_percentage || 50;
+    const rawMinDeposit = Math.round(total * (minPct / 100) * 100) / 100;
+    const effectiveStripeAmount =
+      paymentMethod === "stripe" && total > 0
+        ? stripePaymentOption === "minimum" && rawMinDeposit >= 10
+          ? rawMinDeposit
+          : total
+        : undefined;
+
     const orderData = {
       items: items.map((item) => ({
         product_id: item.product_id,
@@ -265,15 +274,17 @@ export default function CheckoutPage() {
       appointment_date: appointmentDate,
       appointment_time: appointmentTime,
       payment_method: paymentMethod,
-      stripe_amount: paymentMethod === "stripe"
-        ? stripePaymentOption === "minimum"
-          ? Math.round(total * ((paymentSettings?.min_percentage || 50) / 100) * 100) / 100
-          : total
-        : undefined,
+      stripe_amount: effectiveStripeAmount,
       locale,
     };
 
-    if (paymentMethod === "stripe") {
+    if (paymentMethod === "stripe" && total > 0) {
+      if ((effectiveStripeAmount ?? total) < 10) {
+        addToast("El monto mínimo para cobro con tarjeta en Stripe es de $10.00 MXN.", "warning");
+        setSubmitting(false);
+        return;
+      }
+
       const res = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -671,32 +682,40 @@ Gracias por tu compra. TechnoFix Solutions.
                       <p className="text-text-secondary text-xs leading-relaxed">
                         {t("stripeInfo")}
                       </p>
-                      <div className="flex gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setStripePaymentOption("full")}
-                          className={`flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer text-center ${
-                            stripePaymentOption === "full"
-                              ? "border-purple-400 bg-purple-500/10 shadow-[0_0_10px_var(--accent-mint-glow)]"
-                              : "border-purple-500/20 hover:border-purple-400/50"
-                          }`}
-                        >
-                          <p className="font-bold text-text-primary text-xs uppercase tracking-wide">Pago completo</p>
-                          <p className="text-purple-400 font-mono font-bold text-sm mt-1">{formatPrice(total)}</p>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setStripePaymentOption("minimum")}
-                          className={`flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer text-center ${
-                            stripePaymentOption === "minimum"
-                              ? "border-purple-400 bg-purple-500/10 shadow-[0_0_10px_var(--accent-mint-glow)]"
-                              : "border-purple-500/20 hover:border-purple-400/50"
-                          }`}
-                        >
-                          <p className="font-bold text-text-primary text-xs uppercase tracking-wide">Mínimo {paymentSettings?.min_percentage || 50}%</p>
-                          <p className="text-purple-400 font-mono font-bold text-sm mt-1">{formatPrice(total * ((paymentSettings?.min_percentage || 50) / 100))}</p>
-                        </button>
-                      </div>
+                      {total <= 0 ? (
+                        <div className="py-2 px-3 bg-accent-mint/10 text-accent-mint font-mono text-xs rounded-lg border border-accent-mint/20">
+                          Total $0.00 MXN (100% descuento) — tu orden se confirmará directamente sin cargo a tarjeta.
+                        </div>
+                      ) : (
+                        <div className="flex gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setStripePaymentOption("full")}
+                            className={`flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                              stripePaymentOption === "full" || Math.round(total * ((paymentSettings?.min_percentage || 50) / 100) * 100) / 100 < 10
+                                ? "border-purple-400 bg-purple-500/10 shadow-[0_0_10px_var(--accent-mint-glow)]"
+                                : "border-purple-500/20 hover:border-purple-400/50"
+                            }`}
+                          >
+                            <p className="font-bold text-text-primary text-xs uppercase tracking-wide">Pago completo</p>
+                            <p className="text-purple-400 font-mono font-bold text-sm mt-1">{formatPrice(total)}</p>
+                          </button>
+                          {Math.round(total * ((paymentSettings?.min_percentage || 50) / 100) * 100) / 100 >= 10 && (
+                            <button
+                              type="button"
+                              onClick={() => setStripePaymentOption("minimum")}
+                              className={`flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer text-center ${
+                                stripePaymentOption === "minimum"
+                                  ? "border-purple-400 bg-purple-500/10 shadow-[0_0_10px_var(--accent-mint-glow)]"
+                                  : "border-purple-500/20 hover:border-purple-400/50"
+                              }`}
+                            >
+                              <p className="font-bold text-text-primary text-xs uppercase tracking-wide">Mínimo {paymentSettings?.min_percentage || 50}%</p>
+                              <p className="text-purple-400 font-mono font-bold text-sm mt-1">{formatPrice(total * ((paymentSettings?.min_percentage || 50) / 100))}</p>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </>
