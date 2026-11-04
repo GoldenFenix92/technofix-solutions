@@ -282,23 +282,29 @@ src/
 ├── proxy.ts                                # Middleware (i18n + auth guard + admin role)
 └── store/
     └── cartStore.ts                        # Zustand + persist (carrito, cupones, descuentos)
-
-### Archivos Raíz del Proyecto
-
-| Archivo | Propósito |
-|---|---|---|
-| `supabase/schema.sql` | Esquema completo (tablas, RLS, RPC, triggers, vistas) |
-| `supabase/seed_data.sql` | Datos de demostración (12 productos, 3 cupones, 2 paquetes, 30 días de citas con 6 slots 08:00-20:00) |
-| `supabase/clean_db.sql` | Limpieza completa de datos con reset de secuencias |
-| `supabase/migrations/00006_rate_limits.sql` | Migración del sistema de rate limiting |
-| `supabase/migrations/00007_rescheduled_flag.sql` | Columna `rescheduled` para límite de 1 reagendamiento |
-| `scripts/reset-debug-db.cjs` | Script automatizado: vacía + repuebla vía REST API |
-| `.env.example` | Plantilla de variables de entorno |
-| `eslint.config.mjs` | Flat config de ESLint |
-| `.github/workflows/preview.yml` | GitHub Action — push a main → preview deploy |
-| `.github/workflows/production.yml` | GitHub Action — push a production → production deploy |
-| `vercel.json` | Desactiva git auto-deployment (`deploymentEnabled: false`) — solo GitHub Actions despliega |
 ```
+
+### Directorios y Archivos Raíz del Proyecto
+
+| Ruta | Categoría | Propósito |
+|---|---|---|
+| `src/` | Código Fuente | App Router (`app/`), componentes UI (`components/`), contextos (`context/`), hooks (`hooks/`), i18n (`i18n/`), librerías (`lib/`), middleware (`proxy.ts`) y store (`store/`) |
+| `messages/{es,en}/` | Internacionalización | 27 namespaces modulares por idioma (54 archivos JSON) |
+| `public/` | Assets Estáticos | Logos vectoriales, iconos y recursos públicos |
+| `supabase/` | Base de Datos | `schema.sql`, `seed-functions.sql`, `seed_data.sql`, `clean_db.sql` y `migrations/` (`00006`–`00013`) |
+| `scripts/reset-debug-db.cjs` | Utilidades DB | Script automatizado para vaciar y repoblar la BD de debug vía REST API |
+| `docs/DEVELOPER.md` | Documentación | Guía técnica integral de arquitectura y desarrollo |
+| `.agents/skills/` | Agentes IA | 23 skills modulares de dominio (incluyendo `router`, `verify` y `code-review`) |
+| `.github/workflows/` | CI/CD | Pipelines `preview.yml` (rama `main`) y `production.yml` (rama `production`) |
+| `AGENTS.md` | Reglas IA | Reglas operativas, arquitectura clave y convenciones del proyecto |
+| `README.md` | Documentación | Presentación general del proyecto, stack e instalación rápida |
+| `package.json` / `.npmrc` | Configuración Node | Dependencias, scripts y políticas estrictas de motor (`engine-strict=true`, Node >= 22) |
+| `next.config.ts` | Configuración Next.js | Configuración standalone, Turbopack, `next-intl` y cabeceras de seguridad CSP |
+| `tsconfig.json` | Configuración TS | Configuración de compilador TypeScript estricto y alias `@/*` |
+| `eslint.config.mjs` | Linter | Configuración flat de ESLint 9 + Next.js |
+| `postcss.config.mjs` | Estilos | Configuración PostCSS para Tailwind CSS v4 |
+| `vercel.json` | Despliegue | Desactiva auto-deploy nativo de Git (`deploymentEnabled: false`) |
+| `.env.example` | Entorno | Plantilla documentada de variables de entorno |
 
 ---
 

@@ -2,7 +2,7 @@
 # TechnoFix Solutions — .gitignore
 # ============================================================
 
-# Dependencies
+# 1. Dependencies & Package Managers
 /node_modules
 /.pnp
 .pnp.*
@@ -12,7 +12,7 @@
 !.yarn/releases
 !.yarn/versions
 
-# Next.js & Build Outputs
+# 2. Next.js & TypeScript Build Outputs
 /.next/
 /out/
 /build
@@ -20,10 +20,10 @@
 *.tsbuildinfo
 next-env.d.ts
 
-# Testing & Coverage
+# 3. Testing & Coverage
 /coverage
 
-# Environment Variables & Secrets (CRITICAL)
+# 4. Environment Variables & Secrets (CRITICAL)
 .env
 .env*.local
 .env.local
@@ -39,50 +39,40 @@ next-env.d.ts
 *.p12
 !.env.example
 
-# Stripe & Payment Secrets
-stripe/
-.stripe/
+# 5. External Services Local Cache & Secrets (Root-anchored)
+/stripe/
+/.stripe/
+/supabase/.temp/
+/.supabase/
+/.vercel/
 
-# Supabase Secrets & Temp
-supabase/.temp/
-.supabase/
-
-# AI Agent Memories & Local Credentials
-.claude/
-.claude/memory/
-.claude/auth.json
+# 6. AI Agents Local Memory, Credentials & Runtime Cache
+/.claude/
+/.agents/runtime/
+/.agents/cache/
+/.agents/temp/
+/.opencode/
 config.json
 telemetry-device.json
 telemetry-session.json
 opencode.json
 .mcp.json
-
-# Antigravity Agent Runtime (ignore runtime cache, allow workspace skills)
-.agents/runtime/
-.agents/cache/
-.agents/temp/
 skills-lock.json
 
-# npm Local Config & Logs
-.npmrc
+# 7. Logs & Scratch / Temporary Files
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 *.log
-
-# Temp & Scratch Files
-tmp/
-scratch/
+/tmp/
+/scratch/
 scratch-*.js
 scratch-*.ts
 estructura.txt
 .git_revert_marker
 
-# Vercel CLI
-.vercel
-
-# IDE & OS
+# 8. IDE & OS Metadata
 .DS_Store
 Thumbs.db
 desktop.ini

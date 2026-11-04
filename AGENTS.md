@@ -11,7 +11,7 @@
 
 ## Framework quirks
 - **Middleware**: `src/proxy.ts` exports `proxy` (not `middleware`). Matcher excludes `api`, `_next`, static files. Handles i18n routing + auth guard in one pass.
-- **i18n**: Import `Link`, `redirect`, `usePathname`, `useRouter` from `@/i18n/routing`, never `next/link` or `next/navigation`. Default locale `es` (no prefix), English at `/en`. 26 namespaces in `messages/{es,en}/`.
+- **i18n**: Import `Link`, `redirect`, `usePathname`, `useRouter` from `@/i18n/routing`, never `next/link` or `next/navigation`. Default locale `es` (no prefix), English at `/en`. 27 namespaces in `messages/{es,en}/`.
 - **`@/`** maps to `src/`.
 - **Dev CSP** allows `unsafe-eval` (Turbopack HMR); production is strict.
 - **Route groups**: `(public)` for public pages, `(admin)` for `/admin/*`.
@@ -24,7 +24,7 @@
 - **Admin DB panel**: Requires `supabase/seed-functions.sql`: `execute_sql()` (read-only queries) + `table_columns` view.
 - **Key RPCs**: `check_user_exists(email, phone)`, `create_order(...)` (atomic order w/ bundle expansion), `use_coupon()` (atomic consumption), `increment_rate_limit()`.
 - **Triggers**: `on_auth_user_created` (auto-profile), `preserve_role_on_update` (prevents self-role-change).
-- **Migrations**: `supabase/migrations/00006`–`00009`. Latest adds `create_order()` atomic RPC.
+- **Migrations**: `supabase/migrations/00006`–`00013`. Includes rate limits, atomic `create_order()`, Stripe checkout/payment tracking, and `analytics_events`.
 - **Reset dev DB**: `scripts/reset-debug-db.cjs` (empties + reseeds via REST API).
 
 ## Key architecture
@@ -52,8 +52,8 @@
 7. **Token Efficiency & Routing**: ALWAYS act as a concise router. For every prompt, load and follow `.agents/skills/router/SKILL.md` to compress tokens, minimize fluff, and route the task to the appropriate project skill before executing.
 
 ## Available tools
-- **`code-review` subagent** (`.opencode/agent/code-review.md`): Run before any commit or final report. Invoke with `"Ejecuta code-review"` — checks diff, lint, regressions, and all rules.
-- **`verify` skill** (`.opencode/skills/verify/SKILL.md`): Load via `skill verify` during a task to inject the full checklist into active context.
+- **`code-review` skill** (`.agents/skills/code-review/SKILL.md`): Run before any commit or final report. Checks diff, lint, regressions, and all rules.
+- **`verify` skill** (`.agents/skills/verify/SKILL.md`): Load during a task to inject the full verification checklist into active context.
 
 ## Key file locations
 - `src/proxy.ts` — middleware
