@@ -29,13 +29,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Total inválido" }, { status: 400 });
   }
 
+  if (Number(body.total) <= 0) {
+    return NextResponse.json(
+      { error: "Los pedidos con 100% de descuento ($0.00 MXN) deben procesarse directamente sin pasarela de pago." },
+      { status: 400 }
+    );
+  }
+
+  const requestedCharge = Number(body.stripe_amount ?? body.total);
+  // Stripe México exige un cobro mínimo de $10.00 MXN (1000 centavos) por transacción.
+  // Si el anticipo queda por debajo de $10.00 MXN pero el total es >= $10.00 MXN, se cobra el total completo.
+  const chargeAmount = requestedCharge < 10 && Number(body.total) >= 10
+    ? Number(body.total)
+    : requestedCharge;
+  const amountInCents = Math.round(chargeAmount * 100);
+
+  if (amountInCents < 1000) {
+    return NextResponse.json(
+      { error: "El monto mínimo para pagos con tarjeta en Stripe es de $10.00 MXN." },
+      { status: 400 }
+    );
+  }
+
   const stripe = getStripe();
 
   const origin = request.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   const pendingData = {
     user_id: user.id,
-    checkout_data: body,
+    checkout_data: {
+      ...body,
+      stripe_amount: chargeAmount,
+    },
   };
 
   const supabase = createServiceClient();
@@ -49,8 +74,6 @@ export async function POST(request: NextRequest) {
     return apiError(insertError || new Error("No se pudo crear el registro"), "Checkout Session");
   }
 
-  const chargeAmount = body.stripe_amount ?? body.total;
-  const amountInCents = Math.round(chargeAmount * 100);
   const itemsSummary = body.items
     .map((item: { quantity?: number; name?: string }) => `${item.quantity || 1}x ${item.name || "Artículo"}`)
     .join(", ")

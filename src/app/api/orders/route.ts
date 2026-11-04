@@ -116,6 +116,8 @@ export async function POST(request: NextRequest) {
 
   const serviceClient = createServiceClient();
 
+  const normalizedPaymentMethod = body.payment_method === "stripe" ? "card" : (body.payment_method || "transfer");
+
   const { data: result, error: rpcError } = await serviceClient.rpc("create_order", {
     p_user_id: user.id,
     p_total: body.total,
@@ -123,7 +125,7 @@ export async function POST(request: NextRequest) {
     p_appointment_slot_id: body.appointment_slot_id || null,
     p_appointment_date: body.appointment_date || null,
     p_appointment_time: body.appointment_time || null,
-    p_payment_method: body.payment_method || "transfer",
+    p_payment_method: normalizedPaymentMethod,
     p_items: body.items,
     p_coupon_id: body.coupon_id || null,
   });
@@ -136,6 +138,13 @@ export async function POST(request: NextRequest) {
   }
 
   const newOrder = typeof result === "string" ? JSON.parse(result) : result;
+
+  if (Number(body.total) === 0 && newOrder?.id) {
+    await serviceClient
+      .from("orders")
+      .update({ charged_amount: 0 })
+      .eq("id", newOrder.id);
+  }
 
   return NextResponse.json(newOrder, { status: 201 });
 }
