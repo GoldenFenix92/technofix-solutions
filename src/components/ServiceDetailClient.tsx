@@ -146,7 +146,7 @@ export default function ServiceDetailClient({
 
           {/* Image Reel */}
           <div className="flex flex-col gap-4">
-            <div className="group relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
+            <div className="group relative aspect-4/3 sm:aspect-square overflow-hidden bg-bg-primary border border-border-subtle rounded-2xl flex items-center justify-center shadow-md">
               <Image
                 key={imageSrc}
                 src={imageSrc}

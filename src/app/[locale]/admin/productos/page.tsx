@@ -367,7 +367,7 @@ export default function AdminProductosLocales() {
                     <tr key={product.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
                       <td className="p-3">
                         <div className="relative w-10 h-10">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          { }
                           <img
                             src={thumbUrl}
                             alt={product.name_es}

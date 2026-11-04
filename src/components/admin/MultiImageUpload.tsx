@@ -166,7 +166,7 @@ export default function MultiImageUpload({ images, onChange, label }: MultiImage
                   : "border-border-subtle"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={url} alt={`${t("alt")} ${idx + 1}`} className="object-contain w-full h-full" />
 
               {idx === 0 && (

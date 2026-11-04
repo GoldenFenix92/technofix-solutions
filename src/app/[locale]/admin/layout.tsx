@@ -116,7 +116,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           onTouchCancel={handleTouchEndSecret}
         >
           <Link href="/admin" className="flex justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img
               src={theme === "dark" ? "/images/logo-dark.svg" : "/images/logo-light.svg"}
               alt="TechnoFix Admin"

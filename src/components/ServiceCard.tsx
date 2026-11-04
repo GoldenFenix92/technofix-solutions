@@ -129,7 +129,7 @@ export default function ServiceCard({ product, basePath }: ServiceCardProps) {
           {safeIndex + 1}/{galleryImages.length}
         </span>
       )}
-      <Link href={detailHref} className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
+      <Link href={detailHref} className="relative aspect-4/3 sm:aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
           key={activeImageUrl}
           src={activeImageUrl}
