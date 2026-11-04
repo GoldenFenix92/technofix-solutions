@@ -57,6 +57,19 @@ export default function ServiceDetailClient({
   const [selectedVariation, setSelectedVariation] = useState<Variation | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
+  const variationsList: Variation[] = (() => {
+    if (Array.isArray(product.variations)) return product.variations;
+    if (typeof product.variations === "string") {
+      try {
+        const parsed = JSON.parse(product.variations);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  })();
+
   const currentPrice = selectedVariation !== null ? selectedVariation.price_modifier : product.price;
 
   const tagShipping = locale === "en"
@@ -267,7 +280,7 @@ export default function ServiceDetailClient({
                 </p>
               </div>
             </div>
-            {product.has_variations && product.variations && product.variations.length > 0 && (
+            {product.has_variations && variationsList.length > 0 && (
               <div className="space-y-3 pt-4 border-t border-border-subtle/50">
                 <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
                   {locale === "en" ? "Select variation" : "Selecciona variación"}:
@@ -283,7 +296,7 @@ export default function ServiceDetailClient({
                   >
                     {locale === "en" ? "Standard" : "Estándar"}
                   </button>
-                  {product.variations.map((v) => {
+                  {variationsList.map((v) => {
                     const price = v.price_modifier;
                     const priceText = `(${formatPrice(price)})`;
                     const name = locale === "en" ? v.name_en : v.name_es;
