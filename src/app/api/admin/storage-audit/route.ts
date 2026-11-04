@@ -23,7 +23,6 @@ async function auditBucket(
   let rawFiles: { name: string; metadata: any; created_at: string }[] = [];
 
   if (recursive) {
-    // List root level to find subdirectories
     const { data: rootItems, error: rootError } = await supabase.storage
       .from(bucketName)
       .list();
@@ -33,11 +32,9 @@ async function auditBucket(
       return [];
     }
 
-    // Each root item with no metadata is a subdirectory
     const dirs = (rootItems || []).filter((item: any) => !item.metadata || !item.metadata.size);
     const files = (rootItems || []).filter((item: any) => item.metadata?.size);
 
-    // Add direct files at root level
     rawFiles.push(
       ...files.map((f: any) => ({
         name: f.name,
@@ -46,7 +43,6 @@ async function auditBucket(
       })),
     );
 
-    // List each subdirectory
     const dirLists = await Promise.all(
       dirs.map(async (dir: any) => {
         const { data: dirFiles } = await supabase.storage
@@ -99,9 +95,9 @@ export async function GET(request: NextRequest) {
 
   const supabase = createServiceClient();
 
-  // 1. Obtener URLs en uso desde productos, bundles, external_products y profiles
+  // 1. Obtener URLs en uso desde productos (image_url + images), bundles, external_products y profiles
   const [productsRes, bundlesRes, externalProductsRes, profilesRes] = await Promise.all([
-    supabase.from("products").select("image_url"),
+    supabase.from("products").select("image_url, images"),
     supabase.from("bundles").select("image_url"),
     supabase.from("external_products").select("image_url"),
     supabase.from("profiles").select("avatar_url"),
@@ -116,12 +112,17 @@ export async function GET(request: NextRequest) {
   ].forEach((row: any) => {
     const url = row.image_url || row.avatar_url;
     if (url) usedUrls.add(url);
+    if (Array.isArray(row.images)) {
+      row.images.forEach((imgUrl: any) => {
+        if (typeof imgUrl === "string" && imgUrl) usedUrls.add(imgUrl);
+      });
+    }
   });
 
   // 2. Auditar ambos buckets
   const [productImages, avatars] = await Promise.all([
     auditBucket(supabase, "product-images", usedUrls),
-    auditBucket(supabase, "avatars", usedUrls, true), // recursive — avatars tienen subdirectorios
+    auditBucket(supabase, "avatars", usedUrls, true),
   ]);
 
   const allFiles = [...productImages, ...avatars];

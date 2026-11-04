@@ -16,6 +16,8 @@ export default function AdminCobros() {
     accept_cash: false,
     accept_paypal: false,
     accept_mercadopago: false,
+    accept_stripe: true,
+    coupons_enabled: true,
   });
   const [saving, setSaving] = useState(false);
 
@@ -24,7 +26,7 @@ export default function AdminCobros() {
       const res = await fetch("/api/admin/payment-settings");
       if (res.ok) {
         const data = await res.json();
-        setSettings(data);
+        setSettings((prev) => ({ ...prev, ...data }));
       } else {
         console.warn("No se pudieron cargar los ajustes de pago");
       }
@@ -112,6 +114,16 @@ export default function AdminCobros() {
               className="rounded accent-accent-mint"
             />
             {t("acceptCash")}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
+            <input
+              type="checkbox"
+              name="accept_stripe"
+              checked={settings.accept_stripe}
+              onChange={handleChange}
+              className="rounded accent-accent-mint"
+            />
+            {t("acceptStripe")}
           </label>
           <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
             <input

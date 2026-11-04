@@ -8,11 +8,20 @@ export async function GET(request: NextRequest) {
     const authError = await verifyAdminAccess(request);
     if (authError) return authError;
 
+    const { searchParams } = new URL(request.url);
+    const itemType = searchParams.get("type");
+
     const supabase = createServiceClient();
-    const { data, error } = await supabase
+    let query = supabase
       .from("products")
-      .select("*, product_categories(category_id, categories(name_es, name_en))")
+      .select("*, categories!category_id(name_es, name_en), product_categories(category_id, categories(name_es, name_en))")
       .order("created_at", { ascending: false });
+
+    if (itemType === "service" || itemType === "product") {
+      query = query.eq("item_type", itemType);
+    }
+
+    const { data, error } = await query;
 
     if (error) return apiError(error, "AdminProducts GET", 500, "admin.errors.internalServerError");
     return NextResponse.json(data);
@@ -33,6 +42,11 @@ export async function POST(request: NextRequest) {
     // Guardar fallback de la primera categoría para mantener compatibilidad total
     const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
     productData.category_id = fallbackCategoryId;
+    productData.item_type = productData.item_type === "product" ? "product" : "service";
+    if (Array.isArray(productData.images)) {
+      productData.images = productData.images.filter(Boolean);
+      productData.image_url = productData.images[0] || productData.image_url || null;
+    }
 
     const { data, error } = await supabase.from("products").insert(productData).select().single();
     if (error) return apiError(error, "AdminProducts POST", 500, "admin.errors.internalServerError");
@@ -67,8 +81,14 @@ export async function PUT(request: NextRequest) {
     delete productData.product_categories;
 
     // Guardar fallback de la primera categoría para mantener compatibilidad total
-    const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
-    productData.category_id = fallbackCategoryId;
+    if (category_ids !== undefined) {
+      const fallbackCategoryId = category_ids && category_ids.length > 0 ? category_ids[0] : null;
+      productData.category_id = fallbackCategoryId;
+    }
+    if (Array.isArray(productData.images)) {
+      productData.images = productData.images.filter(Boolean);
+      productData.image_url = productData.images[0] || productData.image_url || null;
+    }
 
     const { data, error } = await supabase
       .from("products")

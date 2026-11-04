@@ -109,7 +109,8 @@
     "auditoria": "Auditoría",
     "analytics": "Analíticas Web",
     "database": "Base de Datos",
-    "keys": "Claves"
+    "keys": "Claves",
+    "localProducts": "Productos"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -310,7 +311,17 @@
     "dateColumn": "Fecha",
     "resetUsage": "Reactivar",
     "usageReset": "Uso eliminado — el cupón está disponible de nuevo para el usuario",
-    "resetError": "Error al reactivar el uso"
+    "resetError": "Error al reactivar el uso",
+    "enableGlobalCoupons": "Habilitar cupones en la web",
+    "disableGlobalCoupons": "Deshabilitar cupones en la web",
+    "globalEnabledToast": "Cupones habilitados en la web general",
+    "globalDisabledToast": "Cupones deshabilitados y ocultos en la web general",
+    "globalDisabledBanner": "Los cupones están actualmente deshabilitados de forma global y no son visibles en la tienda pública ni en el checkout.",
+    "enableCoupon": "Habilitar cupón",
+    "disableCoupon": "Deshabilitar cupón",
+    "enableBtn": "Habilitar",
+    "disableBtn": "Deshabilitar",
+    "activated": "Cupón habilitado con éxito"
   },
   "bundles": {
     "title": "Paquetes",
@@ -506,7 +517,8 @@
     "saveError": "Error al guardar la configuración",
     "connectionError": "Error de conexión al guardar",
     "saving": "Guardando...",
-    "save": "Guardar configuración"
+    "save": "Guardar configuración",
+    "acceptStripe": "Activar Stripe Checkout (Tarjeta)"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -734,5 +746,13 @@
     "productAddedToCart": "agregado al carrito",
     "multipleVariations": "Este producto cuenta con múltiples variaciones...",
     "unknown": "Desconocido"
+  },
+  "localProducts": {
+    "title": "Productos TechnoFix",
+    "subtitle": "Gestiona los productos vendidos directamente por TechnoFix con el método de cobro local y Stripe.",
+    "localPaymentBadge": "Método de Pago Local / Stripe",
+    "newProduct": "Nuevo producto",
+    "editProduct": "Editar producto",
+    "newProductTitle": "Nuevo producto"
   }
 }

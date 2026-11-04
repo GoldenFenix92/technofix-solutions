@@ -59,10 +59,10 @@ const SEED_DATA_SQL = `-- Datos de prueba para la tienda
 INSERT INTO public.categories (slug, name_es, name_en) VALUES
   ('perifericos', 'Periféricos', 'Peripherals'),
   ('componentes', 'Componentes', 'Components');
--- Productos
-INSERT INTO public.products (slug, name_es, name_en, description_es, description_en, price, original_price, stock, image_url, category_id, active) VALUES
-  ('mouse-gamer-x1', 'Mouse Gamer X1', 'Gaming Mouse X1', 'Mouse óptico RGB 16000 DPI', 'RGB optical mouse 16000 DPI', 49.99, 79.99, 50, '/images/placeholder-product.webp', 1, true),
-  ('teclado-mecanico-k100', 'Teclado Mecánico K100', 'Mechanical Keyboard K100', 'Switches Cherry MX, retroiluminado', 'Cherry MX switches, backlit', 89.99, 119.99, 30, '/images/placeholder-product.webp', 1, true);
+-- Servicios y Productos TechnoFix
+INSERT INTO public.products (slug, name_es, name_en, description_es, description_en, price, original_price, stock, item_type, image_url, category_id, active) VALUES
+  ('mouse-gamer-x1', 'Mouse Gamer X1', 'Gaming Mouse X1', 'Mouse óptico RGB 16000 DPI', 'RGB optical mouse 16000 DPI', 490.00, 690.00, 50, 'product', '/images/placeholder-product.webp', 1, true),
+  ('teclado-mecanico-k100', 'Teclado Mecánico K100', 'Mechanical Keyboard K100', 'Switches Cherry MX, retroiluminado', 'Cherry MX switches, backlit', 890.00, 1190.00, 30, 'product', '/images/placeholder-product.webp', 1, true);
 -- Cupones
 INSERT INTO public.coupons (code, discount_type, discount_value, min_order_amount, valid_from, valid_until, usage_limit, active) VALUES
   ('TECHNO10', 'percentage', 10, 50, now(), now() + interval '30 days', 100, true),

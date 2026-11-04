@@ -42,7 +42,9 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
 const SLEEP_MS = 200;
 
@@ -54,8 +56,6 @@ function sleep(ms) {
 // 1. VACIAR TABLAS (orden inverso de dependencias)
 // ============================================================
 async function deleteAll(table) {
-  // Supabase REST API requires a WHERE clause for DELETE safety
-  // Use different filters based on PK type
   const BASE = `${SUPABASE_URL}/rest/v1`;
   const HEADERS = {
     'apikey': SERVICE_ROLE_KEY,
@@ -63,13 +63,11 @@ async function deleteAll(table) {
     'Content-Type': 'application/json',
   };
 
-  // Tables with integer 'id' PK
   const intIdTables = ['favorites', 'notifications', 'order_items', 'orders',
     'coupons', 'bundle_items', 'bundles', 'products',
     'categories', 'appointment_slots', 'payment_settings',
     'external_products', 'admin_keys', 'master_keys'];
 
-  // Tables with UUID 'id' PK
   const uuidIdTables = ['coupon_usages'];
 
   let url;
@@ -104,14 +102,13 @@ async function deleteAll(table) {
 async function emptyDatabase() {
   console.log('\n🧹 VACIANDO BASE DE DATOS...\n');
 
-  // Orden inverso de FK dependencies
   const tables = [
     'favorites',
     'notification_reads',
     'notifications',
+    'coupon_usages',
     'order_items',
     'orders',
-    'coupon_usages',
     'coupons',
     'bundle_items',
     'bundle_categories',
@@ -143,6 +140,7 @@ async function insertCategories() {
     { slug: 'servicio-remoto', name_es: 'Servicio Remoto', name_en: 'Remote Service' },
     { slug: 'servicio-presencial', name_es: 'Servicio Presencial', name_en: 'In-person Service' },
     { slug: 'respaldos', name_es: 'Respaldos', name_en: 'Backup' },
+    { slug: 'hardware-accesorios', name_es: 'Hardware y Accesorios', name_en: 'Hardware & Accessories' },
   ];
 
   for (const cat of categories) {
@@ -163,10 +161,10 @@ async function getCategoryMap() {
 }
 
 // ============================================================
-// 3. INSERTAR PRODUCTOS
+// 3. INSERTAR SERVICIOS Y PRODUCTOS PROPIOS (TECHNOFIX)
 // ============================================================
 async function insertProducts(catMap) {
-  console.log('\n📦 Insertando productos...');
+  console.log('\n📦 Insertando servicios y productos TechnoFix...');
 
   const products = [
     {
@@ -176,6 +174,7 @@ async function insertProducts(catMap) {
       description_es: 'Activación por clave OEM (se vincula a la placa madre de por vida) o por parche (instalación inmediata).',
       description_en: 'OEM Key Activation (linked to motherboard for life) or Patch (immediate installation).',
       price: 700.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['activacion-digital'],
       has_variations: true,
       variations: JSON.stringify([{"id":"parche1","name_es":"Parche","name_en":"Patch","price_modifier":450}]),
@@ -191,6 +190,7 @@ async function insertProducts(catMap) {
       description_es: 'Activación por clave OEM o parche.',
       description_en: 'OEM Key or Patch activation.',
       price: 600.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['activacion-digital'],
       has_variations: true,
       variations: JSON.stringify([{"id":"parche2","name_es":"Parche","name_en":"Patch","price_modifier":450}]),
@@ -206,6 +206,7 @@ async function insertProducts(catMap) {
       description_es: 'Activación del SO mediante clave OEM vinculada a la tarjeta madre (de por vida).',
       description_en: 'OS activation via OEM key linked to motherboard (lifetime).',
       price: 900.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['activacion-digital'],
       has_variations: true,
       variations: JSON.stringify([{"id":"patch11","name_es":"Parche","name_en":"Patch","price_modifier":498}]),
@@ -221,6 +222,7 @@ async function insertProducts(catMap) {
       description_es: 'Activación del SO mediante clave OEM. Incluye servicio a domicilio o remoto.',
       description_en: 'OS activation via OEM key. Includes on-site or remote service.',
       price: 800.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['activacion-digital'],
       has_variations: true,
       variations: JSON.stringify([{"id":"patch10","name_es":"Parche","name_en":"Patch","price_modifier":500}]),
@@ -236,6 +238,7 @@ async function insertProducts(catMap) {
       description_es: 'Respaldo y/o rescate de archivos hacia almacenamiento externo o nuestra nube.',
       description_en: 'Backup and/or file recovery to external storage or our cloud.',
       price: 20.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['respaldos'],
       has_variations: true,
       variations: JSON.stringify([
@@ -256,6 +259,7 @@ async function insertProducts(catMap) {
       description_es: 'Ensamble completo o parcial de piezas físicas del CPU y/o laptop.',
       description_en: 'Complete or partial assembly of CPU and/or laptop physical components.',
       price: 400.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['servicio-presencial'],
       has_variations: true,
       variations: JSON.stringify([
@@ -276,6 +280,7 @@ async function insertProducts(catMap) {
       description_es: 'Limpieza del software (SO en general), instalación y/o actualizaciones.',
       description_en: 'Software cleanup (general OS), installation and/or updates.',
       price: 450.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['servicio-remoto'],
       has_variations: false,
       variations: '[]',
@@ -291,6 +296,7 @@ async function insertProducts(catMap) {
       description_es: 'Limpieza del hardware y cambio de pasta térmica.',
       description_en: 'Hardware cleaning and thermal paste replacement.',
       price: 650.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['servicio-presencial'],
       has_variations: false,
       variations: '[]',
@@ -306,6 +312,7 @@ async function insertProducts(catMap) {
       description_es: 'Actualización e instalación de controladores del SO y software.',
       description_en: 'OS and software driver updates and installations.',
       price: 500.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['servicio-remoto'],
       has_variations: false,
       variations: '[]',
@@ -321,6 +328,7 @@ async function insertProducts(catMap) {
       description_es: 'Instalación y configuración de software de seguridad y antivirus.',
       description_en: 'Security software and antivirus installation & configuration.',
       price: 350.00, original_price: null, stock: 50,
+      item_type: 'service',
       category_id: catMap['servicio-remoto'],
       has_variations: false,
       variations: '[]',
@@ -336,6 +344,7 @@ async function insertProducts(catMap) {
       description_es: 'Formateo completo e instalación limpia del sistema operativo Windows.',
       description_en: 'Full format and clean Windows OS installation.',
       price: 550.00, original_price: 700.00, stock: 50,
+      item_type: 'service',
       category_id: catMap['servicio-presencial'],
       has_variations: true,
       variations: JSON.stringify([{"id":"backup","name_es":"Con Respaldo de Archivos","name_en":"With File Backup","price_modifier":200}]),
@@ -351,6 +360,7 @@ async function insertProducts(catMap) {
       description_es: 'Diagnóstico completo de hardware y software para detectar fallas.',
       description_en: 'Full hardware and software diagnosis to detect issues.',
       price: 250.00, original_price: null, stock: 100,
+      item_type: 'service',
       category_id: catMap['servicio-remoto'],
       has_variations: false,
       variations: '[]',
@@ -358,13 +368,58 @@ async function insertProducts(catMap) {
       tag_warranty_es: 'Garantía de 1 Semana', tag_warranty_en: '1 Week Warranty',
       tag_return_es: 'Inmediata', tag_return_en: 'Immediate',
       active: true
+    },
+    // --- PRODUCTOS PROPIOS DE TECHNOFIX (item_type: 'product') ---
+    {
+      slug: 'ssd-nvme-kingston-1tb-tf',
+      images: [
+        '/images/placeholder-product-dark.webp',
+        '/images/placeholder-product-light.webp',
+        '/Fondo TechnoFix.png',
+      ],
+      image_url: '/images/placeholder-product-dark.webp',
+      name_es: 'SSD NVMe Kingston NV2 1TB PCIe 4.0',
+      name_en: 'Kingston NV2 1TB PCIe 4.0 NVMe SSD',
+      description_es: 'Unidad de estado sólido M.2 NVMe PCIe 4.0 de alta velocidad (hasta 3500 MB/s) vendida directamente por TechnoFix Solutions.',
+      description_en: 'High-speed M.2 NVMe PCIe 4.0 solid state drive (up to 3500 MB/s) sold directly by TechnoFix Solutions.',
+      price: 1150.00, original_price: 1390.00, stock: 15,
+      item_type: 'product',
+      category_id: catMap['hardware-accesorios'],
+      has_variations: true,
+      variations: JSON.stringify([{"id":"ssd1tb-inst","name_es":"Con Instalación y Clonación","name_en":"With Installation & Cloning","price_modifier":1450}]),
+      tag_shipping_es: 'Entrega Inmediata', tag_shipping_en: 'Immediate Delivery',
+      tag_warranty_es: 'Garantía 1 Año TechnoFix', tag_warranty_en: '1 Year TechnoFix Warranty',
+      tag_return_es: 'Devolución 7 Días', tag_return_en: '7-Day Returns',
+      active: true
+    },
+    {
+      slug: 'kit-memoria-ram-ddr4-16gb-tf',
+      images: [
+        '/images/placeholder-product-light.webp',
+        '/images/placeholder-product-dark.webp',
+        '/Fondo TechnoFix Portrait.png',
+      ],
+      image_url: '/images/placeholder-product-light.webp',
+      name_es: 'Memoria RAM DDR4 16GB (2x8GB) 3200MHz Fury Beast',
+      name_en: 'DDR4 16GB (2x8GB) 3200MHz Fury Beast RAM Kit',
+      description_es: 'Kit de memoria RAM DDR4 de alto rendimiento con disipador térmico, vendido directamente desde inventario TechnoFix.',
+      description_en: 'High-performance DDR4 RAM kit with heatspreader, sold directly from TechnoFix inventory.',
+      price: 890.00, original_price: 1050.00, stock: 20,
+      item_type: 'product',
+      category_id: catMap['hardware-accesorios'],
+      has_variations: false,
+      variations: '[]',
+      tag_shipping_es: 'Entrega Inmediata', tag_shipping_en: 'Immediate Delivery',
+      tag_warranty_es: 'Garantía 1 Año TechnoFix', tag_warranty_en: '1 Year TechnoFix Warranty',
+      tag_return_es: 'Devolución 7 Días', tag_return_en: '7-Day Returns',
+      active: true
     }
   ];
 
   for (const p of products) {
     const { error } = await supabase.from('products').upsert(p, { onConflict: 'slug', ignoreDuplicates: false });
     if (error) console.error(`  ⚠️ Error insertando producto ${p.slug}:`, error.message);
-    else console.log(`  ✅ ${p.slug}`);
+    else console.log(`  ✅ [${p.item_type}] ${p.slug}`);
   }
   await sleep(SLEEP_MS);
   return getProductMap();
@@ -379,19 +434,47 @@ async function getProductMap() {
 }
 
 // ============================================================
+// 3b. INSERTAR PRODUCTOS EXTERNOS (AFILIADOS)
+// ============================================================
+async function insertExternalProducts() {
+  console.log('\n🌐 Insertando productos externos (tiendas asociadas)...');
+  const externalProducts = [
+    {
+      slug: 'bocina-portatil-bluetooth-aiwa-boombox-ipx6-con-tws-130w-aw-h51bt',
+      name_es: 'Bocina Portátil Bluetooth Aiwa Boombox IPX6 Con TWS 130W AW-H51BT',
+      name_en: 'Aiwa Boombox IPX6 Portable Bluetooth Speaker With TWS 130W AW-H51BT',
+      description_es: '¡Vive la fiesta donde quieras! El parlante boombox AIWA AW-H51BT te envuelve con 130W de potencia vibrante, conectividad TWS para el doble de energía, hasta 10 horas de ritmo imparable y resistencia IPX6 que desafía el agua.',
+      description_en: 'Experience the party wherever you go! The AIWA AW-H51BT boombox speaker envelops you with 130W of vibrant power, TWS connectivity for double the energy, up to 10 hours of nonstop rhythm, and IPX6 water resistance.',
+      price: 2709.00,
+      original_price: 4395.91,
+      image_url: null,
+      external_url: 'https://meli.la/12cE2f7',
+      store_name: 'mercadolibre',
+      store_product_id: 'MLM4433158654',
+      sync_enabled: true,
+      active: true,
+    },
+  ];
+
+  for (const ep of externalProducts) {
+    const { error } = await supabase.from('external_products').upsert(ep, { onConflict: 'slug', ignoreDuplicates: false });
+    if (error) console.error(`  ⚠️ Error insertando producto externo ${ep.slug}:`, error.message);
+    else console.log(`  ✅ [external] ${ep.slug}`);
+  }
+  await sleep(SLEEP_MS);
+}
+
+// ============================================================
 // 4. INSERTAR RELACIONES PRODUCTO-CATEGORÍA
 // ============================================================
 async function insertProductCategories(prodMap, catMap) {
   console.log('\n🔗 Insertando relaciones producto-categoría...');
 
-  // First relation is the main one, then additional ones from the seed
-  // Main relation
   await supabase.from('product_categories').upsert(
     { product_id: prodMap['activacion-office-2024'], category_id: catMap['activacion-digital'] },
     { onConflict: 'product_id, category_id', ignoreDuplicates: true }
   );
 
-  // Additional relations for activacion-office-2024
   for (const catSlug of ['servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['activacion-office-2024'], category_id: catMap[catSlug] },
@@ -399,7 +482,6 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // activacion-office-2021
   for (const catSlug of ['activacion-digital', 'servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['activacion-office-2021'], category_id: catMap[catSlug] },
@@ -407,7 +489,6 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // activacion-windows-11
   for (const catSlug of ['activacion-digital', 'servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['activacion-windows-11'], category_id: catMap[catSlug] },
@@ -415,7 +496,6 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // activacion-windows-10
   for (const catSlug of ['activacion-digital', 'servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['activacion-windows-10'], category_id: catMap[catSlug] },
@@ -423,7 +503,6 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // respaldo-archivos-5gb
   for (const catSlug of ['respaldos', 'servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['respaldo-archivos-5gb'], category_id: catMap[catSlug] },
@@ -431,13 +510,11 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // ensamble-cpu-laptop
   await supabase.from('product_categories').upsert(
     { product_id: prodMap['ensamble-cpu-laptop'], category_id: catMap['servicio-presencial'] },
     { onConflict: 'product_id, category_id', ignoreDuplicates: true }
   );
 
-  // mantenimiento-digital
   for (const catSlug of ['servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['mantenimiento-digital'], category_id: catMap[catSlug] },
@@ -445,13 +522,11 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // mantenimiento-hardware
   await supabase.from('product_categories').upsert(
     { product_id: prodMap['mantenimiento-hardware'], category_id: catMap['servicio-presencial'] },
     { onConflict: 'product_id, category_id', ignoreDuplicates: true }
   );
 
-  // actualizacion-controladores
   for (const catSlug of ['servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['actualizacion-controladores'], category_id: catMap[catSlug] },
@@ -459,7 +534,6 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // instalacion-antivirus
   for (const catSlug of ['servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['instalacion-antivirus'], category_id: catMap[catSlug] },
@@ -467,18 +541,25 @@ async function insertProductCategories(prodMap, catMap) {
     );
   }
 
-  // formateo-windows
   await supabase.from('product_categories').upsert(
     { product_id: prodMap['formateo-windows'], category_id: catMap['servicio-remoto'] },
     { onConflict: 'product_id, category_id', ignoreDuplicates: true }
   );
 
-  // diagnostico-equipo
   for (const catSlug of ['servicio-remoto', 'servicio-presencial']) {
     await supabase.from('product_categories').upsert(
       { product_id: prodMap['diagnostico-equipo'], category_id: catMap[catSlug] },
       { onConflict: 'product_id, category_id', ignoreDuplicates: true }
     );
+  }
+
+  for (const prodSlug of ['ssd-nvme-kingston-1tb-tf', 'kit-memoria-ram-ddr4-16gb-tf']) {
+    if (prodMap[prodSlug] && catMap['hardware-accesorios']) {
+      await supabase.from('product_categories').upsert(
+        { product_id: prodMap[prodSlug], category_id: catMap['hardware-accesorios'] },
+        { onConflict: 'product_id, category_id', ignoreDuplicates: true }
+      );
+    }
   }
 
   console.log('  ✅ Relaciones insertadas');
@@ -618,15 +699,18 @@ async function insertAppointmentSlots() {
 // ============================================================
 async function insertPaymentSettings() {
   console.log('\n💳 Insertando configuración de pagos...');
-  const { error } = await supabase.from('payment_settings').insert({
+  const { error } = await supabase.from('payment_settings').upsert({
+    id: 1,
     bank_name: 'Banco Demo',
     account_holder: 'Usuario Demo',
     interbank_key: '000000000000000000',
     min_percentage: 50.00,
-    accept_cash: true
-  });
+    accept_cash: true,
+    accept_stripe: true,
+    coupons_enabled: true
+  }, { onConflict: 'id' });
   if (error && !error.message.includes('duplicate')) console.error(`  ⚠️ Error:`, error.message);
-  else console.log('  ✅ Configuración de pagos insertada');
+  else console.log('  ✅ Configuración de pagos insertada (Stripe + Efectivo + Cupones activos)');
   await sleep(SLEEP_MS);
 }
 
@@ -649,67 +733,83 @@ async function insertNotification() {
 }
 
 // ============================================================
-// 12. ACTUALIZAR PERFILES
+// 12. CREAR / ACTUALIZAR USUARIOS DE PRUEBA Y PERFILES
 // ============================================================
-async function updateProfiles() {
-  console.log('\n👤 Actualizando perfiles...');
+async function ensureTestUsersAndProfiles() {
+  console.log('\n👤 Verificando y sincronizando usuarios de prueba...');
 
-  // Buscar IDs de auth.users
-  const { data: users } = await supabase.rpc('execute_sql', {
-    sql_query: "SELECT id, email FROM auth.users WHERE email IN ('admin@technofix.com', 'cliente@technofix.com')"
-  });
+  const testUsers = [
+    {
+      email: 'admin@technofix.com',
+      password: 'TechnoFix2024!',
+      full_name: 'Administrador Test',
+      role: 'admin',
+      phone: '+52 55 1234 5678',
+    },
+    {
+      email: 'cliente@technofix.com',
+      password: 'TechnoFix2024!',
+      full_name: 'Usuario Test',
+      role: 'customer',
+      phone: '+52 55 8765 4321',
+    },
+  ];
 
-  if (!users || users.length === 0) {
-    console.log('  ⚠️ No se encontraron usuarios auth para actualizar perfiles');
+  const { data: listData, error: listErr } = await supabase.auth.admin.listUsers();
+  if (listErr) {
+    console.error('  ⚠️ Error listando usuarios auth:', listErr.message);
     return;
   }
 
-  for (const u of users) {
-    if (u.email === 'admin@technofix.com') {
-      const { error } = await supabase.from('profiles').update({
-        role: 'admin',
-        phone: '+52 55 1234 5678'
-      }).eq('id', u.id);
-      if (error) console.error(`  ⚠️ Error actualizando admin profile:`, error.message);
-      else console.log(`  ✅ Admin profile actualizado (${u.id})`);
+  const existingUsers = listData?.users || [];
+
+  for (const tu of testUsers) {
+    let existing = existingUsers.find(u => u.email === tu.email);
+    let userId;
+
+    if (!existing) {
+      const { data: created, error: createErr } = await supabase.auth.admin.createUser({
+        email: tu.email,
+        password: tu.password,
+        email_confirm: true,
+        user_metadata: { full_name: tu.full_name },
+      });
+      if (createErr) {
+        console.error(`  ⚠️ Error creando ${tu.email}:`, createErr.message);
+        continue;
+      }
+      userId = created.user.id;
+      console.log(`  ✅ Usuario creado: ${tu.email} (${userId})`);
+    } else {
+      userId = existing.id;
+      const { error: updateAuthErr } = await supabase.auth.admin.updateUserById(userId, {
+        password: tu.password,
+        email_confirm: true,
+        user_metadata: { full_name: tu.full_name },
+      });
+      if (updateAuthErr) {
+        console.error(`  ⚠️ Error actualizando auth ${tu.email}:`, updateAuthErr.message);
+      } else {
+        console.log(`  ✅ Auth sincronizado y email confirmado: ${tu.email} (${userId})`);
+      }
     }
-    if (u.email === 'cliente@technofix.com') {
-      const { error } = await supabase.from('profiles').update({
-        phone: '+52 55 8765 4321'
-      }).eq('id', u.id);
-      if (error) console.error(`  ⚠️ Error actualizando cliente profile:`, error.message);
-      else console.log(`  ✅ Cliente profile actualizado (${u.id})`);
-    }
+
+    const { error: profErr } = await supabase.from('profiles').upsert({
+      id: userId,
+      full_name: tu.full_name,
+      role: tu.role,
+      phone: tu.phone,
+    }, { onConflict: 'id' });
+
+    if (profErr) console.error(`  ⚠️ Error actualizando perfil ${tu.email}:`, profErr.message);
+    else console.log(`  ✅ Perfil actualizado: ${tu.email} [rol: ${tu.role}]`);
   }
+
   await sleep(SLEEP_MS);
 }
 
 // ============================================================
-// 13. VERIFICAR EMAIL_CONFIRMED_AT (por si acaso)
-// ============================================================
-async function ensureEmailConfirmed() {
-  console.log('\n✅ Verificando email confirmado...');
-
-  const { data: users } = await supabase.rpc('execute_sql', {
-    sql_query: "SELECT id, email, email_confirmed_at FROM auth.users WHERE email IN ('admin@technofix.com', 'cliente@technofix.com')"
-  });
-
-  if (!users) {
-    console.log('  ⚠️ No se pudieron verificar usuarios');
-    return;
-  }
-
-  for (const u of users) {
-    if (u.email_confirmed_at) {
-      console.log(`  ✅ ${u.email}: email confirmado (${u.email_confirmed_at})`);
-    } else {
-      console.log(`  ⚠️ ${u.email}: email NO confirmado. Necesita actualización manual`);
-    }
-  }
-}
-
-// ============================================================
-// 14. CLAVE MAESTRA
+// 13. CLAVE MAESTRA
 // ============================================================
 async function insertMasterKey() {
   console.log('\n🔑 Insertando clave maestra...');
@@ -740,8 +840,11 @@ async function main() {
   // Paso 2: Categorías
   const catMap = await insertCategories();
 
-  // Paso 3: Productos
+  // Paso 3: Servicios y Productos TechnoFix
   const prodMap = await insertProducts(catMap);
+
+  // Paso 3b: Productos externos
+  await insertExternalProducts();
 
   // Paso 4: Product-Category relations
   await insertProductCategories(prodMap, catMap);
@@ -767,13 +870,10 @@ async function main() {
   // Paso 11: Notification
   await insertNotification();
 
-  // Paso 12: Profiles
-  await updateProfiles();
+  // Paso 12: Usuarios de prueba y Perfiles
+  await ensureTestUsersAndProfiles();
 
-  // Paso 13: Verificar email
-  await ensureEmailConfirmed();
-
-  // Paso 14: Clave Maestra
+  // Paso 13: Clave Maestra
   await insertMasterKey();
 
   console.log('\n============================================');

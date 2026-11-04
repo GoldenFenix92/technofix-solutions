@@ -12,6 +12,8 @@ const DEFAULT_SETTINGS = {
   accept_cash: false,
   accept_paypal: false,
   accept_mercadopago: false,
+  accept_stripe: false,
+  coupons_enabled: true,
 };
 
 export async function GET(request: NextRequest) {
@@ -23,14 +25,16 @@ export async function GET(request: NextRequest) {
     .from("payment_settings")
     .select("*")
     .eq("id", 1)
-    .maybeSingle(); // no lanza error si no existe
+    .maybeSingle();
 
   if (error) {
     return apiError(error, "AdminPaymentSettings GET", 500, "admin.errors.internalServerError");
   }
 
-  // Si no hay fila, devolvemos los valores por defecto
-  return NextResponse.json(data || DEFAULT_SETTINGS);
+  return NextResponse.json({
+    ...DEFAULT_SETTINGS,
+    ...(data || {}),
+  });
 }
 
 export async function PUT(request: NextRequest) {
@@ -41,7 +45,8 @@ export async function PUT(request: NextRequest) {
   const body = await request.json();
 
   // Quitamos el id (si viene) y forzamos id=1 con upsert
-  const { id, ...fields } = body;
+  const fields = { ...body };
+  delete fields.id;
   const { error } = await supabase
     .from("payment_settings")
     .upsert({ id: 1, ...fields }, { onConflict: "id" });

@@ -109,7 +109,8 @@
     "auditoria": "Audit",
     "analytics": "Web Analytics",
     "database": "Database",
-    "keys": "Keys"
+    "keys": "Keys",
+    "localProducts": "Products"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -310,7 +311,17 @@
     "dateColumn": "Date",
     "resetUsage": "Reactivate",
     "usageReset": "Usage removed — coupon is available again for the user",
-    "resetError": "Error reactivating usage"
+    "resetError": "Error reactivating usage",
+    "enableGlobalCoupons": "Enable coupons on website",
+    "disableGlobalCoupons": "Disable coupons on website",
+    "globalEnabledToast": "Coupons enabled on the public website",
+    "globalDisabledToast": "Coupons disabled and hidden from the public website",
+    "globalDisabledBanner": "Coupons are currently globally disabled and hidden from the public store and checkout.",
+    "enableCoupon": "Enable coupon",
+    "disableCoupon": "Disable coupon",
+    "enableBtn": "Enable",
+    "disableBtn": "Disable",
+    "activated": "Coupon enabled successfully"
   },
   "bundles": {
     "title": "Bundles",
@@ -506,7 +517,8 @@
     "saveError": "Error saving settings",
     "connectionError": "Connection error while saving",
     "saving": "Saving...",
-    "save": "Save settings"
+    "save": "Save settings",
+    "acceptStripe": "Enable Stripe Checkout (Card)"
   },
   "notifications": {
     "title": "Notifications",
@@ -734,5 +746,13 @@
     "productAddedToCart": "added to cart",
     "multipleVariations": "This product has multiple variations...",
     "unknown": "Unknown"
+  },
+  "localProducts": {
+    "title": "TechnoFix Products",
+    "subtitle": "Manage products sold directly by TechnoFix using local payment methods and Stripe.",
+    "localPaymentBadge": "Local Payment / Stripe",
+    "newProduct": "New product",
+    "editProduct": "Edit product",
+    "newProductTitle": "New product"
   }
 }

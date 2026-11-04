@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   tag_warranty_en TEXT,
   tag_return_es TEXT,
   tag_return_en TEXT,
+  item_type TEXT NOT NULL DEFAULT 'service' CHECK (item_type IN ('service', 'product')),
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -332,7 +333,8 @@ CREATE TABLE IF NOT EXISTS public.payment_settings (
   accept_cash BOOLEAN DEFAULT false,
   accept_mercadopago BOOLEAN DEFAULT false,
   accept_paypal BOOLEAN DEFAULT false,
-  accept_stripe BOOLEAN DEFAULT false
+  accept_stripe BOOLEAN DEFAULT false,
+  coupons_enabled BOOLEAN DEFAULT true
 );
 
 ALTER TABLE public.payment_settings ENABLE ROW LEVEL SECURITY;

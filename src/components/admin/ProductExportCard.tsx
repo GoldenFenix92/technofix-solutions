@@ -27,6 +27,7 @@ interface Product {
   original_price?: number;
   stock: number;
   image_url?: string;
+  images?: string[];
   category_id?: number;
   categories?: { name_es: string; name_en: string } | null;
   product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }>;
@@ -39,6 +40,7 @@ interface Product {
   tag_warranty_en?: string;
   tag_return_es?: string;
   tag_return_en?: string;
+  item_type?: string;
 }
 
 type ExportFormat = "9:16" | "16:9";
@@ -60,16 +62,20 @@ export default function ProductExportCard({ product }: { product: Product }) {
   const discount = product.original_price && product.original_price > product.price
     ? Math.round((1 - product.price / product.original_price) * 100)
     : 0;
-  const imgSrc = product.image_url || "/images/placeholder-product-dark.webp";
+  const firstReelImage = Array.isArray(product.images)
+    ? product.images.find((u) => typeof u === "string" && u.trim().length > 0)
+    : undefined;
+  const imgSrc = firstReelImage || product.image_url || "/images/placeholder-product-dark.webp";
 
   useEffect(() => {
     if (!isOpen) return;
     const origin = window.location.origin;
-    const url = `${origin}/servicios/${product.slug}`;
+    const baseSegment = product.item_type === "product" ? "productos" : "servicios";
+    const url = `${origin}/${baseSegment}/${product.slug}`;
     QRCode.toDataURL(url, { width: 120, margin: 1, color: { dark: "#ffffff", light: "#00000000" } })
       .then(setQrDataUrl)
       .catch(() => {});
-  }, [isOpen, product.slug]);
+  }, [isOpen, product.slug, product.item_type]);
 
   const handleExport = async () => {
     if (!cardRef.current) return;

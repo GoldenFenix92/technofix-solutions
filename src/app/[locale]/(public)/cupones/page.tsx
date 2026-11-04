@@ -25,6 +25,18 @@ export default async function CuponesPublicPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
+  const { data: paymentSettings } = await serviceSupabase
+    .from("payment_settings")
+    .select("coupons_enabled")
+    .eq("id", 1)
+    .single();
+
+  const couponsEnabled = paymentSettings?.coupons_enabled !== false;
+
+  if (!couponsEnabled) {
+    return <CuponesClient initialCoupons={[]} user={user} couponsEnabled={false} />;
+  }
+
   let query = serviceSupabase
     .from("coupons")
     .select("*")
@@ -58,5 +70,5 @@ export default async function CuponesPublicPage() {
     }));
   }
 
-  return <CuponesClient initialCoupons={coupons} user={user} />;
+  return <CuponesClient initialCoupons={coupons} user={user} couponsEnabled={true} />;
 }
