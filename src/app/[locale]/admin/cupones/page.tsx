@@ -6,7 +6,7 @@ import Modal from "@/components/admin/Modal";
 import FormField from "@/components/admin/FormField";
 import StatusBadge from "@/components/admin/StatusBadge";
 import DeleteConfirmModal from "@/components/admin/DeleteConfirmModal";
-import { Plus, Edit, Trash2, RefreshCw, Eye, RotateCcw, Loader } from "lucide-react";
+import { Plus, Edit, Trash2, RefreshCw, Eye, RotateCcw, Loader, Power } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 
 interface Coupon {
@@ -55,6 +55,9 @@ export default function AdminCupones() {
   const [form, setForm] = useState(emptyCoupon);
   const [deleteTarget, setDeleteTarget] = useState<Coupon | null>(null);
   const [loading, setLoading] = useState(false);
+  const [togglingCouponId, setTogglingCouponId] = useState<number | null>(null);
+  const [globalCouponsEnabled, setGlobalCouponsEnabled] = useState<boolean>(true);
+  const [togglingGlobal, setTogglingGlobal] = useState<boolean>(false);
 
   const [showUsages, setShowUsages] = useState(false);
   const [usagesTarget, setUsagesTarget] = useState<Coupon | null>(null);
@@ -66,7 +69,19 @@ export default function AdminCupones() {
     const res = await fetch("/api/admin/coupons");
     if (res.ok) {
       const data = await res.json();
-      setCoupons(data.filter((c: Coupon) => c.active));
+      setCoupons(data);
+    }
+  }, []);
+
+  const fetchGlobalSettings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/payment-settings");
+      if (res.ok) {
+        const data = await res.json();
+        setGlobalCouponsEnabled(data.coupons_enabled !== false);
+      }
+    } catch {
+      /* ignore */
     }
   }, []);
 
@@ -77,8 +92,59 @@ export default function AdminCupones() {
 
   useEffect(() => {
     fetchCoupons();
+    fetchGlobalSettings();
     fetchUsers();
-  }, [fetchCoupons, fetchUsers]);
+  }, [fetchCoupons, fetchGlobalSettings, fetchUsers]);
+
+  const handleToggleGlobalCoupons = async () => {
+    setTogglingGlobal(true);
+    const nextState = !globalCouponsEnabled;
+    try {
+      const currentRes = await fetch("/api/admin/payment-settings");
+      const currentSettings = currentRes.ok ? await currentRes.json() : {};
+      const res = await fetch("/api/admin/payment-settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...currentSettings,
+          coupons_enabled: nextState,
+        }),
+      });
+      if (res.ok) {
+        setGlobalCouponsEnabled(nextState);
+        addToast(nextState ? t("globalEnabledToast") : t("globalDisabledToast"), "success");
+      } else {
+        addToast(t("saveError"), "error");
+      }
+    } catch {
+      addToast(t("saveError"), "error");
+    }
+    setTogglingGlobal(false);
+  };
+
+  const handleToggleCouponActive = async (coupon: Coupon) => {
+    setTogglingCouponId(coupon.id);
+    const nextActive = !coupon.active;
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: coupon.id, active: nextActive }),
+      });
+      if (res.ok) {
+        setCoupons((prev) =>
+          prev.map((c) => (c.id === coupon.id ? { ...c, active: nextActive } : c))
+        );
+        addToast(nextActive ? t("activated") : t("deactivated"), "success");
+      } else {
+        const err = await res.json().catch(() => ({ error: "Desconocido" }));
+        addToast(`${t("saveError")}: ${err.error || "Desconocido"}`, "error");
+      }
+    } catch {
+      addToast(t("saveError"), "error");
+    }
+    setTogglingCouponId(null);
+  };
 
   const handleSave = async () => {
     if (!form.discount_type || !["percentage", "fixed"].includes(form.discount_type)) {
@@ -148,8 +214,8 @@ export default function AdminCupones() {
         discount_type: coupon.discount_type,
         discount_value: coupon.discount_value,
         min_order_amount: coupon.min_order_amount,
-        valid_from: coupon.valid_from,
-        valid_until: coupon.valid_until ?? "",
+        valid_from: coupon.valid_from ? coupon.valid_from.split("T")[0] : "",
+        valid_until: coupon.valid_until ? coupon.valid_until.split("T")[0] : "",
         usage_limit: coupon.usage_limit,
         max_uses_per_user: coupon.max_uses_per_user,
         user_id: coupon.user_id || "",
@@ -168,7 +234,7 @@ export default function AdminCupones() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    
+
     let processedValue: any = value;
     if (type === "number") {
       processedValue = value === "" ? null : Number(value);
@@ -226,21 +292,41 @@ export default function AdminCupones() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold font-mono text-text-primary">{t("title")}</h1>
-          <button onClick={fetchCoupons} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title={t("refresh")}>
+          <button onClick={() => { fetchCoupons(); fetchGlobalSettings(); }} className="p-2 rounded-lg hover:bg-bg-secondary transition-colors h-fit cursor-pointer" title={t("refresh")}>
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
-        <button
-          onClick={() => openForm()}
-          className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer"
-        >
-          <Plus size={18} />
-          {t("newCoupon")}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={handleToggleGlobalCoupons}
+            disabled={togglingGlobal}
+            className={`flex items-center gap-2 px-4 py-2 font-semibold rounded-xl border transition-all cursor-pointer text-sm disabled:opacity-50 ${
+              globalCouponsEnabled
+                ? "bg-accent-mint/10 border-accent-mint/40 text-accent-mint hover:bg-error/15 hover:border-error/40 hover:text-error"
+                : "bg-error/15 border-error/40 text-error hover:bg-accent-mint/15 hover:border-accent-mint/40 hover:text-accent-mint"
+            }`}
+          >
+            {togglingGlobal ? <Loader size={16} className="animate-spin" /> : <Power size={16} />}
+            {globalCouponsEnabled ? t("disableGlobalCoupons") : t("enableGlobalCoupons")}
+          </button>
+          <button
+            onClick={() => openForm()}
+            className="flex items-center gap-2 px-4 py-2 bg-accent-mint text-bg-primary font-semibold rounded-xl hover:shadow-neon-mint transition-all cursor-pointer text-sm"
+          >
+            <Plus size={18} />
+            {t("newCoupon")}
+          </button>
+        </div>
       </div>
+
+      {!globalCouponsEnabled && (
+        <div className="mb-6 p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+          <span>{t("globalDisabledBanner")}</span>
+        </div>
+      )}
 
       <div className="bg-bg-secondary rounded-xl border border-border-subtle overflow-hidden overflow-x-auto">
         <table className="w-full text-sm min-w-[700px]">
@@ -266,7 +352,12 @@ export default function AdminCupones() {
               </tr>
             ) : (
               coupons.map((coupon) => (
-                <tr key={coupon.id} className="border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors">
+                <tr
+                  key={coupon.id}
+                  className={`border-b border-border-subtle hover:bg-bg-elevated/50 transition-colors ${
+                    !coupon.active ? "opacity-60" : ""
+                  }`}
+                >
                   <td className="p-3 font-mono text-accent-mint font-bold">{coupon.code}</td>
                   <td className="p-3 text-text-primary">
                     {coupon.discount_type === "percentage" ? t("percentage") : t("fixed")}
@@ -285,18 +376,37 @@ export default function AdminCupones() {
                   </td>
                   <td className="p-3"><StatusBadge active={coupon.active} /></td>
                   <td className="p-3">
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleToggleCouponActive(coupon)}
+                        disabled={togglingCouponId === coupon.id}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer disabled:opacity-50 ${
+                          coupon.active
+                            ? "bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
+                            : "bg-accent-mint/10 border-accent-mint/30 text-accent-mint hover:bg-accent-mint/20"
+                        }`}
+                        title={coupon.active ? t("disableCoupon") : t("enableCoupon")}
+                      >
+                        {togglingCouponId === coupon.id ? (
+                          <Loader size={12} className="animate-spin" />
+                        ) : (
+                          <Power size={12} />
+                        )}
+                        <span>{coupon.active ? t("disableBtn") : t("enableBtn")}</span>
+                      </button>
                       {coupon.used_count > 0 && (
                         <button onClick={() => openUsages(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title={t("viewUsages")}>
                           <Eye size={16} className="text-text-secondary" />
                         </button>
                       )}
-                      <button onClick={() => openForm(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
+                      <button onClick={() => openForm(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title={t("edit")}>
                         <Edit size={16} className="text-accent-cyan" />
                       </button>
-                      <button onClick={() => setDeleteTarget(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer">
-                        <Trash2 size={16} className="text-error" />
-                      </button>
+                      {coupon.active && (
+                        <button onClick={() => setDeleteTarget(coupon)} className="p-1 rounded-lg hover:bg-bg-primary transition-colors cursor-pointer" title={t("delete")}>
+                          <Trash2 size={16} className="text-error" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

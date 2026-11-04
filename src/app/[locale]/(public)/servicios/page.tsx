@@ -7,12 +7,12 @@ export const revalidate = 60;
 export default async function ServiciosPage() {
   const supabase = createServiceClient();
 
-  // Execute database queries in parallel on the server (low single-digit latency)
   const [productsRes, categoriesRes] = await Promise.all([
     supabase
       .from("products")
-      .select("*, product_categories(category_id, categories(name_es, name_en))")
+      .select("*, categories!category_id(name_es, name_en), product_categories(category_id, categories(name_es, name_en))")
       .eq("active", true)
+      .eq("item_type", "service")
       .order("created_at", { ascending: false }),
     supabase
       .from("categories")

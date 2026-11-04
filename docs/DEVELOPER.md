@@ -122,8 +122,8 @@ src/
 │   │   │   │   ├── page.tsx                # Listado de paquetes promocionales
 │   │   │   │   └── [slug]/page.tsx         # Detalle de paquete
 │   │   │   ├── productos/
-│   │   │   │   ├── page.tsx                # Catálogo de productos externos
-│   │   │   │   └── [slug]/page.tsx         # Detalle de producto externo
+│   │   │   │   ├── page.tsx                # Catálogo mixto (Productos TechnoFix + Separador + Productos Externos)
+│   │   │   │   └── [slug]/page.tsx         # Detalle de producto TechnoFix (con carrito) o externo
 │   │   │   ├── promociones/page.tsx        # Productos con descuento (ISR 60s)
 │   │   │   ├── servicios/
 │   │   │   │   ├── page.tsx                # Catálogo de servicios
@@ -139,13 +139,14 @@ src/
 │   │   │   ├── bd/page.tsx                 # Panel de BD (consola SQL, export, scripts)
 │   │   │   ├── citas/page.tsx              # Gestión de slots de citas
 │   │   │   ├── cobros/page.tsx             # Configuración de métodos de pago
-│   │   │   ├── cupones/page.tsx            # CRUD de cupones
+│   │   │   ├── cupones/page.tsx            # CRUD de cupones + switch global e individual
 │   │   │   ├── keys/page.tsx               # Llaves dinámicas (Ctrl+Alt+K)
 │   │   │   ├── notificaciones/page.tsx     # CRUD de notificaciones
 │   │   │   ├── ordenes/page.tsx            # Órdenes con PDF + edición + ocultación
 │   │   │   ├── paquetes/page.tsx           # CRUD de paquetes promocionales
+│   │   │   ├── productos/page.tsx          # CRUD de productos directos TechnoFix (pago local / Stripe)
 │   │   │   ├── productos-externos/page.tsx # CRUD + bulk update + sync ML
-│   │   │   ├── servicios/page.tsx          # CRUD de servicios (antes productos)
+│   │   │   ├── servicios/page.tsx          # CRUD de servicios
 │   │   │   └── usuarios/page.tsx           # Gestión de usuarios + reset password
 │   │   │
 │   │   └── perfil/                         # --- PERFIL DE USUARIO ---

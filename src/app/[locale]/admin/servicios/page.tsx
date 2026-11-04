@@ -92,7 +92,7 @@ export default function AdminServicios() {
   const [categoryLoading, setCategoryLoading] = useState(false);
 
   const fetchProducts = useCallback(async () => {
-    const res = await fetch("/api/admin/products");
+    const res = await fetch("/api/admin/products?type=service");
     if (res.ok) {
       const data = await res.json();
       setProducts(data.filter((p: Product) => p.active));
@@ -124,6 +124,7 @@ export default function AdminServicios() {
 
     const payload = {
       ...form,
+      item_type: "service",
       slug,
       price: Number(form.price),
       original_price: form.original_price ? Number(form.original_price) : undefined,

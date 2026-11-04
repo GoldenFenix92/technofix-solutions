@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef } from "react";
 import { useTheme } from "@/context/ThemeContext";
@@ -20,6 +20,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [couponsEnabled, setCouponsEnabled] = useState(true);
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
@@ -43,6 +44,21 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    fetch("/api/payment-settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.coupons_enabled === "boolean") {
+          setCouponsEnabled(data.coupons_enabled);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
@@ -54,7 +70,7 @@ export default function Navbar() {
   const publicNavLinks = [
     { href: "/servicios", label: t("services") },
     { href: "/productos", label: t("products") },
-    { href: "/cupones", label: t("coupons") },
+    ...(couponsEnabled ? [{ href: "/cupones", label: t("coupons") }] : []),
     { href: "/promociones", label: t("promos") },
     { href: "/paquetes", label: t("bundles") },
   ];

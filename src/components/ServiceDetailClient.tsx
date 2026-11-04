@@ -37,27 +37,36 @@ interface Product {
   tag_warranty_en?: string;
   tag_return_es?: string;
   tag_return_en?: string;
+  item_type?: string;
 }
 
-export default function ServiceDetailClient({ product }: { product: Product }) {
+export default function ServiceDetailClient({
+  product,
+  backHref,
+}: {
+  product: Product;
+  backHref?: "/servicios" | "/productos";
+}) {
   const t = useTranslations("product");
   const locale = useLocale();
   const { theme } = useTheme();
+
+  const resolvedBackHref = backHref || (product.item_type === "product" ? "/productos" : "/servicios");
 
   const [selectedVariation, setSelectedVariation] = useState<Variation | null>(null);
 
   const currentPrice = selectedVariation !== null ? selectedVariation.price_modifier : product.price;
 
-  const tagShipping = locale === "en" 
-    ? product.tag_shipping_en || t("shipping") 
+  const tagShipping = locale === "en"
+    ? product.tag_shipping_en || t("shipping")
     : product.tag_shipping_es || t("shipping");
 
-  const tagWarranty = locale === "en" 
-    ? product.tag_warranty_en || t("warranty") 
+  const tagWarranty = locale === "en"
+    ? product.tag_warranty_en || t("warranty")
     : product.tag_warranty_es || t("warranty");
 
-  const tagReturn = locale === "en" 
-    ? product.tag_return_en || t("return") 
+  const tagReturn = locale === "en"
+    ? product.tag_return_en || t("return")
     : product.tag_return_es || t("return");
 
   let hasDiscount = false;
@@ -68,7 +77,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
   }
 
   const description = locale === "en" ? product.description_en : product.description_es;
-  
+
   const categoriesList = product.product_categories && product.product_categories.length > 0
     ? product.product_categories.map((pc) => {
         const cat = pc.categories;
@@ -81,10 +90,8 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
 
   const categoryName = categoriesList.join(", ") || t("category");
 
-  // Imagen con fallback dinámico según tema
   const imageSrc =
     !product.image_url ||
-    product.image_url === "/images/placeholder-product.webp" ||
     product.image_url === "/images/placeholder-product.webp"
       ? theme === "dark"
         ? "/images/placeholder-product-dark.webp"
@@ -97,7 +104,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
         {/* Navigation */}
         <div className="flex items-center justify-between">
           <Link
-            href="/servicios"
+            href={resolvedBackHref}
             className="flex items-center gap-2 text-text-secondary hover:text-accent-mint transition-colors text-sm font-semibold uppercase tracking-wider group"
           >
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
@@ -106,7 +113,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
           <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary font-medium">
             <Link href="/" className="hover:text-accent-mint transition-colors">{t("breadcrumbHome")}</Link>
             <span>/</span>
-            <Link href="/servicios" className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
+            <Link href={resolvedBackHref} className="hover:text-accent-mint transition-colors">{t("backToCatalog")}</Link>
             <span>/</span>
             <span className="text-text-primary font-bold">{categoryName}</span>
           </div>
@@ -116,7 +123,7 @@ export default function ServiceDetailClient({ product }: { product: Product }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 bg-bg-secondary/20 backdrop-blur-md border border-border-subtle rounded-3xl p-6 md:p-8 lg:p-10 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-accent-mint/5 rounded-full blur-3xl pointer-events-none" />
           <Link
-            href="/servicios"
+            href={resolvedBackHref}
             className="absolute top-4 right-4 z-20 p-2 rounded-full bg-bg-primary/80 backdrop-blur-sm border border-border-subtle text-text-secondary hover:text-accent-mint hover:border-accent-mint transition-colors"
             aria-label={t("close")}
           >

@@ -22,10 +22,12 @@ interface ServiceCardProps {
     categories?: { name_es: string; name_en: string } | null;
     product_categories?: Array<{ category_id: number; categories: { name_es: string; name_en: string } }> | null;
     has_variations?: boolean;
+    item_type?: string;
   };
+  basePath?: "/servicios" | "/productos";
 }
 
-export default function ServiceCard({ product }: ServiceCardProps) {
+export default function ServiceCard({ product, basePath }: ServiceCardProps) {
   const t = useTranslations("common");
   const pTrans = useTranslations("product");
   const tr = useTranslations();
@@ -35,6 +37,9 @@ export default function ServiceCard({ product }: ServiceCardProps) {
   const { addToast } = useToast();
   const { theme } = useTheme();
 
+  const resolvedBasePath = basePath || (product.item_type === "product" ? "/productos" : "/servicios");
+  const detailHref = `${resolvedBasePath}/${product.slug}`;
+
   const hasDiscount = product.original_price && product.original_price > product.price;
   const discountPercent = hasDiscount
     ? Math.round(((product.original_price! - product.price) / product.original_price!) * 100)
@@ -42,7 +47,6 @@ export default function ServiceCard({ product }: ServiceCardProps) {
 
   const productName = locale === "en" ? product.name_en || product.name_es : product.name_es;
 
-  // Lista de nombres de categorías según el idioma local
   const categoriesList = product.product_categories && product.product_categories.length > 0
     ? product.product_categories.map((pc) => {
         const cat = pc.categories;
@@ -59,7 +63,7 @@ export default function ServiceCard({ product }: ServiceCardProps) {
 
     if (product.has_variations) {
       addToast(tr("admin.errors.multipleVariations"), "info");
-      router.push(`/servicios/${product.slug}`);
+      router.push(detailHref);
       return;
     }
 
@@ -81,7 +85,7 @@ export default function ServiceCard({ product }: ServiceCardProps) {
           -{discountPercent}% OFF
         </span>
       )}
-      <Link href={`/servicios/${product.slug}`} className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
+      <Link href={detailHref} className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-bg-primary cursor-pointer block">
         <Image
           src={
             !product.image_url || product.image_url === "/images/placeholder-product.webp"
@@ -124,7 +128,7 @@ export default function ServiceCard({ product }: ServiceCardProps) {
           </span>
         </div>
         <div className="flex gap-2 mt-4">
-          <Link href={`/servicios/${product.slug}`} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 conversational-glow cursor-pointer">
+          <Link href={detailHref} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 border border-accent-mint/35 text-accent-mint hover:bg-accent-mint/10 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 conversational-glow cursor-pointer">
             <Eye size={14} /> {t("viewDetails")}
           </Link>
           <button onClick={handleAddToCart} disabled={product.stock <= 0} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-accent-mint disabled:bg-bg-primary disabled:text-text-secondary disabled:border-border-subtle disabled:shadow-none text-bg-primary rounded-xl text-xs font-bold uppercase tracking-wider hover:shadow-[0_0_15px_var(--accent-mint-glow)] transition-all duration-300 cursor-pointer">

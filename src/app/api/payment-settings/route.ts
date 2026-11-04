@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS = {
   accept_paypal: false,
   accept_mercadopago: false,
   accept_stripe: false,
+  coupons_enabled: true,
 };
 
 export async function GET() {
@@ -26,5 +27,8 @@ export async function GET() {
     return apiError(error, "Payment Settings GET");
   }
 
-  return NextResponse.json(data || DEFAULT_SETTINGS);
+  return NextResponse.json({
+    ...DEFAULT_SETTINGS,
+    ...(data || {}),
+  });
 }

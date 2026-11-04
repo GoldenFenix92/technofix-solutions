@@ -1,4 +1,13 @@
 {
-  "bannerTitle": "FEATURED PRODUCTS",
-  "bannerDesc": "Discover selected products from our partner stores at the best prices."
+  "bannerTitle": "PRODUCT CATALOG",
+  "bannerDesc": "Purchase components and accessories directly from TechnoFix Solutions with local checkout or explore verified deals from external stores.",
+  "localSectionTitle": "TechnoFix Solutions Products",
+  "localSectionSubtitle": "Direct sale from TechnoFix Solutions • Pay via Stripe, Bank Transfer, or Cash",
+  "localPaymentBadge": "Local Checkout / Stripe",
+  "noLocalProducts": "No TechnoFix products found matching this filter.",
+  "separatorLabel": "Partner External Store Products",
+  "externalSectionTitle": "External Store Products",
+  "externalSectionSubtitle": "Selected deals from partner stores (Mercado Libre, Amazon, etc.)",
+  "externalPartnerBadge": "External Link",
+  "noExternalProducts": "No external store products found matching this filter."
 }

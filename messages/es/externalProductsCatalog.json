@@ -1,4 +1,13 @@
 {
-  "bannerTitle": "PRODUCTOS DESTACADOS",
-  "bannerDesc": "Descubre productos seleccionados de nuestras tiendas asociadas con los mejores precios."
+  "bannerTitle": "CATÁLOGO DE PRODUCTOS",
+  "bannerDesc": "Adquiere componentes y accesorios directo de TechnoFix Solutions con pago local o explora ofertas verificadas de tiendas externas.",
+  "localSectionTitle": "Productos TechnoFix Solutions",
+  "localSectionSubtitle": "Venta directa desde TechnoFix Solutions • Pago con Stripe, Transferencia o Efectivo",
+  "localPaymentBadge": "Pago Local / Stripe",
+  "noLocalProducts": "No se encontraron productos de TechnoFix con este filtro.",
+  "separatorLabel": "Productos de Tiendas Externas Asociadas",
+  "externalSectionTitle": "Productos de Páginas Externas",
+  "externalSectionSubtitle": "Ofertas seleccionadas de tiendas asociadas (Mercado Libre, Amazon, etc.)",
+  "externalPartnerBadge": "Enlace Externo",
+  "noExternalProducts": "No se encontraron productos de tiendas externas con este filtro."
 }

@@ -22,6 +22,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ valid: false, error: "Código y total requeridos" });
   }
 
+  // Verificar si los cupones están habilitados globalmente
+  const { data: settings } = await supabase
+    .from("payment_settings")
+    .select("coupons_enabled")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (settings && settings.coupons_enabled === false) {
+    return NextResponse.json({ valid: false, error: "Los cupones están deshabilitados temporalmente" });
+  }
+
   const { data: coupon, error } = await supabase
     .from("coupons")
     .select("*")
@@ -30,7 +41,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (error || !coupon) {
-    return NextResponse.json({ valid: false, error: "Cupón no válido o expirado" });
+    return NextResponse.json({ valid: false, error: "Cupón no válido o deshabilitado" });
   }
 
   const now = new Date();

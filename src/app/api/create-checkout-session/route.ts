@@ -51,6 +51,10 @@ export async function POST(request: NextRequest) {
 
   const chargeAmount = body.stripe_amount ?? body.total;
   const amountInCents = Math.round(chargeAmount * 100);
+  const itemsSummary = body.items
+    .map((item: { quantity?: number; name?: string }) => `${item.quantity || 1}x ${item.name || "Artículo"}`)
+    .join(", ")
+    .slice(0, 250);
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -60,8 +64,8 @@ export async function POST(request: NextRequest) {
         price_data: {
           currency: "mxn",
           product_data: {
-            name: "TechnoFix Solutions - Servicio Técnico",
-            description: `${body.items.length} servicio(s) en tu orden`,
+            name: "TechnoFix Solutions — Compra en línea",
+            description: itemsSummary || `${body.items.length} artículo(s) en tu orden`,
           },
           unit_amount: amountInCents,
         },

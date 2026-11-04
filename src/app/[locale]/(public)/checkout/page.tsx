@@ -786,6 +786,8 @@ Gracias por tu compra. TechnoFix Solutions.
                 </div>
 
                 {/* Cupón */}
+                {paymentSettings?.coupons_enabled !== false && (
+                  <>
                 {couponCode ? (
                   <div className="flex items-center justify-between bg-accent-cyan/10 border border-accent-cyan/20 rounded-lg px-3 py-2">
                     <div className="flex items-center gap-2">
@@ -853,6 +855,8 @@ Gracias por tu compra. TechnoFix Solutions.
                     <span>{t("discount")}</span>
                     <span>-{formatPrice(discount)}</span>
                   </div>
+                )}
+                                  </>
                 )}
                 <div className="flex justify-between font-bold text-lg text-text-primary pt-3 mt-3 border-t border-border-subtle/50 font-mono">
                   <span>{t("total")}</span>

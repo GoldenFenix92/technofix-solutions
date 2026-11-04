@@ -18,7 +18,8 @@ INSERT INTO public.categories (slug, name_es, name_en) VALUES
   ('activacion-digital', 'Activación Digital', 'Digital Activation'),
   ('servicio-remoto', 'Servicio Remoto', 'Remote Service'),
   ('servicio-presencial', 'Servicio Presencial', 'In-person Service'),
-  ('respaldos', 'Respaldos', 'Backup')
+  ('respaldos', 'Respaldos', 'Backup'),
+  ('hardware-accesorios', 'Hardware y Accesorios', 'Hardware & Accessories')
 ON CONFLICT (slug) DO NOTHING;
 
 -- ============================================================
@@ -307,6 +308,66 @@ SELECT p.id, c.id FROM public.products p, public.categories c
 WHERE p.slug = 'diagnostico-equipo' AND c.slug IN ('servicio-remoto', 'servicio-presencial')
 ON CONFLICT DO NOTHING;
 
+
+
+-- ============================================================
+-- 2b. PRODUCTOS PROPIOS TECHNOFIX (item_type = 'product') Y PRODUCTOS EXTERNOS
+-- ============================================================
+INSERT INTO public.products (
+  slug, name_es, name_en, description_es, description_en,
+  price, original_price, stock, item_type, category_id,
+  has_variations, variations,
+  tag_shipping_es, tag_shipping_en,
+  tag_warranty_es, tag_warranty_en,
+  tag_return_es, tag_return_en, active
+) VALUES
+  ('ssd-nvme-kingston-1tb-tf',
+   'SSD NVMe Kingston NV2 1TB PCIe 4.0',
+   'Kingston NV2 1TB PCIe 4.0 NVMe SSD',
+   'Unidad de estado sólido M.2 NVMe PCIe 4.0 de alta velocidad (hasta 3500 MB/s) vendida directamente por TechnoFix Solutions.',
+   'High-speed M.2 NVMe PCIe 4.0 solid state drive (up to 3500 MB/s) sold directly by TechnoFix Solutions.',
+   1150.00, 1390.00, 15, 'product',
+   (SELECT id FROM public.categories WHERE slug = 'hardware-accesorios'),
+   true, '[{"id":"ssd1tb-inst","name_es":"Con Instalación y Clonación","name_en":"With Installation & Cloning","price_modifier":1450}]'::jsonb,
+   'Entrega Inmediata', 'Immediate Delivery',
+   'Garantía 1 Año TechnoFix', '1 Year TechnoFix Warranty',
+   'Devolución 7 Días', '7-Day Returns', true),
+  ('kit-memoria-ram-ddr4-16gb-tf',
+   'Memoria RAM DDR4 16GB (2x8GB) 3200MHz Fury Beast',
+   'DDR4 16GB (2x8GB) 3200MHz Fury Beast RAM Kit',
+   'Kit de memoria RAM DDR4 de alto rendimiento con disipador térmico, vendido directamente desde inventario TechnoFix.',
+   'High-performance DDR4 RAM kit with heatspreader, sold directly from TechnoFix inventory.',
+   890.00, 1050.00, 20, 'product',
+   (SELECT id FROM public.categories WHERE slug = 'hardware-accesorios'),
+   false, '[]'::jsonb,
+   'Entrega Inmediata', 'Immediate Delivery',
+   'Garantía 1 Año TechnoFix', '1 Year TechnoFix Warranty',
+   'Devolución 7 Días', '7-Day Returns', true)
+ON CONFLICT (slug) DO UPDATE SET
+  item_type = EXCLUDED.item_type,
+  price = EXCLUDED.price,
+  original_price = EXCLUDED.original_price,
+  stock = EXCLUDED.stock,
+  active = EXCLUDED.active;
+
+INSERT INTO public.product_categories (product_id, category_id)
+SELECT p.id, c.id FROM public.products p, public.categories c
+WHERE p.slug IN ('ssd-nvme-kingston-1tb-tf', 'kit-memoria-ram-ddr4-16gb-tf')
+  AND c.slug = 'hardware-accesorios'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.external_products (
+  slug, name_es, name_en, description_es, description_en,
+  price, original_price, external_url, store_name, store_product_id, sync_enabled, active
+) VALUES
+  ('bocina-portatil-bluetooth-aiwa-boombox-ipx6-con-tws-130w-aw-h51bt',
+   'Bocina Portátil Bluetooth Aiwa Boombox IPX6 Con TWS 130W AW-H51BT',
+   'Aiwa Boombox IPX6 Portable Bluetooth Speaker With TWS 130W AW-H51BT',
+   '¡Vive la fiesta donde quieras! El parlante boombox AIWA AW-H51BT te envuelve con 130W de potencia vibrante, conectividad TWS y resistencia IPX6.',
+   'Experience the party wherever you go! The AIWA AW-H51BT boombox speaker envelops you with 130W of vibrant power, TWS connectivity, and IPX6 water resistance.',
+   2709.00, 4395.91, 'https://meli.la/12cE2f7', 'mercadolibre', 'MLM4433158654', true, true)
+ON CONFLICT (slug) DO NOTHING;
+
 -- ============================================================
 -- 4. CUPONES
 -- ============================================================
@@ -384,8 +445,8 @@ WHERE EXTRACT(DOW FROM dt) BETWEEN 1 AND 5
 -- ============================================================
 -- 8. CONFIGURACIÓN DE PAGOS
 -- ============================================================
-INSERT INTO public.payment_settings (bank_name, account_holder, interbank_key, min_percentage, accept_cash)
-SELECT 'Banco Demo', 'Usuario Demo', '000000000000000000', 50.00, true
+INSERT INTO public.payment_settings (id, bank_name, account_holder, interbank_key, min_percentage, accept_cash, accept_stripe, coupons_enabled)
+SELECT 1, 'Banco Demo', 'Usuario Demo', '000000000000000000', 50.00, true, true, true
 WHERE NOT EXISTS (
   SELECT 1 FROM public.payment_settings
   WHERE bank_name = 'Banco Demo'

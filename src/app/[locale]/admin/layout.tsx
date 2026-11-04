@@ -7,6 +7,7 @@ import {
   HardDrive,
   Database,
   Activity,
+  Box,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -16,6 +17,7 @@ const menuItems = [
   { href: "/admin", labelKey: "dashboard", icon: BarChart3 },
   { href: "/admin/analiticas", labelKey: "analytics", icon: Activity },
   { href: "/admin/servicios", labelKey: "services", icon: Package },
+  { href: "/admin/productos", labelKey: "localProducts", icon: Box },
   { href: "/admin/productos-externos", labelKey: "externalProducts", icon: Package },
   { href: "/admin/paquetes", labelKey: "packages", icon: Package },
   { href: "/admin/cupones", labelKey: "coupons", icon: Ticket },

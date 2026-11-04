@@ -30,10 +30,22 @@ interface CouponUsage {
   orders: { id: number; status: string; total: number };
 }
 
-export default function CuponesClient({ initialCoupons, user }: { initialCoupons: Coupon[]; user: any }) {
+export default function CuponesClient({
+  initialCoupons,
+  user,
+  couponsEnabled = true,
+}: {
+  initialCoupons: Coupon[];
+  user: any;
+  couponsEnabled?: boolean;
+}) {
   const t = useTranslations("coupon");
   const [usages, setUsages] = useState<CouponUsage[]>([]);
   const [loadingUsages, setLoadingUsages] = useState(false);
+
+  const visibleCoupons = couponsEnabled
+    ? initialCoupons.filter((c) => c.active !== false)
+    : [];
 
   const fetchUsages = useCallback(async () => {
     if (!user) return;
@@ -68,7 +80,7 @@ export default function CuponesClient({ initialCoupons, user }: { initialCoupons
         </div>
 
         {/* Coupon Grid */}
-        {initialCoupons.length === 0 ? (
+        {visibleCoupons.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border-subtle rounded-3xl bg-bg-secondary/10">
             <AlertCircle size={48} className="text-text-secondary/40 mb-4" />
             <h3 className="text-lg font-bold text-text-primary mb-1">{t("noCouponsTitle")}</h3>
@@ -76,7 +88,7 @@ export default function CuponesClient({ initialCoupons, user }: { initialCoupons
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {initialCoupons.map((coupon) => (
+            {visibleCoupons.map((coupon) => (
               <CouponCard key={coupon.id} coupon={coupon} user={user} />
             ))}
           </div>

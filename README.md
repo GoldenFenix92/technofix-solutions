@@ -25,7 +25,8 @@
 ### 🛍️ Catálogo y Ventas
 - **Servicios Técnicos** — Catálogo completo de servicios con descripciones detalladas, precios y variaciones (ej: 5GB, 10GB, Ilimitado)
 - **Paquetes Promocionales** — Bundles con múltiples productos, descuento acumulado y etiquetas personalizables
-- **Productos Externos** — Catálogo de productos con enlaces a tiendas externas (Mercado Libre, Amazon). Incluye sincronización automática de precios vía web scraping
+- **Productos TechnoFix (Venta Directa)** — Catálogo de productos físicos vendidos directamente por TechnoFix Solutions usando el checkout local y Stripe
+- **Productos Externos** — Catálogo de productos con enlaces a tiendas externas (Mercado Libre, Amazon) diferenciados por un separador visual en `/productos`. Incluye sincronización automática de precios vía web scraping
 - **Página de Promociones** — Vista unificada de todos los productos con descuento (servicios, paquetes y externos) con filtros por categoría
 - **Multi-Categorías** — Productos y paquetes pueden pertenecer a múltiples categorías simultáneamente mediante tablas puente
 - **Favoritos** — Sistema de favoritos para productos externos con gestión optimista desde la UI
@@ -48,7 +49,7 @@
 
 ### 🔧 Panel de Administración
 - **Dashboard** con métricas resumen (productos, órdenes, usuarios, cupones, paquetes, citas)
-- **CRUD completo** de servicios, paquetes, productos externos, cupones, notificaciones y categorías
+- **CRUD completo** de servicios, productos propios (`/admin/productos`), paquetes, productos externos (`/admin/productos-externos`), cupones (con botón de habilitación/deshabilitación global e individual que oculta cupones en la web pública), notificaciones y categorías
 - **Gestión de usuarios** con reseteo de contraseña desde el panel
 - **Gestión de órdenes** con cambio de estado, edición de productos/citas/dirección, recálculo automático de total, PDF descargable y ocultación
 - **Gestión de citas** con asignación masiva de slots (rango, días laborables, fin de semana)
@@ -145,7 +146,7 @@ Ejecuta el contenido de `supabase/schema.sql` en el **SQL Editor** de tu proyect
 - Triggers automáticos (perfil al registrarse, preservación de roles)
 - Vista `table_columns` para el navegador de tablas
 
-Luego ejecuta las migraciones en `supabase/migrations/` (00006–00013) en orden.
+Luego ejecuta las migraciones en `supabase/migrations/` (00006–00014) en orden.
 
 ### 5. Poblar datos de prueba
 ```bash
