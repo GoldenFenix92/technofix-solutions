@@ -78,24 +78,24 @@ Supabase
 
 | Paquete | Versión | Propósito |
 |---|---|---|
-| `next` | 16.2.6 | Framework web (App Router, Turbopack, SSR, API Routes) |
-| `react` / `react-dom` | 19.2.4 | UI render |
+| `next` | 16.4.5 | Framework web (App Router, Turbopack, SSR, API Routes) |
+| `react` / `react-dom` | 19.3.1 | UI render |
 | `typescript` | 5.x | Tipado estático |
-| `@supabase/supabase-js` | ^2.105.4 | Cliente JS de Supabase |
-| `@supabase/ssr` | ^0.10.3 | Manejo de cookies SSR para Supabase Auth |
-| `zustand` | ^5.0.13 | Estado global del carrito con persistencia |
-| `next-intl` | ^4.12.0 | Internacionalización (routing + traducciones) |
-| `lucide-react` | ^1.16.0 | Iconos vectoriales |
-| `@react-pdf/renderer` | ^4.5.1 | Generación de PDF del lado del servidor |
+| `@supabase/supabase-js` | ^2.118.0 | Cliente JS de Supabase |
+| `@supabase/ssr` | ^0.12.7 | Manejo de cookies SSR para Supabase Auth |
+| `zustand` | ^5.0.16 | Estado global del carrito con persistencia |
+| `next-intl` | ^4.14.9 | Internacionalización (routing + traducciones) |
+| `lucide-react` | ^1.67.0 | Iconos vectoriales |
+| `@react-pdf/renderer` | ^4.9.0 | Generación de PDF del lado del servidor |
 | `html-to-image` | ^1.11.13 | Captura de componentes React como PNG |
 | `qrcode` | ^1.5.4 | Generación de códigos QR para export de imágenes |
-| `uuid` | ^14.0.0 | Generación de IDs únicos |
+| `uuid` | ^14.0.3 | Generación de IDs únicos |
 
 ### Dependencias de Desarrollo
 
 | Paquete | Propósito |
 |---|---|
-| `tailwindcss` ^4.3.0 + `@tailwindcss/postcss` | Motor de estilos |
+| `tailwindcss` ^4.3.4 + `@tailwindcss/postcss` | Motor de estilos |
 | `eslint` ^9 + `eslint-config-next` | Linter (flat config) |
 | `@next/bundle-analyzer` | Análisis de bundles (`npm run analyze`) |
 | `cross-env` | Variables de entorno cross-platform |

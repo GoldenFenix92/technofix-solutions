@@ -6,7 +6,7 @@ export function getStripe(): Stripe {
     throw new Error("STRIPE_SECRET_KEY no está configurada");
   }
   return new Stripe(key, {
-    apiVersion: "2026-05-27.dahlia",
+    apiVersion: "2026-08-26.dahlia",
     typescript: true,
   });
 }

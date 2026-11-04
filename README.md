@@ -5,14 +5,14 @@
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Next.js-16.2.6-black?logo=next.js&style=flat" alt="Next.js 16" />
-    <img src="https://img.shields.io/badge/React-19.2.4-61DAFB?logo=react&style=flat" alt="React 19" />
+    <img src="https://img.shields.io/badge/Next.js-16.4.5-black?logo=next.js&style=flat" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&style=flat" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&style=flat" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?logo=tailwindcss&style=flat" alt="Tailwind CSS v4" />
     <img src="https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&style=flat" alt="Supabase" />
     <img src="https://img.shields.io/badge/Stripe-6772E5?logo=stripe&style=flat" alt="Stripe" />
     <img src="https://img.shields.io/badge/Zustand-5.0-443E38?logo=react&style=flat" alt="Zustand" />
-    <img src="https://img.shields.io/badge/next--intl-4.12-007BFF?logo=icloud&style=flat" alt="next-intl" />
+    <img src="https://img.shields.io/badge/next--intl-4.14-007BFF?logo=icloud&style=flat" alt="next-intl" />
     <img src="https://img.shields.io/badge/PDF-@react--pdf-EC1C24?style=flat" alt="PDF Generation" />
     <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="MIT License" />
   </p>
@@ -85,17 +85,17 @@
 
 | Capa | Tecnología |
 |---|---|
-| **Framework** | Next.js 16.2.6 (App Router, Turbopack) |
-| **UI** | React 19.2.4 |
+| **Framework** | Next.js 16.4.5 (App Router, Turbopack) |
+| **UI** | React 19.3.1 |
 | **Lenguaje** | TypeScript 5 |
 | **Estilos** | Tailwind CSS v4.3 + PostCSS |
 | **Base de Datos** | Supabase (PostgreSQL + Auth + Storage) |
 | **Pagos** | Stripe (Hosted Checkout + Webhooks) |
-| **Estado** | Zustand 5.0.13 con persistencia localStorage |
-| **i18n** | next-intl 4.12 (27 namespaces, ES/EN) |
+| **Estado** | Zustand 5.0.16 con persistencia localStorage |
+| **i18n** | next-intl 4.14 (27 namespaces, ES/EN) |
 | **Analíticas** | Custom (analytics_events en Supabase + /api/analytics/track) |
 | **Iconos** | Lucide React 16 |
-| **PDF** | @react-pdf/renderer 4.5 |
+| **PDF** | @react-pdf/renderer 4.9 |
 | **QR** | qrcode 1.5 + html-to-image 1.11 |
 
 ---
